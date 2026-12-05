@@ -59,9 +59,8 @@
 </table></markdown-accessiblity-table>
 <p dir="auto">That last one mattered more than it appeared. The whole point of migrating OpenTofu state to MinIO (<a href="/blog/post-12-whats-next-loki-minio-and-beyond/">Post 12</a>) was to have a recoverable remote backend. But <code class="notranslate">tofu-state-user-credentials</code> is the key that unlocks that backend. If it disappears because the cluster is rebuilt, OpenTofu cannot reach its own state file — and the R-002 mitigation I spent an entire session on starts unravelling.</p>
 <p dir="auto">Then there was the one I was not expecting.</p>
-<pre lang="yaml" class="notranslate"><code class="notranslate">grafana:
-  adminPassword: admin
-</code></pre>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate"><span class="pl-ent">grafana</span>:
+  <span class="pl-ent">adminPassword</span>: <span class="pl-s">admin</span></pre></div>
 <p dir="auto">That line was committed to <code class="notranslate">k8s/apps/monitoring/kube-prometheus-stack-values.yaml</code>. A plaintext password — weak, default, and in version control. Two problems at once: the value was wrong, and the location was wrong.</p>
 <hr>
 <h2 dir="auto">Deciding What to Do About It</h2>
@@ -80,12 +79,11 @@
 <hr>
 <h2 dir="auto">The Part That Did Not Work</h2>
 <p dir="auto">I had <code class="notranslate">az login</code> working, the resource group existed, and I created the Key Vault:</p>
-<pre lang="bash" class="notranslate"><code class="notranslate">az keyvault create \
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">az keyvault create \
   --name kv-homelab-ls0775 \
   --resource-group rg-homelab \
   --location australiaeast \
-  --enable-rbac-authorization true
-</code></pre>
+  --enable-rbac-authorization <span class="pl-c1">true</span></pre></div>
 <p dir="auto">Then it stalled in two places. Creating a Service Principal requires Azure AD app registration permissions, and my Visual Studio Enterprise subscription account does not have them. Writing secrets to the Key Vault after creating it also failed — creating the vault with RBAC mode enabled means you need a role assignment before you can write to it, and assigning roles requires the same Graph API permissions I did not have.</p>
 <pre class="notranslate"><code class="notranslate">ERROR: Insufficient privileges to complete the operation.
 </code></pre>
@@ -105,12 +103,11 @@
 <h2 dir="auto">The Immediate Fix</h2>
 <p dir="auto">While the vault work is deferred, the plaintext password was fixable immediately and independently.</p>
 <p dir="auto">The <code class="notranslate">kube-prometheus-stack</code> Helm chart supports referencing an existing Kubernetes Secret instead of accepting a password in the values file:</p>
-<pre lang="yaml" class="notranslate"><code class="notranslate">grafana:
-  admin:
-    existingSecret: grafana-admin-credentials
-    userKey: admin-user
-    passwordKey: admin-password
-</code></pre>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate"><span class="pl-ent">grafana</span>:
+  <span class="pl-ent">admin</span>:
+    <span class="pl-ent">existingSecret</span>: <span class="pl-s">grafana-admin-credentials</span>
+    <span class="pl-ent">userKey</span>: <span class="pl-s">admin-user</span>
+    <span class="pl-ent">passwordKey</span>: <span class="pl-s">admin-password</span></pre></div>
 <p dir="auto">I created <code class="notranslate">grafana-admin-credentials</code> in the <code class="notranslate">monitoring</code> namespace with a strong generated password, removed the plaintext line from the values file, and upgraded the Helm release. Grafana rolled out with the new configuration and the old plaintext value is gone from the repository.</p>
 <p dir="auto">This is the minimum bar: no credentials in Git, even weak defaults. The secret is still only in etcd — which is covered by the 6-hourly backup — but it is not in version control.</p>
 <hr>
