@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>A Red Hat Side Lab, in Its Own Repository | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>A Red Hat Side Lab, in Its Own Repository</h1>
+            <p class="post-date">5 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, openshift, rhel, learning, scope, documentation</p>
+<p dir="auto">I have a fourth NUC and a no-cost Red Hat Developer subscription, and I wanted to see the product an enterprise would actually buy. The mistake would be teaching that lesson inside the homelab repo. This post is the boundary: OpenShift Local is a side lab, and it lives somewhere else.</p>
+<hr>
+<h2 dir="auto">The Setup</h2>
+<p dir="auto">This repository is the record of one platform. Three physical Proxmox hosts run a 6-node k3s cluster, with GitOps, external secrets, and the SRE paperwork that has filled the series so far. Phase 5 is about governing that platform, not adopting a second one.</p>
+<p dir="auto">The Red Hat question came up because the stack here is assembled. k3s, Traefik, MetalLB, cert-manager, Prometheus, and Argo CD are the pieces OpenShift ships as a product. The developer program at <a href="https://developers.redhat.com/" rel="nofollow">developers.redhat.com</a> will give me RHEL for up to 16 systems. It will not give me a lasting self-managed OpenShift cluster, and the NUCs already in the cluster are 2-core machines. OpenShift Local wants four cores and a bare-metal hypervisor. Nested virtualization is unsupported.</p>
+<p dir="auto">A fourth NUC is free to try that product. It is not free to become <code class="notranslate">pve04</code>.</p>
+<hr>
+<h2 dir="auto">What I Built</h2>
+<p dir="auto">I drew a line and wrote it down.</p>
+<p dir="auto"><a href="../adr/022-openshift-local-separate-repo.md">ADR-022</a> says the homelab stays Proxmox and k3s. The fourth NUC, RHEL, and OpenShift Local are a separate effort. Their host facts, install steps, and operating notes do not belong in <code class="notranslate">docs/environment-data.md</code>, the Ansible inventory, or OpenTofu.</p>
+<p dir="auto">The side lab has its own repository: <a href="https://github.com/ls0775/OpenShiftLocal">github.com/ls0775/OpenShiftLocal</a>. That is where the build goes. This post is the pointer from the story of the homelab to that work, and it is the last OpenShift content this series needs.</p>
+<hr>
+<h2 dir="auto">The Decision</h2>
+<p dir="auto">One repo, one platform.</p>
+<p dir="auto">The homelab is useful because a change here has a blast radius: quorum, etcd, ingress, the Synology mount. OpenShift Local is a single-node cluster on a machine that must stay out of <code class="notranslate">pvecluster01</code>. Mixing the two would make a development VM look like production capacity. The next debugging session would not know which cluster it was looking at.</p>
+<p dir="auto">Keeping the subscription on a side lab still teaches the part I wanted. Registering RHEL, using <code class="notranslate">subscription-manager</code>, and starting OpenShift Local with <code class="notranslate">crc</code> are Red Hat's tools. They do not have to edit this cluster to be worth learning.</p>
+<hr>
+<h2 dir="auto">What Went Wrong</h2>
+<p dir="auto">The first draft of the work instruction landed in <code class="notranslate">docs/operations/procedures/</code>. That is the folder for changes to this platform. A procedure there would have told a later session that OpenShift Local was a homelab service, with preconditions, rollback, and a handoff entry, as if <code class="notranslate">crc delete</code> were a production action.</p>
+<p dir="auto">The hardware check would have failed on the cluster NUCs anyway. Those machines are 2-core <code class="notranslate">i7-7567U</code> parts. Writing the steps here would not have made them eligible, and it would have spent this repo's documentation on a host it does not operate.</p>
+<hr>
+<h2 dir="auto">What This Taught Me</h2>
+<p dir="auto">Platform teams keep the product they run separate from the lab where they evaluate the next product. The evaluation still gets a record. It gets a different record, with a different failure domain.</p>
+<p dir="auto">A portfolio reads more clearly that way. This series can say what the homelab is, and point at the Red Hat lab without pretending the homelab became OpenShift.</p>
+<hr>
+<h2 dir="auto">What's Next</h2>
+<p dir="auto">The side lab continues in <a href="https://github.com/ls0775/OpenShiftLocal">OpenShiftLocal</a>. This platform goes back to Phase 5: a <code class="notranslate">tofu plan</code> check on pull requests, and an error-budget policy for the cluster that is already running.</p>
+<hr>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+        </article>
+
+    </main>
+</body>
+</html>
