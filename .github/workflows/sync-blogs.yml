@@ -32,12 +32,14 @@ jobs:
 
       - name: Generate blog pages
         env:
+          HOMELAB_REPO_TOKEN: ${{ secrets.HOMELAB_REPO_TOKEN }}
+          OPENSHIFTLOCAL_REPO_TOKEN: ${{ secrets.OPENSHIFTLOCAL_REPO_TOKEN }}
           GH_TOKEN: ${{ secrets.HOMELAB_REPO_TOKEN }}
         run: python3 scripts/sync_blogs.py
 
       - name: Commit updates
         run: |
-          if git diff --quiet; then
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then
             echo "No blog changes to commit."
             exit 0
           fi

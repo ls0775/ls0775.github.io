@@ -4,12 +4,13 @@ Personal static site and blog publishing target.
 
 ## Blog publishing pipeline
 
-Blog source content is maintained in `ls0775/homelab` at `docs/blogs/` and synced into this repository as static pages.
+Blog source content is maintained in two source repositories and synced into this repository as static HTML sharing `/blog/blog.css`:
 
-- Source calendar is parsed from: `docs/blogs/README.md`
-- Supplemental posts can be pinned locally in `scripts/sync_blogs.py` when a published page should exist even if it is not yet listed in the source calendar
-- Published pages are generated under: `blog/`
-- Future-dated posts are hidden until their publish date
+1. **Main Homelab Series:** `ls0775/homelab` (`docs/blogs/`) -> published under `blog/` (`/blog/`)
+2. **OpenShift Local Side-Lab Series:** `ls0775/OpenShiftLocal` (`docs/blogs/`) -> published under `blog/openshiftlocal/` (`/blog/openshiftlocal/`)
+
+- Source calendars are parsed from `docs/blogs/README.md` in each repository.
+- Future-dated posts remain unpublished until `publish_date <= today`.
 
 ### Manual sync
 
@@ -17,22 +18,23 @@ Blog source content is maintained in `ls0775/homelab` at `docs/blogs/` and synce
 python3 scripts/sync_blogs.py
 ```
 
-The script uses `GH_TOKEN` when set, otherwise falls back to `gh auth token`.
+Locally, `sync_blogs.py` falls back to `gh auth token` when `HOMELAB_REPO_TOKEN` / `OPENSHIFTLOCAL_REPO_TOKEN` are not set. Branch overrides (`HOMELAB_REF`, `OPENSHIFTLOCAL_REF`) can be used to preview unmerged branches.
 
 ### Automated sync
 
 GitHub Actions workflow `.github/workflows/sync-blogs.yml` runs:
 - on demand via `workflow_dispatch`
-- daily on schedule
+- daily on schedule (`20 0 * * *`)
 
-If generated blog output changes, it commits and pushes updates automatically.
+If generated blog output changes (including newly untracked post directories under `blog/`), it commits and pushes updates automatically.
 
-### Required secret for private source repo
+### Required secrets for private source repos
 
-Set repository secret `HOMELAB_REPO_TOKEN` (PAT with `repo` read access to `ls0775/homelab`).
+Set repository secrets on `ls0775/ls0775.github.io` with `Contents: Read-only` access to the source repositories:
 
-Example:
+- `HOMELAB_REPO_TOKEN` — read access to `ls0775/homelab` (and optionally `ls0775/OpenShiftLocal`)
+- `OPENSHIFTLOCAL_REPO_TOKEN` — dedicated PAT with read access to `ls0775/OpenShiftLocal` (optional if `HOMELAB_REPO_TOKEN` covers both repos)
 
 ```bash
-gh secret set HOMELAB_REPO_TOKEN --repo ls0775/ls0775.github.io
+gh secret set OPENSHIFTLOCAL_REPO_TOKEN --repo ls0775/ls0775.github.io
 ```
