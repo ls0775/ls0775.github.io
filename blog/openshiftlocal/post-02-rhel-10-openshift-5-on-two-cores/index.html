@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local | OpenShift Local | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/openshiftlocal/">&larr; OpenShift Local</a>
+            <h1>RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</h1>
+            <p class="post-date">5 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> openshift, rhel, crc, ansible, itops, ci</p>
+<p dir="auto">In <a href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Post 01</a>, I scaffolded the OpenShift Local side-lab repository around a clean assumption: the fourth NUC would beat the two-core <code class="notranslate">i7-7567U</code> boxes in the Proxmox cluster, run RHEL 9, and expose its web console over a single workstation SOCKS tunnel. When I actually booted the installer and started <code class="notranslate">crc</code>, almost every one of those assumptions met reality and had to be updated in the Single Source of Truth.</p>
+<hr>
+<h2 dir="auto">The Setup</h2>
+<p dir="auto">Phases 1 and 2 of <code class="notranslate">PLAN.md</code> had a straightforward goal: install a <code class="notranslate">crc</code>-supported RHEL release on bare metal, register it under the no-cost Red Hat Developer Subscription for Individuals, verify the hardware and Ansible baseline, start the <code class="notranslate">openshift</code> preset, and reach both <code class="notranslate">oc</code> and the OpenShift web console from my workstation without touching UniFi DNS (<code class="notranslate">ADR-001</code>, <code class="notranslate">ADR-002</code>).</p>
+<p dir="auto">The pull secret stayed on <code class="notranslate">ocp-local</code> (<code class="notranslate">0600</code>) and in my password manager. Nothing in UniFi, Proxmox, k3s, or Synology NFS was touched.</p>
+<hr>
+<h2 dir="auto">What I Built</h2>
+<p dir="auto">By the end of Phase 2, <code class="notranslate">ocp-local</code> (<code class="notranslate">192.168.99.40</code> on VLAN 99) was up, registered, and serving a healthy single-node OpenShift cluster:</p>
+<ul dir="auto">
+<li><strong>Bare-Metal OS:</strong> Installed <strong>Red Hat Enterprise Linux 10.3 (Coughlan)</strong> (<code class="notranslate">6.12.0-264.22.1.el10_3.x86_64</code>), with <code class="notranslate">SELinux</code> in <code class="notranslate">Enforcing</code> mode and <code class="notranslate">firewalld</code> active. Registered with Simple Content Access (<code class="notranslate">Overall Status: Registered</code>) and logged the Developer Subscription renewal date (<code class="notranslate">2027-05-25</code>, renew by <code class="notranslate">2027-05-11</code> per <code class="notranslate">SLO-3</code>) under <code class="notranslate">R-001</code>.</li>
+<li><strong>OpenShift Local Cluster:</strong> Installed <code class="notranslate">crc</code> <code class="notranslate">2.65.0+e202c0</code> as unprivileged user <code class="notranslate">ls0775</code> and ran <code class="notranslate">crc setup</code> and <code class="notranslate">crc start</code>. OpenShift <strong>5.0.0</strong> (Kubernetes <code class="notranslate">v1.36.5</code>, RHCOS <code class="notranslate">10.2.20261027-0</code>, CRI-O <code class="notranslate">1.36.6</code>) came up with node <code class="notranslate">crc</code> <code class="notranslate">Ready</code> at internal IP <code class="notranslate">192.168.126.11</code> and all 24 <code class="notranslate">ClusterOperators</code> healthy (<code class="notranslate">AVAILABLE=True</code>, <code class="notranslate">PROGRESSING=False</code>, <code class="notranslate">DEGRADED=False</code>).</li>
+<li><strong>Workstation Access &amp; Baseline Evidence:</strong> Verified the web console (<code class="notranslate">https://console-openshift-console.apps-crc.testing</code>) from Windows Chrome over <code class="notranslate">ssh -D 8123</code> (<code class="notranslate">developer</code> login), kept <code class="notranslate">oc</code> on <code class="notranslate">ocp-local</code> over WSL SSH, converged <code class="notranslate">config/playbooks/rhel-baseline.yaml --check --diff -K</code> (<code class="notranslate">ok=15</code>, <code class="notranslate">changed=0</code>, <code class="notranslate">failed=0</code>), and saved the first baseline snapshot (<code class="notranslate">scripts/snapshots/ocp-local-20261205-152146.txt</code>).</li>
+<li><strong>CI Guardrails:</strong> Added <code class="notranslate">scripts/check-restricted-v2.py</code> to enforce non-root <code class="notranslate">restricted-v2</code> security contexts on OpenShift manifests, <code class="notranslate">scripts/check-ssot-ips.py</code> to block lab subnet IP drift outside SSoT files, <code class="notranslate">scripts/verify-local.sh</code> to mirror CI locally, and pinned <code class="notranslate">kubeconform</code> in <code class="notranslate">.github/workflows/ocp-validate.yml</code>.</li>
+</ul>
+<hr>
+<h2 dir="auto">The Decision</h2>
+<p dir="auto">Accept the two-core hardware deviation on <code class="notranslate">ocp-local</code> (<code class="notranslate">R-004</code>) rather than blocking the lab, and split workstation access cleanly between Windows Chrome and WSL.</p>
+<p dir="auto">The fourth NUC turned out to be another Intel Core <code class="notranslate">i7-7567U</code> (1 socket, 2 physical cores, 4 logical CPUs with <code class="notranslate">VT-x</code>) and <code class="notranslate">15Gi</code> of RAM (<code class="notranslate">7.475GB of 10.95GB</code> used by the VM, leaving <code class="notranslate">3.7–3.8Gi</code> available on the host with minimal swap). That sits below Red Hat's published 4-core / 16 GB floor for the <code class="notranslate">openshift</code> preset. Because OpenShift <code class="notranslate">5.0.0</code> started cleanly and all 24 operators settled without swap thrashing, I recorded the deviation in <code class="notranslate">docs/environment-data.md</code> and <code class="notranslate">R-004</code>, changed Ansible to warn below 4 cores and hard-fail only below 2 cores, and deferred heavy add-ons like User Workload Monitoring until memory headroom is measured again.</p>
+<p dir="auto">For access, instead of copying kubeconfigs onto Windows or routing <code class="notranslate">oc</code> through a Windows proxy, Windows 11 handles only the browser console via <code class="notranslate">ssh -D 8123</code> while WSL runs SSH sessions to <code class="notranslate">ocp-local</code> where <code class="notranslate">oc</code> and the kubeconfig remain.</p>
+<hr>
+<h2 dir="auto">What Went Wrong</h2>
+<p dir="auto">Four assumptions from the scaffold broke as soon as I touched the real machine:</p>
+<ol dir="auto">
+<li><strong>The CPU floor check would have blocked a working host:</strong> The scaffolded Ansible role assumed 4 physical cores and failed hard on <code class="notranslate">i7-7567U</code>. Watching the cluster actually reach <code class="notranslate">Ready</code> first stopped me from abandoning a usable lab machine, and turned a hard failure into a documented warning and risk entry (<code class="notranslate">R-004</code>).</li>
+<li><strong>RHEL 10 changed <code class="notranslate">subscription-manager</code> output:</strong> The original Ansible assertion checked for <code class="notranslate">Overall Status: Current</code>. RHEL 10 with Simple Content Access prints <code class="notranslate">Overall Status: Registered</code> and does not use <code class="notranslate">attach</code>. The playbook had to be updated to accept <code class="notranslate">Registered</code>.</li>
+<li><strong>Password-authenticated SSH broke <code class="notranslate">sudo -n</code> in snapshots and Ansible:</strong> <code class="notranslate">scripts/crc-health-snapshot.sh</code> runs <code class="notranslate">sudo -n subscription-manager status</code> non-interactively, so it skipped the entitlement check during password SSH. Running Ansible without <code class="notranslate">-K</code> also stopped on <code class="notranslate">Missing sudo password</code> until <code class="notranslate">-K</code> was passed.</li>
+<li><strong>Prose rules in docs are easy to drift past:</strong> Keeping <code class="notranslate">restricted-v2</code> requirements and SSoT IP rules only in <code class="notranslate">AGENTS.md</code> and standards docs relied on manual memory. Moving both checks into Python scripts wired into GitHub Actions (<code class="notranslate">check-restricted-v2.py</code> and <code class="notranslate">check-ssot-ips.py</code>) catches drift automatically on every pull request.</li>
+</ol>
+<hr>
+<h2 dir="auto">What This Taught Me</h2>
+<p dir="auto">Day-one scaffolding is a hypothesis, not the truth. Testing against real hardware and RHEL 10 immediately surfaced differences in OS tooling (<code class="notranslate">Registered</code> vs <code class="notranslate">Current</code>), hardware margins (2 cores / <code class="notranslate">15Gi</code> RAM with <code class="notranslate">32.68GB</code> VM disk already 74% full at boot), and Windows/WSL ergonomics. Updating the SSoT, Ansible assertions, and CI checks as soon as those surprises appear keeps the documentation honest without pretending the hardware is bigger than it is.</p>
+<hr>
+<h2 dir="auto">What's Next</h2>
+<p dir="auto">Phases 1 and 2 are complete. Next up is <strong>Phase 3 — Enterprise OpenShift Primitives</strong>: setting up a local HTPasswd identity provider and non-<code class="notranslate">kubeadmin</code> RBAC (<code class="notranslate">ocp/auth/</code>), deploying and verifying <code class="notranslate">restricted-v2</code> random-UID enforcement (<code class="notranslate">ocp/smoke-test/</code> and <code class="notranslate">ocp/workloads/</code>), comparing OpenShift <code class="notranslate">Routes</code> with edge/re-encrypt TLS against k3s Traefik <code class="notranslate">Ingress</code>, and testing the internal image registry.</p>
+<hr>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+        </article>
+
+    </main>
+</body>
+</html>
