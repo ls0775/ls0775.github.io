@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab | OpenShift Local | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/openshiftlocal/">&larr; OpenShift Local</a>
+            <h1>Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</h1>
+            <p class="post-date">5 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> openshift, rhel, sre, itops, ansible, documentation</p>
+<p dir="auto">In <a href="https://ls0775.github.io/blog/post-22-openshift-local-as-its-own-lab/" rel="nofollow">Post 22 of the homelab series</a>, I drew a hard boundary between my 6-node k3s platform and a fourth physical NUC reserved for Red Hat Enterprise Linux and OpenShift Local. Moving the experiment into its own repository solved the blast-radius problem, but left me staring at a single orphaned <code class="notranslate">README.md</code>. Before booting the RHEL installer, this lab needed SRE and ITOps guardrails that actually fit a disposable single-node cluster.</p>
+<hr>
+<h2 dir="auto">The Setup</h2>
+<p dir="auto">The main homelab earns its complexity from high availability: three Proxmox hosts, etcd quorum, shared NFS, MetalLB, and multi-window burn-rate alerts. OpenShift Local (<code class="notranslate">crc</code>) is the opposite shape on purpose. It wraps an entire OpenShift 4 control plane inside one <code class="notranslate">libvirt</code> virtual machine on bare-metal RHEL, meant to be started when you are working, stopped when you are not, and deleted when a newer bundle ships.</p>
+<p dir="auto">If you copy a production HA template onto a lab like that without thinking, you write fiction. Claiming <code class="notranslate">99.9%</code> monthly availability on a VM you plan to shut down at dinner does not look rigorous; it looks like you did not understand your own workload.</p>
+<p dir="auto">At the same time, throwing away structure altogether invites a different failure mode: leaked Red Hat pull secrets, expired developer entitlements, forgotten console clicks that vanish on <code class="notranslate">crc delete</code>, and <code class="notranslate">.crc.testing</code> DNS hacks bleeding back into the home network.</p>
+<hr>
+<h2 dir="auto">What I Built</h2>
+<p dir="auto">I scaffolded <code class="notranslate">ls0775/OpenShiftLocal</code> using the same Single Source of Truth (<code class="notranslate">ADR-003</code>) and operations hierarchy that keeps the main homelab navigable, adapted for bare-metal RHEL ITOps and ephemeral OpenShift:</p>
+<ul dir="auto">
+<li><strong>SSoT &amp; Roadmap:</strong> <code class="notranslate">PLAN.md</code> defines a five-phase arc from bare-metal RHEL 9 installation through <code class="notranslate">SecurityContextConstraints</code>, <code class="notranslate">Routes</code>, Operators, and OpenShift GitOps. <code class="notranslate">docs/environment-data.md</code> isolates the host (<code class="notranslate">ocp-local</code>) in its own VLAN 99 address block (<code class="notranslate">192.168.99.40</code>), well clear of Proxmox (<code class="notranslate">.11–.13</code>) and k3s (<code class="notranslate">.21–.32</code>).</li>
+<li><strong>Operations Hierarchy:</strong> Migrated the bare-metal install instructions out of the root <code class="notranslate">README.md</code> into <code class="notranslate">docs/operations/procedures/host-install-openshift-local.md</code>, backed by normative standards for RHEL patching and secret hygiene, pre-flight health runbooks, a risk register (<code class="notranslate">R-001</code> through <code class="notranslate">R-005</code>), and a session handoff log.</li>
+<li><strong>Workstation-Only Automation:</strong> Added Ansible roles (<code class="notranslate">config/</code>) to assert the 4-core / RAM / disk hardware floor, verify <code class="notranslate">subscription-manager</code> status, enforce <code class="notranslate">SELinux=Enforcing</code>, lock <code class="notranslate">firewalld</code> down to SSH, and gate OS patching on <code class="notranslate">crc</code> being stopped.</li>
+<li><strong>Zero-DNS Remote Access:</strong> Built <code class="notranslate">scripts/ocp-tunnel.sh</code> around an SSH SOCKS5 proxy (<code class="notranslate">socks5h://127.0.0.1:1080</code>) so workstation browsers and <code class="notranslate">oc</code> resolve <code class="notranslate">api.crc.testing</code> and <code class="notranslate">*.apps-crc.testing</code> through <code class="notranslate">ocp-local</code>'s own <code class="notranslate">NetworkManager</code> without touching UniFi DNS (<code class="notranslate">ADR-002</code>).</li>
+<li><strong>CI Guardrails &amp; Blog Sync:</strong> Added GitHub Actions for <code class="notranslate">markdownlint</code>, <code class="notranslate">lychee</code>, <code class="notranslate">shellcheck</code>, <code class="notranslate">ansible-lint</code>, <code class="notranslate">kubeconform</code>, and custom <code class="notranslate">gitleaks</code> rules targeting Red Hat registry pull secrets and <code class="notranslate">kubeadmin</code> passwords, alongside an automated sync publishing this series to <a href="https://ls0775.github.io/blog/openshiftlocal/" rel="nofollow"><code class="notranslate">/blog/openshiftlocal/</code></a>.</li>
+</ul>
+<hr>
+<h2 dir="auto">The Decision</h2>
+<p dir="auto">Measure <strong>reproducibility and host compliance</strong>, not uptime (<code class="notranslate">ADR-004</code>).</p>
+<p dir="auto">Instead of an availability percentage, <code class="notranslate">docs/operations/slo-definitions.md</code> defines the reliability targets that actually matter on an evaluation box:</p>
+<ol dir="auto">
+<li>
+<strong>Cattle Rebuild MTTR (<math-renderer class="js-inline-math" style="display: inline-block" data-run-id="b3a56c47f7b050f45ba552cabbd9ba6a">$\le 30\text{ minutes}$</math-renderer>):</strong> When <code class="notranslate">crc delete --force</code> wipes the cluster, <code class="notranslate">crc start</code> plus declarative manifests under <code class="notranslate">ocp/</code> (and OpenShift GitOps in Phase 4) must bring workloads back within half an hour on a warm bundle cache.</li>
+<li>
+<strong>Session Startup Readiness (<math-renderer class="js-inline-math" style="display: inline-block" data-run-id="b3a56c47f7b050f45ba552cabbd9ba6a">$\le 15\text{ minutes}$</math-renderer>):</strong> All enabled <code class="notranslate">ClusterOperators</code> reach <code class="notranslate">Available=True</code> and <code class="notranslate">Degraded=False</code> within fifteen minutes of boot.</li>
+<li>
+<strong>ITOps Host Hygiene:</strong> <code class="notranslate">subscription-manager</code> stays <code class="notranslate">Current</code> ahead of its annual developer renewal (<code class="notranslate">R-001</code>), <code class="notranslate">SELinux</code> stays <code class="notranslate">Enforcing</code>, and <code class="notranslate">$HOME</code> stays under <code class="notranslate">85%</code> utilization as multi-gigabyte <code class="notranslate">.crcbundle</code> files accumulate (<code class="notranslate">R-004</code>).</li>
+</ol>
+<p dir="auto">That framing turns OpenShift Local's biggest limitation into a forcing function. Any configuration clicked together by hand in the web console is already broken; it just has not met <code class="notranslate">crc delete</code> yet.</p>
+<hr>
+<h2 dir="auto">What Went Wrong</h2>
+<p dir="auto">Two things showed up immediately during the review.</p>
+<p dir="auto">First, the initial commit in <code class="notranslate">OpenShiftLocal</code> was the raw procedure file lifted out of <code class="notranslate">homelab/docs/operations/procedures/</code>. Moving the file changed its repository, not its links: it still pointed at <code class="notranslate">../slo-definitions.md</code>, <code class="notranslate">../../environment-data.md</code>, and <code class="notranslate">../handoff-log.md</code> that did not exist yet. Dropping it into its proper place under <code class="notranslate">docs/operations/procedures/</code> and building the SSoT tree around it fixed the broken references without rewriting the install steps.</p>
+<p dir="auto">Second, checking recent CI runs on the main homelab repository before copying its workflows caught two silent traps: <code class="notranslate">lychee</code> attempting to open GitHub Issues on a private repository where Issues are disabled (<code class="notranslate">403 Resource not accessible by integration</code>), and relative links inside blog Markdown (<code class="notranslate">../adr/...</code>) turning into dead paths once rendered onto <code class="notranslate">ls0775.github.io</code>. Fixing both in the scaffold and the blog sync script saved repeating the same red builds in a second repo.</p>
+<hr>
+<h2 dir="auto">What This Taught Me</h2>
+<p dir="auto">SRE is not a synonym for three-node quorum. Reliability engineering is matching your operational controls to the promises a system actually makes. For a customer-facing platform, that promise is availability and error budgets. For an internal developer or evaluation lab, the promise is a clean blast radius, compliant underlying hosts, zero leaked credentials, and a fast, deterministic rebuild from Git.</p>
+<hr>
+<h2 dir="auto">What's Next</h2>
+<p dir="auto">The paperwork, Ansible baseline, and blog pipeline are in place. Next up in Phase 1 and Phase 2: booting the RHEL 9 Server ISO on the fourth NUC (<code class="notranslate">ocp-local</code>), running the hardware and <code class="notranslate">subscription-manager</code> checks via Ansible, staging the pull secret, and bringing up OpenShift Local with <code class="notranslate">crc start</code>.</p>
+<hr>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+        </article>
+
+    </main>
+</body>
+</html>

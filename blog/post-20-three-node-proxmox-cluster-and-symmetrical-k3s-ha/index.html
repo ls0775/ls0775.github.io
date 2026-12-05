@@ -64,7 +64,7 @@
 </ul>
 <hr>
 <h2 dir="auto">The Decision</h2>
-<p dir="auto">This architectural shift is documented in <strong><a href="../adr/021-three-node-proxmox-k3s-topology.md">ADR-021: 3-Node Physical Proxmox VE Cluster &amp; Symmetrical k3s HA Topology</a></strong>, which supersedes the historical 2-node + QDevice decision in <a href="../adr/002-two-node-qdevice.md">ADR-002</a>.</p>
+<p dir="auto">This architectural shift is documented in <strong><a href="https://github.com/ls0775/homelab/blob/main/docs/adr/021-three-node-proxmox-k3s-topology.md">ADR-021: 3-Node Physical Proxmox VE Cluster &amp; Symmetrical k3s HA Topology</a></strong>, which supersedes the historical 2-node + QDevice decision in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/002-two-node-qdevice.md">ADR-002</a>.</p>
 <h3 dir="auto">Why Symmetrical Hypervisor / VM Pairing?</h3>
 <ol dir="auto">
 <li><strong>Predictable Failure Domains:</strong> If any physical NUC fails or reboots for maintenance, the cluster loses exactly 1/3 of its control-plane quorum (leaving 2/3 votes, fully operational) and 1/3 of worker scheduling capacity.</li>
@@ -78,7 +78,7 @@
 </ul>
 <hr>
 <h2 dir="auto">What's Next</h2>
-<p dir="auto">With <code class="notranslate">pve03</code> online and the migration procedure ready in <a href="../operations/procedures/proxmox-migrate-to-three-node-cluster.md"><code class="notranslate">docs/operations/procedures/proxmox-migrate-to-three-node-cluster.md</code></a>, the next steps are executing the cluster join, running <code class="notranslate">tofu apply</code>, and decommissioning the legacy Synology VMs.</p>
+<p dir="auto">With <code class="notranslate">pve03</code> online and the migration procedure ready in <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/procedures/proxmox-migrate-to-three-node-cluster.md"><code class="notranslate">docs/operations/procedures/proxmox-migrate-to-three-node-cluster.md</code></a>, the next steps are executing the cluster join, running <code class="notranslate">tofu apply</code>, and decommissioning the legacy Synology VMs.</p>
         </article>
 
     </main>
