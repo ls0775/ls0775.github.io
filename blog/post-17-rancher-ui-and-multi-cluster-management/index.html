@@ -34,7 +34,7 @@
 </ol>
 <hr>
 <h2 dir="auto">The Decision</h2>
-<p dir="auto">The core architectural choice is documented in <a href="../adr/020-rancher-cluster-management.md">ADR-020: Rancher Cluster Management UI</a>.</p>
+<p dir="auto">The core architectural choice is documented in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/020-rancher-cluster-management.md">ADR-020: Rancher Cluster Management UI</a>.</p>
 <p dir="auto">Rather than running Rancher as a single replica (which would violate our R-011 Workload Availability Standard), I selected a <strong>2-replica Stateful deployment with anti-affinity</strong>:</p>
 <div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate"><span class="pl-ent">replicas</span>: <span class="pl-c1">2</span>
 <span class="pl-ent">topologySpreadConstraints</span>:

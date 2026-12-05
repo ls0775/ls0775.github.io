@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog posts from ls0775/homelab docs/blogs."""
+"""Sync and publish blog series from ls0775/homelab and ls0775/OpenShiftLocal."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import base64
 import datetime as dt
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -17,12 +18,10 @@ from pathlib import Path
 from typing import Any
 
 SOURCE_OWNER = "ls0775"
-SOURCE_REPO = "homelab"
-SOURCE_BRANCH = "main"
-SOURCE_BLOG_ROOT = "docs/blogs"
 API_BASE = "https://api.github.com"
 BLOG_ROOT = Path(__file__).resolve().parent.parent / "blog"
-SUPPLEMENTAL_POSTS = (
+
+HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = (
     {
         "number": 0,
         "title": "Post 00 — What Is a Homelab? A Plain-English Guide to This Project",
@@ -36,6 +35,29 @@ CALENDAR_ROW_RE = re.compile(
 )
 TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 POST_LINK_RE = re.compile(r"\(\./(post-\d{2}[^)]+)\.md\)")
+REL_DOC_LINK_RE = re.compile(r"\]\((\.\./[^)#\s]+)(#[^)\s]+)?\)")
+
+
+@dataclass(frozen=True)
+class BlogSeries:
+    slug_id: str
+    repo: str
+    branch: str
+    source_blog_root: str
+    output_dir: Path
+    url_prefix: str
+    index_page_title: str
+    post_title_suffix: str
+    heading: str
+    intro_html: str
+    index_back_href: str
+    index_back_label: str
+    post_back_href: str
+    post_back_label: str
+    primary_token_env: str
+    fallback_token_envs: tuple[str, ...]
+    supplemental_posts: tuple[dict[str, Any], ...] = ()
+    required: bool = True
 
 
 @dataclass(frozen=True)
@@ -45,6 +67,7 @@ class Post:
     source_filename: str
     publish_date: dt.date
     markdown: str
+    url_prefix: str
 
     @property
     def slug(self) -> str:
@@ -52,18 +75,64 @@ class Post:
 
     @property
     def url(self) -> str:
-        return f"/blog/{self.slug}/"
+        return f"{self.url_prefix}/{self.slug}/"
 
     @property
     def date_label(self) -> str:
         return f"{self.publish_date.day} {self.publish_date.strftime('%B %Y')}"
 
 
-def _read_token() -> str:
-    env_token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
-    if env_token:
-        return env_token.strip()
+SERIES_CONFIGS: tuple[BlogSeries, ...] = (
+    BlogSeries(
+        slug_id="homelab",
+        repo="homelab",
+        branch=os.getenv("HOMELAB_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=BLOG_ROOT,
+        url_prefix="/blog",
+        index_page_title="Blog | ls0775",
+        post_title_suffix="ls0775 blog",
+        heading="Blog",
+        intro_html=(
+            "Notes from building and operating my homelab. "
+            'Side-lab notes live at <a href="/blog/openshiftlocal/">OpenShift Local</a>.'
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/blog/",
+        post_back_label="Blog",
+        primary_token_env="HOMELAB_REPO_TOKEN",
+        fallback_token_envs=("GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=HOMELAB_SUPPLEMENTAL_POSTS,
+        required=True,
+    ),
+    BlogSeries(
+        slug_id="openshiftlocal",
+        repo="OpenShiftLocal",
+        branch=os.getenv("OPENSHIFTLOCAL_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=BLOG_ROOT / "openshiftlocal",
+        url_prefix="/blog/openshiftlocal",
+        index_page_title="OpenShift Local | ls0775 blog",
+        post_title_suffix="OpenShift Local | ls0775 blog",
+        heading="OpenShift Local",
+        intro_html=(
+            "Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, "
+            'spun out from the <a href="/blog/">homelab blog</a>.'
+        ),
+        index_back_href="/blog/",
+        index_back_label="Blog",
+        post_back_href="/blog/openshiftlocal/",
+        post_back_label="OpenShift Local",
+        primary_token_env="OPENSHIFTLOCAL_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+)
 
+
+def _read_cli_token() -> str | None:
     try:
         result = subprocess.run(
             ["gh", "auth", "token"],
@@ -71,18 +140,40 @@ def _read_token() -> str:
             capture_output=True,
             text=True,
         )
-    except (subprocess.SubprocessError, FileNotFoundError) as exc:
-        raise RuntimeError(
-            "No GitHub token available. Set GH_TOKEN or authenticate with `gh auth login`."
-        ) from exc
-
+    except (subprocess.SubprocessError, FileNotFoundError):
+        return None
     token = result.stdout.strip()
-    if not token:
-        raise RuntimeError("`gh auth token` returned an empty token.")
-    return token
+    return token or None
 
 
-def _api_request(token: str, path: str, *, method: str = "GET", payload: dict[str, Any] | None = None) -> Any:
+def _resolve_series_token(series: BlogSeries) -> tuple[str, bool]:
+    """Return (token, has_dedicated_token)."""
+    primary = os.getenv(series.primary_token_env, "").strip()
+    if primary:
+        return primary, True
+
+    for env_name in series.fallback_token_envs:
+        candidate = os.getenv(env_name, "").strip()
+        if candidate:
+            return candidate, False
+
+    cli_token = _read_cli_token()
+    if cli_token:
+        return cli_token, False
+
+    raise RuntimeError(
+        f"No GitHub token available for {series.repo}. Set {series.primary_token_env}, "
+        "GH_TOKEN, or authenticate with `gh auth login`."
+    )
+
+
+def _api_request(
+    token: str,
+    path: str,
+    *,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+) -> Any:
     body = None
     if payload is not None:
         body = json.dumps(payload).encode("utf-8")
@@ -101,39 +192,39 @@ def _api_request(token: str, path: str, *, method: str = "GET", payload: dict[st
     try:
         with urllib.request.urlopen(req) as response:
             content_type = response.headers.get("Content-Type", "")
-            body = response.read()
+            raw_body = response.read()
             if "application/json" in content_type:
-                return json.loads(body.decode("utf-8"))
-            return body.decode("utf-8")
+                return json.loads(raw_body.decode("utf-8"))
+            return raw_body.decode("utf-8")
     except urllib.error.HTTPError as exc:
         details = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"GitHub API {method} {path} failed: {exc.code} {details}") from exc
 
 
-def _fetch_repo_file(token: str, repo_path: str) -> str:
+def _fetch_repo_file(token: str, repo: str, branch: str, repo_path: str) -> str:
     result = _api_request(
         token,
-        f"/repos/{SOURCE_OWNER}/{SOURCE_REPO}/contents/{repo_path}?ref={SOURCE_BRANCH}",
+        f"/repos/{SOURCE_OWNER}/{repo}/contents/{repo_path}?ref={branch}",
     )
     if result.get("encoding") != "base64":
-        raise RuntimeError(f"Unexpected encoding for {repo_path}: {result.get('encoding')}")
+        raise RuntimeError(f"Unexpected encoding for {repo}/{repo_path}: {result.get('encoding')}")
     raw = base64.b64decode(result["content"])
     return raw.decode("utf-8")
 
 
-def _render_markdown(token: str, markdown: str) -> str:
+def _render_markdown(token: str, repo: str, markdown: str) -> str:
     result = _api_request(
         token,
         "/markdown",
         method="POST",
-        payload={"text": markdown, "mode": "gfm", "context": f"{SOURCE_OWNER}/{SOURCE_REPO}"},
+        payload={"text": markdown, "mode": "gfm", "context": f"{SOURCE_OWNER}/{repo}"},
     )
     if not isinstance(result, str):
         raise RuntimeError("Unexpected markdown render response from GitHub API.")
     return result
 
 
-def _parse_calendar(readme_markdown: str) -> list[tuple[int, str, str, dt.date]]:
+def _parse_calendar(readme_markdown: str, repo: str) -> list[tuple[int, str, str, dt.date]]:
     posts: list[tuple[int, str, str, dt.date]] = []
     for line in readme_markdown.splitlines():
         match = CALENDAR_ROW_RE.match(line.strip())
@@ -146,17 +237,18 @@ def _parse_calendar(readme_markdown: str) -> list[tuple[int, str, str, dt.date]]
         posts.append((number, title, filename, publish_date))
 
     if not posts:
-        raise RuntimeError("Could not parse any calendar rows from docs/blogs/README.md.")
+        raise RuntimeError(f"Could not parse any calendar rows from {repo} docs/blogs/README.md.")
     return posts
 
 
 def _merge_supplemental_posts(
     posts: list[tuple[int, str, str, dt.date]],
+    supplemental_posts: tuple[dict[str, Any], ...],
 ) -> list[tuple[int, str, str, dt.date]]:
     seen_filenames = {filename for _, _, filename, _ in posts}
     merged = list(posts)
 
-    for extra in SUPPLEMENTAL_POSTS:
+    for extra in supplemental_posts:
         if extra["filename"] in seen_filenames:
             continue
         merged.append(
@@ -178,15 +270,26 @@ def _extract_fallback_title(markdown: str) -> str:
     return "Untitled Post"
 
 
-def _prepare_markdown(markdown: str) -> str:
+def _prepare_markdown(markdown: str, series: BlogSeries) -> str:
     # Drop the first top-level heading to avoid duplicating the page title header.
     lines = markdown.splitlines()
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
     prepared = "\n".join(lines).lstrip()
 
-    # Rewrite in-series links to published blog URLs.
-    prepared = POST_LINK_RE.sub(r"(/blog/\1/)", prepared)
+    # Rewrite in-series post links to published blog URLs.
+    prepared = POST_LINK_RE.sub(rf"({series.url_prefix}/\1/)", prepared)
+
+    # Rewrite relative repository links (e.g. ../adr/001-foo.md) to GitHub blob URLs.
+    def _replace_rel_doc(match: re.Match[str]) -> str:
+        rel_target = match.group(1)
+        anchor = match.group(2) or ""
+        normalized = posixpath.normpath(posixpath.join(series.source_blog_root, rel_target))
+        if normalized.startswith(".."):
+            return match.group(0)
+        return f"](https://github.com/{SOURCE_OWNER}/{series.repo}/blob/{series.branch}/{normalized}{anchor})"
+
+    prepared = REL_DOC_LINK_RE.sub(_replace_rel_doc, prepared)
     return prepared
 
 
@@ -210,9 +313,9 @@ def _template(page_title: str, content_html: str) -> str:
 """
 
 
-def _render_post_html(post: Post, rendered_markdown_html: str) -> str:
+def _render_post_html(series: BlogSeries, post: Post, rendered_markdown_html: str) -> str:
     content = f"""        <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="{series.post_back_href}">&larr; {series.post_back_label}</a>
             <h1>{post.title}</h1>
             <p class="post-date">{post.date_label}</p>
         </header>
@@ -220,10 +323,10 @@ def _render_post_html(post: Post, rendered_markdown_html: str) -> str:
 {rendered_markdown_html}
         </article>
 """
-    return _template(f"{post.title} | ls0775 blog", content)
+    return _template(f"{post.title} | {series.post_title_suffix}", content)
 
 
-def _render_index_html(posts: list[Post]) -> str:
+def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
     items = "\n".join(
         f"""            <li>
                 <a href="{post.url}">{post.title}</a>
@@ -232,9 +335,9 @@ def _render_index_html(posts: list[Post]) -> str:
         for post in posts
     )
     content = f"""        <header class="index-header">
-            <a class="back-link" href="/">&larr; Home</a>
-            <h1>Blog</h1>
-            <p>Notes from building and operating my homelab.</p>
+            <a class="back-link" href="{series.index_back_href}">&larr; {series.index_back_label}</a>
+            <h1>{series.heading}</h1>
+            <p>{series.intro_html}</p>
         </header>
         <section class="post-list-wrap">
             <ol class="post-list">
@@ -242,31 +345,50 @@ def _render_index_html(posts: list[Post]) -> str:
             </ol>
         </section>
 """
-    return _template("Blog | ls0775", content)
+    return _template(series.index_page_title, content)
 
 
-def _ensure_static_assets() -> None:
-    BLOG_ROOT.mkdir(parents=True, exist_ok=True)
-
-
-def _clear_stale_post_dirs(published_slugs: set[str]) -> None:
-    for child in BLOG_ROOT.iterdir():
+def _clear_stale_post_dirs(output_dir: Path, published_slugs: set[str]) -> None:
+    for child in output_dir.iterdir():
         if child.is_dir() and child.name.startswith("post-") and child.name not in published_slugs:
             shutil.rmtree(child)
 
 
-def main() -> None:
-    token = _read_token()
-    _ensure_static_assets()
+def _sync_series(series: BlogSeries, today: dt.date) -> None:
+    token, has_dedicated_token = _resolve_series_token(series)
+    series.output_dir.mkdir(parents=True, exist_ok=True)
 
-    calendar_md = _fetch_repo_file(token, f"{SOURCE_BLOG_ROOT}/README.md")
-    calendar_rows = _merge_supplemental_posts(_parse_calendar(calendar_md))
+    try:
+        calendar_md = _fetch_repo_file(
+            token,
+            series.repo,
+            series.branch,
+            f"{series.source_blog_root}/README.md",
+        )
+    except RuntimeError as exc:
+        if not series.required and not has_dedicated_token:
+            print(
+                f"[WARN] Skipping {series.repo} ({series.branch}): {exc}\n"
+                f"       Configure {series.primary_token_env} (or grant {series.repo} read access) "
+                "and ensure docs/blogs/README.md is merged to main."
+            )
+            return
+        raise
+
+    calendar_rows = _merge_supplemental_posts(
+        _parse_calendar(calendar_md, series.repo),
+        series.supplemental_posts,
+    )
 
     posts: list[Post] = []
-    today = dt.date.today()
     for number, calendar_title, filename, publish_date in calendar_rows:
-        markdown = _fetch_repo_file(token, f"{SOURCE_BLOG_ROOT}/{filename}")
-        markdown = _prepare_markdown(markdown)
+        markdown = _fetch_repo_file(
+            token,
+            series.repo,
+            series.branch,
+            f"{series.source_blog_root}/{filename}",
+        )
+        markdown = _prepare_markdown(markdown, series)
         title = calendar_title or _extract_fallback_title(markdown)
         post = Post(
             number=number,
@@ -274,22 +396,35 @@ def main() -> None:
             source_filename=filename,
             publish_date=publish_date,
             markdown=markdown,
+            url_prefix=series.url_prefix,
         )
         if post.publish_date <= today:
             posts.append(post)
 
     posts.sort(key=lambda p: (p.publish_date, p.number), reverse=True)
     published_slugs = {post.slug for post in posts}
-    _clear_stale_post_dirs(published_slugs)
+    _clear_stale_post_dirs(series.output_dir, published_slugs)
 
     for post in posts:
-        rendered = _render_markdown(token, post.markdown)
-        post_dir = BLOG_ROOT / post.slug
+        rendered = _render_markdown(token, series.repo, post.markdown)
+        post_dir = series.output_dir / post.slug
         post_dir.mkdir(parents=True, exist_ok=True)
-        (post_dir / "index.html").write_text(_render_post_html(post, rendered), encoding="utf-8")
+        (post_dir / "index.html").write_text(
+            _render_post_html(series, post, rendered),
+            encoding="utf-8",
+        )
 
-    (BLOG_ROOT / "index.html").write_text(_render_index_html(posts), encoding="utf-8")
-    print(f"Published {len(posts)} post(s) to {BLOG_ROOT}")
+    (series.output_dir / "index.html").write_text(
+        _render_index_html(series, posts),
+        encoding="utf-8",
+    )
+    print(f"Published {len(posts)} post(s) from {series.repo}@{series.branch} to {series.output_dir}")
+
+
+def main() -> None:
+    today = dt.date.today()
+    for series in SERIES_CONFIGS:
+        _sync_series(series, today)
 
 
 if __name__ == "__main__":

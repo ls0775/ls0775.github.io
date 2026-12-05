@@ -26,7 +26,7 @@
 <hr>
 <h2 dir="auto">What I Built</h2>
 <p dir="auto">I drew a line and wrote it down.</p>
-<p dir="auto"><a href="../adr/022-openshift-local-separate-repo.md">ADR-022</a> says the homelab stays Proxmox and k3s. The fourth NUC, RHEL, and OpenShift Local are a separate effort. Their host facts, install steps, and operating notes do not belong in <code class="notranslate">docs/environment-data.md</code>, the Ansible inventory, or OpenTofu.</p>
+<p dir="auto"><a href="https://github.com/ls0775/homelab/blob/main/docs/adr/022-openshift-local-separate-repo.md">ADR-022</a> says the homelab stays Proxmox and k3s. The fourth NUC, RHEL, and OpenShift Local are a separate effort. Their host facts, install steps, and operating notes do not belong in <code class="notranslate">docs/environment-data.md</code>, the Ansible inventory, or OpenTofu.</p>
 <p dir="auto">The side lab has its own repository: <a href="https://github.com/ls0775/OpenShiftLocal">github.com/ls0775/OpenShiftLocal</a>. That is where the build goes. This post is the pointer from the story of the homelab to that work, and it is the last OpenShift content this series needs.</p>
 <hr>
 <h2 dir="auto">The Decision</h2>
