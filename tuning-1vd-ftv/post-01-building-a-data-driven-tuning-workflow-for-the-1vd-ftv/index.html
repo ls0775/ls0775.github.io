@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Building a Data-Driven Tuning Workflow for a High-Mileage 1VD-FTV | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-12-06">6 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=1vd-ftv" data-tag="1vd-ftv">1vd-ftv</a> <a href="/tuning-1vd-ftv/?tag=diesel" data-tag="diesel">diesel</a> <a href="/tuning-1vd-ftv/?tag=python" data-tag="python">python</a> <a href="/tuning-1vd-ftv/?tag=telemetry" data-tag="telemetry">telemetry</a> <a href="/tuning-1vd-ftv/?tag=ecu" data-tag="ecu">ecu</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Building a Data-Driven Tuning Workflow for a High-Mileage 1VD-FTV</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Tuning a high-mileage diesel on stock hardware is mostly an exercise in restraint. My 2014 LandCruiser 200 (pre-DPF Euro 4 1VD-FTV with the AB60F 6-speed automatic, sitting around 338,000 km) runs factory turbos, stock injectors, stock intercooler, and a working EGR system. The goal is never chasing peak dyno figures—it is building cleaner low- and mid-range torque for touring and towing without pushing hardware limits.</p>
+<h2 dir="auto">Setting guardrails before flashing a single table</h2>
+<p dir="auto">With 338,000 km on the clock, guessing by seat-of-the-pants feel is how you crack pistons or lift heads. Before touching any calibration over OBD-II, I locked down a repeatable workflow:</p>
+<ul dir="auto">
+<li>Keep the original factory read completely untouched and branch every revision sequentially so any step can revert cleanly.</li>
+<li>Audit the 501 available calibration parameters first rather than toggling tables blindly.</li>
+<li>Change one subsystem per revision, run the same baseline road loop, and verify diffs before flashing (<code class="notranslate">KOEO</code>).</li>
+<li>Keep commanded rail pressure strictly at or below the factory <code class="notranslate">174.7 MPa</code> ceiling, leave EGR active, and keep air ahead of fuel.</li>
+</ul>
+<h2 dir="auto">Turning raw scanner logs into a Python report and virtual dyno</h2>
+<p dir="auto">Staring at 50-channel CSV logs makes it easy to convince yourself a pull felt faster when ambient heat or gearbox slip actually ate the gain. I wrote a Python log analyzer to parse VCM Scanner <code class="notranslate">.csv</code> captures into deterministic pass/fail HTML and JSON reports paired with a multi-step progression dashboard.</p>
+<p dir="auto">Rather than relying purely on roadside feel, the analyzer builds a repeatable ECM-model virtual dyno trace in metric <code class="notranslate">kW</code> and <code class="notranslate">Nm</code> so every flash gets compared apples-for-apples against the stock run on boost tracking, rail pressure error, shift behaviour, and thermal trends.</p>
+<p dir="auto">The stock road baseline clocked clean rail tracking (<code class="notranslate">174.70 MPa</code> ceiling) and healthy warm 8-cylinder injector feedback (<code class="notranslate">1.51 mm³</code> max correction across cylinders), giving me a solid reference before flashing Step 1 (<code class="notranslate">001-pedal</code> part-throttle pedal mapping) to clean up initial throttle response without adding cylinder fuel or boost.</p>
+<p dir="auto">Next: <a href="/tuning-1vd-ftv/post-02-dialing-in-the-ab60f-lockup-and-shift-schedules/">Dialing In AB60F Torque Converter Lockup and Shift Schedules</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-06</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-02-dialing-in-the-ab60f-lockup-and-shift-schedules/">02 &middot; Dialing In AB60F Torque Converter Lockup and Shift Schedules</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

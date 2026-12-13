@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Dialing In AB60F Torque Converter Lockup and Shift Schedules | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-12-07">7 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=1vd-ftv" data-tag="1vd-ftv">1vd-ftv</a> <a href="/tuning-1vd-ftv/?tag=transmission" data-tag="transmission">transmission</a> <a href="/tuning-1vd-ftv/?tag=ab60f" data-tag="ab60f">ab60f</a> <a href="/tuning-1vd-ftv/?tag=telemetry" data-tag="telemetry">telemetry</a> <a href="/tuning-1vd-ftv/?tag=diesel" data-tag="diesel">diesel</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Dialing In AB60F Torque Converter Lockup and Shift Schedules</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Most people jump straight to engine torque tables when a heavy 4WD feels sluggish. On the 200 Series, half of that sluggishness lives in the AB60F 6-speed automatic: early unlocked converter slip turns mid-range torque into transmission heat instead of forward momentum.</p>
+<p dir="auto">I wanted the gearbox sorted on completely stock engine power before adding a single kPa of boost or mm³ of fuel.</p>
+<h2 dir="auto">Gating transmission changes on fluid health and read-only audits</h2>
+<p dir="auto">Touching shift pressures or torque converter lockup timing on an old automatic without checking fluid maintenance first is asking for flare or clutch wear. I verified the AB60F fluid service history first, then pulled read-only logs of factory converter lockup and transmission Hot Mode behaviour before drafting any edits.</p>
+<p dir="auto">Working sequentially kept each cause and effect isolated:</p>
+<ul dir="auto">
+<li><strong>Step 2 (<code class="notranslate">002-lockup</code>):</strong> Tightened torque converter lockup engagement in 5th, 6th, and Sport 4th (<code class="notranslate">S4</code>) so the converter locks cleanly under touring load rather than slipping in mid-range torque.</li>
+<li><strong>Step 3 (<code class="notranslate">003-shift</code>):</strong> Adjusted on-power upshift and downshift schedules so the transmission holds ratios smoothly through torque instead of hunting between gears on gentle grades.</li>
+</ul>
+<h2 dir="auto">Checking slip and shift flare against hard thresholds</h2>
+<p dir="auto">Because lockup and shift edits stay strictly inside the TCM without touching engine air or fuel, both revisions stayed straightforward to validate on the road loop.</p>
+<p dir="auto">Across both <code class="notranslate">002-lockup</code> and <code class="notranslate">003-shift</code>, the deterministic analyzer checks passed <code class="notranslate">14/14</code> gates: upshift RPM flare measured <code class="notranslate">70–107 rpm</code> (well inside the <code class="notranslate">150 rpm</code> cap), transmission fluid temperature (<code class="notranslate">TFT</code>) tracked clean against the stock baseline, and 6th-gear converter lockup stabilized at <code class="notranslate">57.4%</code> with <code class="notranslate">-1 rpm</code> median slip.</p>
+<p dir="auto">With the AB60F shifting crisply and holding lockup cleanly on stock power, the drivetrain was ready for carefully metered engine airflow changes.</p>
+<p dir="auto">Next: <a href="/tuning-1vd-ftv/post-03-monitoring-egr-intake-fouling-and-no-egt-boost-limits/">Monitoring EGR Intake Fouling and Setting a No-EGT Boost Envelope</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-07</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-01-building-a-data-driven-tuning-workflow-for-the-1vd-ftv/">01 &middot; Building a Data-Driven Tuning Workflow for a High-Mileage 1VD-FTV</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-03-monitoring-egr-intake-fouling-and-no-egt-boost-limits/">03 &middot; Monitoring EGR Intake Fouling and Setting a No-EGT Boost Envelope</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

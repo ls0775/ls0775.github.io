@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Testing a Conservative Boost Lift and Why I Held Step 5 Fueling | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+            <span class="topbar-meta">Entry 04</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 04</span>
+                <time class="post-date" datetime="2026-12-10">10 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=1vd-ftv" data-tag="1vd-ftv">1vd-ftv</a> <a href="/tuning-1vd-ftv/?tag=boost" data-tag="boost">boost</a> <a href="/tuning-1vd-ftv/?tag=injectors" data-tag="injectors">injectors</a> <a href="/tuning-1vd-ftv/?tag=diesel" data-tag="diesel">diesel</a> <a href="/tuning-1vd-ftv/?tag=telemetry" data-tag="telemetry">telemetry</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Testing a Conservative Boost Lift and Why I Held Step 5 Fueling</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Step 4 (<code class="notranslate">004-boost</code>) was the first engine-side flash: a conservative <code class="notranslate">~+12 kPa</code> mid-range boost lift designed to widen the air margin before adding any cylinder fuel. Across nearly <code class="notranslate">100,000</code> logged road samples in hot ambient conditions (<code class="notranslate">30–48 °C</code> intake air), the boost calibration itself behaved just as modeled, yet a closer look at warm idle injector numbers stopped me from moving straight to Step 5.</p>
+<h2 dir="auto">Boost and heat-soak protection passed 15 of 16 checks</h2>
+<p dir="auto">The hot ambient test proved the factory safety tables stayed fully active alongside the lift:</p>
+<ul dir="auto">
+<li>Factory IAT heat-soak boost limiting (<code class="notranslate">0.878</code> multiplier at <code class="notranslate">35 °C</code> stepping down to <code class="notranslate">0.781</code> at <code class="notranslate">45 °C</code>) stayed intact while holding <code class="notranslate">+12.0–13.4 kPa</code> (<code class="notranslate">+1.74–1.94 psi</code>) above stock across matched intake temperatures.</li>
+<li>Steady boost error tracked cleanly (<code class="notranslate">-8.4</code> to <code class="notranslate">-1.4 kPa</code>), overshoot stayed within <code class="notranslate">+9.5 kPa</code>, VNT vanes remained open (<code class="notranslate">24%</code> min), and post-intercooler <code class="notranslate">IAT 2</code> held a <code class="notranslate">37.1 °C</code> pull median (<code class="notranslate">58.0 °C</code> peak soak).</li>
+<li>Estimated <code class="notranslate">AFR</code> never dipped below <code class="notranslate">17.7:1</code> (<code class="notranslate">λ 1.22</code>), <code class="notranslate">max EOI</code> finished at <code class="notranslate">+15.1° ATDC</code>, intake breathing stayed crisp (<code class="notranslate">VE 85.0%</code>, <code class="notranslate">0.0%</code> pull throttle closure, <code class="notranslate">0.06%</code> bank A/B symmetry), and the ECM-model virtual dyno read <code class="notranslate">203.8 kW / 647.5 Nm</code>.</li>
+</ul>
+<h2 dir="auto">The warm A/C-off injector re-check that paused Step 5</h2>
+<p dir="auto">During the main road log, I noticed one cylinder creeping higher in idle correction. To eliminate A/C compressor load cycling, I ran a dedicated warm idle log with <code class="notranslate">AC Clutch Engaged</code> strictly <code class="notranslate">0.0%</code> across Park (<code class="notranslate">60.7 s</code>) and Drive (<code class="notranslate">30.5 s</code>).</p>
+<p dir="auto">Cylinder <code class="notranslate">#2</code> feedback climbed to <strong><code class="notranslate">+2.78 mm³</code> in Park</strong> (<code class="notranslate">spread 4.48 mm³</code>) and <strong><code class="notranslate">+3.52 mm³</code> in Drive</strong> (<code class="notranslate">spread 5.53 mm³</code>), offset by Cylinder <code class="notranslate">#8</code> at <code class="notranslate">-1.70</code> / <code class="notranslate">-2.02 mm³</code>—up noticeably from the stock baseline maximum of <code class="notranslate">1.51 mm³</code>.</p>
+<p dir="auto">Because <code class="notranslate">004-boost</code> made zero idle fuel, rail, or timing edits, two root causes sit on the table: either Denso pilot-injection learning had not finished converging after two full ECM writes with battery resets, or Cylinder <code class="notranslate">#2</code> (at ~338,000 km and <code class="notranslate">58.6–60.3 °C</code> fuel temperature) is showing early injector or copper-seat wear.</p>
+<p dir="auto">Adding extra Step 5 cylinder fuel on top of an unsettled or drifting injector makes no sense on a stock high-mileage engine. Step 4 stays flashed as the clean boost baseline while Step 5 fueling stays on hold until a full ECM/TCM DTC scan, <code class="notranslate">150–300 km</code> of uninterrupted driving for pilot relearn, and a clean warm A/C-off injector re-check.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-10</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-03-monitoring-egr-intake-fouling-and-no-egt-boost-limits/">03 &middot; Monitoring EGR Intake Fouling and Setting a No-EGT Boost Envelope</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

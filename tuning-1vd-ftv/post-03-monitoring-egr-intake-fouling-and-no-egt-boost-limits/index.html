@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Monitoring EGR Intake Fouling and Setting a No-EGT Boost Envelope | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-12-07">7 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=1vd-ftv" data-tag="1vd-ftv">1vd-ftv</a> <a href="/tuning-1vd-ftv/?tag=diesel" data-tag="diesel">diesel</a> <a href="/tuning-1vd-ftv/?tag=egr" data-tag="egr">egr</a> <a href="/tuning-1vd-ftv/?tag=python" data-tag="python">python</a> <a href="/tuning-1vd-ftv/?tag=telemetry" data-tag="telemetry">telemetry</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Monitoring EGR Intake Fouling and Setting a No-EGT Boost Envelope</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Moving from transmission tuning into engine tables brings an immediate constraint on a pre-DPF Euro 4 1VD-FTV: Toyota did not fit factory exhaust-gas temperature (<code class="notranslate">EGT</code>) probes. Without live pre-turbo turbine inlet temperatures, pushing rail pressure or injection timing blindly risks quiet thermal overload on long grades.</p>
+<h2 dir="auto">Expanding to 55 PIDs and tracking EGR intake health</h2>
+<p dir="auto">Before touching boost, I widened the scanner channel config to <code class="notranslate">55</code> PIDs, documented how the dual-bank EGR valves behave on and off load, and extended the Python analyzer with continual intake-breathing checks plus Boost (<code class="notranslate">PSI</code>/<code class="notranslate">kPa</code>) and estimated AFR (<code class="notranslate">Stoich</code>) panels on the virtual dyno report.</p>
+<p dir="auto">Every log now tracks five early-warning indicators for soot buildup or sticking valves:</p>
+<ul dir="auto">
+<li><strong>Volumetric efficiency (<code class="notranslate">VE</code>):</strong> Flags restricted manifolds (<code class="notranslate">≥ 78%</code> floor).</li>
+<li><strong>EGR displacement and bank A/B tracking error:</strong> Confirms dual EGR actuators stay matched (<code class="notranslate">≤ 3.5%</code> error) and duty cycles stay symmetrical (<code class="notranslate">≤ 4.0%</code>).</li>
+<li><strong>Diesel Throttle Position A &amp; B symmetry:</strong> Ensures intake shutters stay fully open under sustained pull rather than sticking asymmetrically.</li>
+</ul>
+<h2 dir="auto">Writing a No-EGT Conservative Touring Envelope</h2>
+<p dir="auto">Instead of guessing when EGTs might climb, I split the remaining roadmap cleanly:</p>
+<ul dir="auto">
+<li><strong>Steps 6 (<code class="notranslate">006-rail</code>) and 7 (<code class="notranslate">007-timing</code>):</strong> Parked completely until an external pre-turbo EGT probe is installed (<code class="notranslate">650 °C</code> sustained limit, <code class="notranslate">700 °C</code> peak).</li>
+<li><strong>Step 4 (<code class="notranslate">004-boost</code>):</strong> Allowed without external EGT only under tight bounds: mid-range boost lift capped at <code class="notranslate">+10</code> to <code class="notranslate">+15 kPa</code> (<code class="notranslate">~250–255 kPa</code> absolute ceiling vs stock <code class="notranslate">~235–240 kPa</code>), VNT vanes staying at least as open as stock under load, post-intercooler <code class="notranslate">IAT 2 ≤ 75 °C</code>, steady boost error within <code class="notranslate">±10 kPa</code>, and zero new DTCs.</li>
+<li><strong>Step 5 (<code class="notranslate">005-torque</code>):</strong> Capped conservatively at <code class="notranslate">+8%</code> to <code class="notranslate">+12%</code> peak fuel (<code class="notranslate">~76–80 mm³</code> max) in <code class="notranslate">1,600–2,800 rpm</code> only where Step 4 proves excess air, with strict floors of estimated <code class="notranslate">AFR ≥ 17.5:1</code> (<code class="notranslate">λ ≥ 1.21</code>), <code class="notranslate">max EOI ≤ +16.0° ATDC</code>, zero continuous smoke, and mandatory sustained-grade testing.</li>
+</ul>
+<p dir="auto">Next: <a href="/tuning-1vd-ftv/post-04-testing-step-4-boost-and-why-i-held-step-5-fueling/">Testing a Conservative Boost Lift and Why I Held Step 5 Fueling</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-07</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-02-dialing-in-the-ab60f-lockup-and-shift-schedules/">02 &middot; Dialing In AB60F Torque Converter Lockup and Shift Schedules</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-04-testing-step-4-boost-and-why-i-held-step-5-fueling/">04 &middot; Testing a Conservative Boost Lift and Why I Held Step 5 Fueling</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

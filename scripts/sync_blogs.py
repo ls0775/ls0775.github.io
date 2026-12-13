@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog series from homelab, OpenShiftLocal, wheretolive, linuxancestry, and followthemoney."""
+"""Sync and publish blog series across homelab, OpenShiftLocal, wheretolive, linuxancestry, followthemoney, and tuning-1VD-FTV."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ OPENSHIFTLOCAL_ROOT = SITE_ROOT / "openshiftlocal"
 WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
 LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
+TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
 BLOG_ROOT = SITE_ROOT / "blog"
 
 HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
@@ -199,6 +200,29 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/followthemoney/",
         post_back_label="Follow the Money",
         primary_token_env="FOLLOWTHEMONEY_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="tuning",
+        repo="tuning-1VD-FTV",
+        branch=os.getenv("TUNING_1VD_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=TUNING_1VD_ROOT,
+        url_prefix="/tuning-1vd-ftv",
+        index_page_title="1VD-FTV Tuning | ls0775",
+        post_title_suffix="1VD-FTV Tuning | ls0775",
+        heading="1VD-FTV Tuning",
+        intro_html=(
+            "Data-driven ECU and AB60F transmission tuning notes for a pre-DPF 1VD-FTV "
+            "LandCruiser 200 on stock hardware."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/tuning-1vd-ftv/",
+        post_back_label="1VD-FTV Tuning",
+        primary_token_env="TUNING_1VD_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=(),
         required=False,
