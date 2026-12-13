@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Routing by Date Source and Telling Scanned PDFs From Digital Ones | PDF Scans Cleanup | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/pdfscans-cleanup/">&larr; PDF Scans Cleanup</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-05-05">5 May 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/pdfscans-cleanup/?tag=python" data-tag="python">python</a> <a href="/pdfscans-cleanup/?tag=pdf" data-tag="pdf">pdf</a> <a href="/pdfscans-cleanup/?tag=metadata" data-tag="metadata">metadata</a> <a href="/pdfscans-cleanup/?tag=ocr" data-tag="ocr">ocr</a> <a href="/pdfscans-cleanup/?tag=testing" data-tag="testing">testing</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Routing by Date Source and Telling Scanned PDFs From Digital Ones</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Running the organizer on a real archive exposed two subtle logic gaps that clean toy folders never triggered: valid dated files getting trapped in <code class="notranslate">0000_Unknown/</code> because of confidence heuristics, and <code class="notranslate">--scanned-only</code> failing on PDFs that had already been OCR'd by scanner software.</p>
+<h2 dir="auto">Routing by <code class="notranslate">date_source</code> instead of confidence scores</h2>
+<p dir="auto">Initially, files were sorted into <code class="notranslate">YYYY/</code> or <code class="notranslate">0000_Unknown/</code> based on the classifier's confidence field, while undated PDFs fell back to file modification time (<code class="notranslate">mtime</code>). That caused two headaches: documents whose dates came reliably from PDF metadata still sometimes landed in <code class="notranslate">0000_Unknown/</code>, while <code class="notranslate">mtime</code> fallback entries risked looking artificially confident.</p>
+<p dir="auto">I tightened both rules together:</p>
+<ul dir="auto">
+<li><strong>Three explicit date sources:</strong> Dates come from the AI response (<code class="notranslate">ai</code>), the PDF's own <code class="notranslate">creationDate</code> header (<code class="notranslate">pdf_meta</code>), or file modification time (<code class="notranslate">mtime</code>).</li>
+<li><strong>Route on <code class="notranslate">date_source</code>, never promote <code class="notranslate">mtime</code>:</strong> Both <code class="notranslate">ai</code> and <code class="notranslate">pdf_meta</code> graduate straight into <code class="notranslate">YYYY/Category/</code> (after flattening redundant nesting and routing non-PDFs cleanly through <code class="notranslate">organizer.py</code>), whereas <code class="notranslate">mtime</code> fallback is capped below high confidence and stays isolated inside <code class="notranslate">0000_Unknown/</code>.</li>
+</ul>
+<h2 dir="auto">Using PDF producer metadata to tell scans from digital PDFs</h2>
+<p dir="auto">When I added <code class="notranslate">--scanned-only</code> to clean up old paper scans without touching digitally exported invoices and bank statements, counting extracted characters failed immediately: modern scanners and OCR tools (like OmniPage or ABBYY) embed invisible OCR text right inside scanned PDFs.</p>
+<p dir="auto">To see what real files actually look like before filtering them, I added a quick <code class="notranslate">list-producers</code> subcommand (<code class="notranslate">python main.py list-producers &lt;folder&gt;</code>). Inspecting the archive showed scanner pipelines stamp distinct <code class="notranslate">Producer</code>/<code class="notranslate">Creator</code> metadata (<code class="notranslate">OmniPage</code>, OCR tools), letting <code class="notranslate">is_scanned()</code> classify by producer metadata first and fall back to character count only when metadata is blank.</p>
+<p dir="auto">Testing against messy real PDFs also caught a silent <code class="notranslate">NoneType</code> crash: both <code class="notranslate">_classify_by_metadata()</code> and <code class="notranslate">get_pdf_creation_date()</code> assumed <code class="notranslate">doc.metadata</code> was always a dict, failing whenever PyMuPDF returned <code class="notranslate">None</code> on stripped PDFs until guarded cleanly.</p>
+<p dir="auto">Next: <a href="/pdfscans-cleanup/post-03-hardening-edge-cases-uppercase-extensions-and-pdf-only/">Catching Real-World Edge Cases: Uppercase Extensions and --pdf-only</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-05-05</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/pdfscans-cleanup/post-01-building-an-ocr-and-claude-pdf-organizer/">01 &middot; Building a Local OCR and Claude CLI to Tame Scanned PDFs</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/pdfscans-cleanup/post-03-hardening-edge-cases-uppercase-extensions-and-pdf-only/">03 &middot; Catching Real-World Edge Cases: Uppercase Extensions and --pdf-only</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

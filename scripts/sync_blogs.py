@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog series across homelab, OpenShiftLocal, wheretolive, linuxancestry, followthemoney, and tuning-1VD-FTV."""
+"""Sync and publish blog series across homelab, OpenShiftLocal, wheretolive, linuxancestry, followthemoney, tuning-1VD-FTV, and pdfscans-cleanup."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
 LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
 TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
+PDFSCANS_ROOT = SITE_ROOT / "pdfscans-cleanup"
 BLOG_ROOT = SITE_ROOT / "blog"
 
 HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
@@ -223,6 +224,29 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/tuning-1vd-ftv/",
         post_back_label="1VD-FTV Tuning",
         primary_token_env="TUNING_1VD_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="pdfscans",
+        repo="pdfscans-cleanup",
+        branch=os.getenv("PDFSCANS_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=PDFSCANS_ROOT,
+        url_prefix="/pdfscans-cleanup",
+        index_page_title="PDF Scans Cleanup | ls0775",
+        post_title_suffix="PDF Scans Cleanup | ls0775",
+        heading="PDF Scans Cleanup",
+        intro_html=(
+            "Notes from building a local Python CLI that uses PyMuPDF, Tesseract OCR, "
+            "and Claude to rename and sort messy PDF archives."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/pdfscans-cleanup/",
+        post_back_label="PDF Scans Cleanup",
+        primary_token_env="PDFSCANS_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=(),
         required=False,

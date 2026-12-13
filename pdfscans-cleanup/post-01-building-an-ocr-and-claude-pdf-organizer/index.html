@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Building a Local OCR and Claude CLI to Tame Scanned PDFs | PDF Scans Cleanup | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/pdfscans-cleanup/">&larr; PDF Scans Cleanup</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-05-05">5 May 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/pdfscans-cleanup/?tag=python" data-tag="python">python</a> <a href="/pdfscans-cleanup/?tag=ocr" data-tag="ocr">ocr</a> <a href="/pdfscans-cleanup/?tag=claude" data-tag="claude">claude</a> <a href="/pdfscans-cleanup/?tag=cli" data-tag="cli">cli</a> <a href="/pdfscans-cleanup/?tag=wsl" data-tag="wsl">wsl</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Building a Local OCR and Claude CLI to Tame Scanned PDFs</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Scanners and browser downloads leave behind folders full of names like <code class="notranslate">scan0042.pdf</code> and <code class="notranslate">download (3).pdf</code>. Rather than sending personal documents to a cloud sync service or building a GUI, I wrote a local Python CLI running under WSL that reads text or OCR, asks Claude Haiku for structured naming metadata, and files PDFs into clean <code class="notranslate">YYYY/Category/</code> folders.</p>
+<h2 dir="auto">Keeping the pipeline local, fast, and non-destructive</h2>
+<p dir="auto">Every file runs through three local steps with zero permanent cloud storage:</p>
+<ol dir="auto">
+<li><strong>Extract (<code class="notranslate">extractor.py</code>):</strong> Pulls native text first via PyMuPDF (<code class="notranslate">page.get_text()</code>). If fewer than <code class="notranslate">1,000</code> characters come back across the document, it renders pages at <code class="notranslate">150 DPI</code> and falls back to Tesseract OCR (<code class="notranslate">pytesseract</code>).</li>
+<li><strong>Classify (<code class="notranslate">classifier.py</code>):</strong> Sends only the first <code class="notranslate">2,000</code> extracted characters to Claude Haiku (<code class="notranslate">max_tokens=400</code>) to return a date, vendor-prefixed title slug, category, and confidence level. Capping both input text and output tokens keeps API calls cheap and latency low.</li>
+<li><strong>Move (<code class="notranslate">organizer.py</code>):</strong> Previews <code class="notranslate">source -&gt; destination</code> in <code class="notranslate">--dry-run</code> mode, files identified documents under <code class="notranslate">YYYY/Category/YYYY-MM-DD_vendor-description.pdf</code>, appends <code class="notranslate">_2</code>/<code class="notranslate">_3</code> numeric suffixes on name collisions so nothing is ever overwritten, and moves non-PDFs or failed files cleanly into <code class="notranslate">_REVIEW/</code>.</li>
+</ol>
+<h2 dir="auto">Four practical snags fixed during the first build</h2>
+<ul dir="auto">
+<li><strong>Cross-filesystem moves on WSL:</strong> Moving files across Windows-mounted drives in WSL breaks <code class="notranslate">os.rename()</code> calls, so <code class="notranslate">organizer.py</code> uses <code class="notranslate">shutil.move</code> everywhere.</li>
+<li><strong>Half-written files in <code class="notranslate">watch</code> mode:</strong> Windows apps often write large PDFs slowly, causing a folder watcher to grab incomplete files. Adding <code class="notranslate">--stable-secs</code> (default <code class="notranslate">5s</code> of unchanged file size) waits until the write finishes cleanly.</li>
+<li><strong>Slow sequential batches:</strong> Switching folder runs to a bounded <code class="notranslate">ThreadPoolExecutor</code> paired with a strict canonical classifier output contract sped up multi-hundred-file cleanups without complicating error handling.</li>
+<li><strong>Non-dict JSON responses from the model:</strong> Even well-prompted models occasionally return unexpected structures instead of a JSON object. Guarding <code class="notranslate">_normalise()</code> against non-dict responses stopped malformed outputs from crashing the batch instead of routing that single file to <code class="notranslate">_REVIEW/</code>.</li>
+</ul>
+<p dir="auto">Next: <a href="/pdfscans-cleanup/post-02-routing-by-date-source-and-detecting-scanned-pdfs/">Routing by Date Source and Telling Scanned PDFs From Digital Ones</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-05-05</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/pdfscans-cleanup/post-02-routing-by-date-source-and-detecting-scanned-pdfs/">02 &middot; Routing by Date Source and Telling Scanned PDFs From Digital Ones</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

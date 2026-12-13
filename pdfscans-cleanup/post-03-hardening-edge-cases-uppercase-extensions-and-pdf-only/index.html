@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Catching Real-World Edge Cases: Uppercase Extensions and --pdf-only | PDF Scans Cleanup | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/pdfscans-cleanup/">&larr; PDF Scans Cleanup</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-12-04">4 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/pdfscans-cleanup/?tag=python" data-tag="python">python</a> <a href="/pdfscans-cleanup/?tag=cli" data-tag="cli">cli</a> <a href="/pdfscans-cleanup/?tag=testing" data-tag="testing">testing</a> <a href="/pdfscans-cleanup/?tag=wsl" data-tag="wsl">wsl</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Catching Real-World Edge Cases: Uppercase Extensions and --pdf-only</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Months after finishing the initial test suite, pointing <code class="notranslate">pdfscans-cleanup</code> at another fresh folder of Windows scanner exports caught two small assumptions that unit fixtures had completely glossed over.</p>
+<h2 dir="auto">Two everyday surprises on real folders</h2>
+<ol dir="auto">
+<li><strong>Uppercase <code class="notranslate">.PDF</code> extensions:</strong> Windows scanner drivers and older multifunction printers routinely save files as <code class="notranslate">SCAN_001.PDF</code>. On a case-sensitive Linux/WSL filesystem check, filtering strictly for <code class="notranslate">*.pdf</code> skipped those files completely—treating them as non-PDFs and shunting real scans untouched into <code class="notranslate">_REVIEW/</code>. Switching PDF detection in <code class="notranslate">main.py</code> to match case-insensitively brought every <code class="notranslate">.PDF</code> straight back into the OCR/classification path.</li>
+<li><strong>Mixed folders where non-PDFs should stay put:</strong> Always sweeping every spreadsheet, photo, or text note into <code class="notranslate">_REVIEW/</code> is great for dedicated inbox cleanup, yet annoying when organizing PDFs inside a working directory that legitimately holds other files. Adding a <code class="notranslate">--pdf-only</code> flag skips non-PDFs completely instead of relocating them.</li>
+</ol>
+<p dir="auto">Backing both fixes with regression tests kept future cleanups safe, and turned an annoying manual workaround into a one-flag option.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-04</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/pdfscans-cleanup/post-02-routing-by-date-source-and-detecting-scanned-pdfs/">02 &middot; Routing by Date Source and Telling Scanned PDFs From Digital Ones</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

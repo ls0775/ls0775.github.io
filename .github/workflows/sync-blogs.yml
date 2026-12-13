@@ -38,17 +38,18 @@ jobs:
           LINUXANCESTRY_REPO_TOKEN: ${{ secrets.LINUXANCESTRY_REPO_TOKEN }}
           FOLLOWTHEMONEY_REPO_TOKEN: ${{ secrets.FOLLOWTHEMONEY_REPO_TOKEN }}
           TUNING_1VD_REPO_TOKEN: ${{ secrets.TUNING_1VD_REPO_TOKEN }}
+          PDFSCANS_REPO_TOKEN: ${{ secrets.PDFSCANS_REPO_TOKEN }}
           GH_TOKEN: ${{ secrets.HOMELAB_REPO_TOKEN }}
         run: python3 scripts/sync_blogs.py
 
       - name: Commit updates
         run: |
-          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard homelab openshiftlocal wheretolive linuxancestry followthemoney tuning-1vd-ftv blog)" ]; then
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard homelab openshiftlocal wheretolive linuxancestry followthemoney tuning-1vd-ftv pdfscans-cleanup blog)" ]; then
             echo "No blog changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add homelab openshiftlocal wheretolive linuxancestry followthemoney tuning-1vd-ftv blog
+          git add homelab openshiftlocal wheretolive linuxancestry followthemoney tuning-1vd-ftv pdfscans-cleanup blog
           git commit -m "Sync published blog posts"
           git push
