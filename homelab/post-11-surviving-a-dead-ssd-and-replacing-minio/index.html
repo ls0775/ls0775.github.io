@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>Surviving a Dead SSD and Replacing MinIO | ls0775 blog</title>
+    <title>Surviving a Dead SSD and Replacing MinIO | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>Surviving a Dead SSD and Replacing MinIO</h1>
             <p class="post-date">13 December 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, proxmox, ssd, minio, garage, azure, opentofu, loki</p>
 <p dir="auto">December brought two real failures within days of each other: a failing NVMe drive on <code class="notranslate">pve02</code>, followed almost immediately by upstream MinIO cutting off community image pulls. Both forced real recovery work instead of tabletop drills.</p>
 <h2 dir="auto">Losing the NVMe on pve02</h2>
 <p dir="auto">When <code class="notranslate">pve02</code>'s <code class="notranslate">476.9GB</code> Samsung 960 PRO started throwing SMART media errors and filesystem corruption, trying to nurse an unhealthy drive underneath an <code class="notranslate">etcd</code> member felt like asking for silent corruption. I treated <code class="notranslate">pve02</code> as a full host rebuild while <code class="notranslate">pve01</code> and <code class="notranslate">pve03</code> held 2-of-3 quorum for Proxmox and Kubernetes.</p>
@@ -35,7 +35,7 @@
 <li><strong>Wrong cached <code class="notranslate">az</code> identity:</strong> <code class="notranslate">tofu init -migrate-state</code> failed on my workstation until I noticed the <code class="notranslate">az</code> CLI was still logged in as the ESO Key Vault Service Principal (<code class="notranslate">sp-eso-kv-homelab</code>). Switching back to my personal Entra ID session via <code class="notranslate">az login --use-device-code</code> with <code class="notranslate">AZURE_CORE_LOGIN_EXPERIENCE_V2=off</code> unlocked state migration.</li>
 <li><strong>Garage <code class="notranslate">/health</code> returns 503 until layout is applied:</strong> Waiting for Garage pods to go <code class="notranslate">1/1 Ready</code> during initial install hangs forever, because <code class="notranslate">/health</code> intentionally returns HTTP <code class="notranslate">503</code> until peers connect and <code class="notranslate">garage layout apply</code> runs. Waiting for <code class="notranslate">Running</code>, checking which Proxmox zone each pod landed on, applying the layout, and <em>then</em> checking readiness solved it.</li>
 </ol>
-<p dir="auto">Next: <a href="/blog/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a></p>
+<p dir="auto">Next: <a href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-13</p>
         </article>
 

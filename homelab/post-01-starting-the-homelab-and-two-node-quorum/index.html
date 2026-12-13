@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>Starting the Homelab and Fighting Two-Node Quorum | ls0775 blog</title>
+    <title>Starting the Homelab and Fighting Two-Node Quorum | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>Starting the Homelab and Fighting Two-Node Quorum</h1>
             <p class="post-date">11 April 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum</a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync</a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, proxmox, quorum, corosync, nfs</p>
 <p dir="auto">Spinning up Kubernetes on a laptop teaches you YAML, but it does not teach you what breaks when a machine actually reboots or loses a disk. I had two Intel NUCs (<code class="notranslate">pve01</code> and <code class="notranslate">pve02</code>, i7-1165G7, 64GB RAM) and a Synology DS920+ NAS already sitting at home, so I put $0 into new hardware and set out to build a lab that had to survive real host maintenance.</p>
 <p dir="auto">The rule I set for myself was simple: no single-machine shortcuts that fall over the second I reboot a box.</p>
 <h2 dir="auto">Picking Proxmox over ESXi</h2>
@@ -33,7 +33,7 @@
 <li><strong>NFS mounts raced the network stack on boot.</strong> Every reboot left the Synology NFS export unmounted on Proxmox because systemd tried mounting it before the interface finished coming up. Adding <code class="notranslate">After=network-online.target</code> to the mount unit fixed it.</li>
 </ol>
 <p dir="auto">Running the QDevice on the Synology carried an obvious catch: if the NAS itself goes offline, the cluster loses both shared storage and its tiebreaker. Still, for a two-NUC start, getting real quorum behavior working forced me to understand witness nodes and failure modes right away instead of assuming "two servers" meant HA.</p>
-<p dir="auto">Next: <a href="/blog/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a></p>
+<p dir="auto">Next: <a href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-11</p>
         </article>
 

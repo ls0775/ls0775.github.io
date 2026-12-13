@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>Adding a Third NUC for True Physical HA | ls0775 blog</title>
+    <title>Adding a Third NUC for True Physical HA | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>Adding a Third NUC for True Physical HA</h1>
             <p class="post-date">16 August 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=ha" data-tag="ha">ha</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, proxmox, k3s, etcd, ha, disaster-recovery</p>
 <p dir="auto">The Synology QDevice (<code class="notranslate">192.168.10.13</code>) and a tainted NAS-hosted control-plane VM (<code class="notranslate">k3s-server-03</code> on <code class="notranslate">192.168.10.23</code>) kept two NUCs running for months, but they tied cluster quorum to the NAS over cross-VLAN firewall rules. When a third Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>, 16GB RAM, <code class="notranslate">238.5GB</code> NVMe) freed up, I retired the Synology quorum workarounds for good.</p>
 <h2 dir="auto">Moving to a symmetrical 3-node layout</h2>
 <p dir="auto">Joining <code class="notranslate">pve03</code> (<code class="notranslate">192.168.99.13</code>) directly into <code class="notranslate">pvecluster01</code> gave Corosync three native physical votes inside VLAN 99, so I removed the Synology QDevice (<code class="notranslate">pvecm qdevice remove</code>) and redesigned the VM layout in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/021-three-node-proxmox-k3s-topology.md">ADR-021</a> so every physical NUC runs the exact same pair of VMs:</p>
@@ -56,7 +56,7 @@
 <li><strong>SLO burn-rate alerts &amp; secrets sync:</strong> Deployed Prometheus 30-day rolling SLO recording rules with multi-window burn-rate alerts and verified hourly Azure Key Vault secret reconciliation via ESO across 14 secrets.</li>
 </ul>
 <p dir="auto">With three equal NUCs holding real 2-of-3 quorum and tested recovery scripts behind them, the cluster finally felt finished structurally, shifting focus to repo hygiene, CI checks, and keeping docs from rotting.</p>
-<p dir="auto">Next: <a href="/blog/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a></p>
+<p dir="auto">Next: <a href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-08-16</p>
         </article>
 

@@ -6,7 +6,7 @@ Personal static site and blog publishing target.
 
 Blog source content is maintained in two source repositories and synced into this repository as static HTML sharing `/blog/blog.css`:
 
-1. **Main Homelab Series:** `ls0775/homelab` (`docs/blogs/`) -> published under `blog/` (`/blog/`)
+1. **Main Homelab Series:** `ls0775/homelab` (`docs/blogs/`) -> published under `homelab/` (`/homelab/`, with `/blog/` redirecting to `/homelab/`)
 2. **OpenShift Local Side-Lab Series:** `ls0775/OpenShiftLocal` (`docs/blogs/`) -> published under `blog/openshiftlocal/` (`/blog/openshiftlocal/`)
 
 - Source calendars are parsed from `docs/blogs/README.md` in each repository.
@@ -26,7 +26,7 @@ GitHub Actions workflow `.github/workflows/sync-blogs.yml` runs:
 - on demand via `workflow_dispatch`
 - daily on schedule (`20 0 * * *`)
 
-If generated blog output changes (including newly untracked post directories under `blog/`), it commits and pushes updates automatically.
+If generated blog output changes (including newly untracked post directories under `homelab/` and `blog/`), it commits and pushes updates automatically.
 
 ### Required secrets for private source repos
 

@@ -71,16 +71,83 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-ra
 .post-date,
 .index-header p { font-weight: 300; color: var(--muted); }
 
-.post-list { list-style: none; }
+.post-list { list-style: none; border-bottom: 1px solid var(--rule); }
 .post-list li {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.2rem;
     padding: 0.9rem 0;
     border-top: 1px solid var(--rule);
 }
-.post-list li:last-child { border-bottom: 1px solid var(--rule); }
+.post-list li[hidden] { display: none; }
 .post-list time { font-size: 0.95rem; font-weight: 300; color: var(--muted); }
+
+.tag-filter {
+    margin-bottom: 1.5rem;
+}
+.tag-filter-label {
+    font-size: 0.8rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+}
+.tag-filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+.tag-filter-list a {
+    color: var(--muted);
+    text-decoration-color: transparent;
+}
+.tag-filter-list a:hover {
+    color: var(--text);
+    text-decoration-color: var(--link-underline);
+}
+.tag-filter-list a[aria-current="true"] {
+    color: var(--text);
+    font-weight: 400;
+    text-decoration-color: var(--text);
+}
+.filter-status {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--muted);
+    margin-bottom: 1rem;
+}
+.filter-status[hidden] { display: none; }
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--muted);
+}
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--muted);
+}
+.post-header .post-tags {
+    margin-top: 0.4rem;
+}
+.post-tags a {
+    color: var(--muted);
+    text-decoration-color: transparent;
+}
+.post-tags a:hover {
+    color: var(--text);
+    text-decoration-color: var(--link-underline);
+}
 
 .prose p,
 .prose ul,

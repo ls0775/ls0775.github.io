@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>Segmenting the Home Network Into VLANs | ls0775 blog</title>
+    <title>Segmenting the Home Network Into VLANs | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>Segmenting the Home Network Into VLANs</h1>
             <p class="post-date">15 April 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans</a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi</a> <a href="/homelab/?tag=dns" data-tag="dns">dns</a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, networking, vlans, unifi, dns, firewall</p>
 <p dir="auto">When I first racked the two NUCs, I plugged them straight into the Trusted subnet (<code class="notranslate">VLAN 20</code>) alongside my laptop and phone because it was the fastest way to get SSH working. Then I sat down to write firewall rules and realized a misbehaving pod or broken test in the lab sat on the exact same subnet as personal backups and home PCs.</p>
 <p dir="auto">So on April 9, 2026, I moved all lab gear onto its own subnet (<code class="notranslate">VLAN 99</code>) behind a UniFi Cloud Gateway Fiber and set up six VLANs across the house:</p>
 <markdown-accessiblity-table><table role="table">
@@ -86,7 +86,7 @@
 <li><strong>Broken guest Wi-Fi DNS.</strong> After moving Pi-hole (<code class="notranslate">192.168.10.10</code>) onto Management VLAN 1 and updating DHCP DNS across all subnets, guests could not load any websites. I spent way too long checking Pi-hole logs before realizing I had missed the DNS allow rule from VLAN 30 to VLAN 1.</li>
 </ul>
 <p dir="auto">At the same time, setting up a single <code class="notranslate">dnsmasq</code> wildcard record in Pi-hole (<code class="notranslate">*.lab.ls0775.com -&gt; 192.168.99.100</code>) meant any future app with a Kubernetes Ingress would resolve automatically without touching DNS per service. Default-deny felt clumsy for the first week, yet building every rule one by one left me actually knowing every port crossing between my subnets.</p>
-<p dir="auto">Next: <a href="/blog/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a></p>
+<p dir="auto">Next: <a href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-15</p>
         </article>
 

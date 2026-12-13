@@ -4,30 +4,122 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>OpenShift Local | ls0775 blog</title>
+    <title>OpenShift Local | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="index-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/">&larr; Home</a>
             <h1>OpenShift Local</h1>
-            <p>Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, spun out from the <a href="/blog/">homelab blog</a>.</p>
+            <p>Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, spun out from the <a href="/homelab/">homelab notes</a>.</p>
         </header>
+        <nav class="tag-filter" aria-label="Filter posts by tag">
+            <p class="tag-filter-label">Tags</p>
+            <div class="tag-filter-list"><a href="/blog/openshiftlocal/" data-tag="" aria-current="true">All</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a></div>
+        </nav>
+        <p class="filter-status" aria-live="polite" hidden></p>
         <section class="post-list-wrap">
             <ol class="post-list">
-            <li>
+            <li data-tags="openshift rhel crc ansible itops ci">
                 <a href="/blog/openshiftlocal/post-02-rhel-10-openshift-5-on-two-cores/">RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</a>
-                <time datetime="2026-12-05">5 December 2026</time>
+                <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div></div>
             </li>
-            <li>
+            <li data-tags="openshift rhel sre itops ansible documentation">
                 <a href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</a>
-                <time datetime="2026-12-05">5 December 2026</time>
+                <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a></div></div>
             </li>
             </ol>
         </section>
 
     </main>
+    <script>
+        (function () {
+            var basePath = "/blog/openshiftlocal/";
+            var totalPosts = 2;
+            var items = Array.prototype.slice.call(document.querySelectorAll(".post-list li"));
+            var filterLinks = Array.prototype.slice.call(document.querySelectorAll(".tag-filter-list a"));
+            var statusEl = document.querySelector(".filter-status");
+            var pageEl = document.querySelector("main.page");
+            if (!items.length || !filterLinks.length || !statusEl || !pageEl) {
+                return;
+            }
+
+            function normalizeTag(raw) {
+                return (raw || "").trim().toLowerCase();
+            }
+
+            function getTagFromUrl() {
+                var params = new URLSearchParams(window.location.search);
+                return normalizeTag(params.get("tag"));
+            }
+
+            function updateStatus(activeTag, visibleCount) {
+                statusEl.textContent = "";
+                if (!activeTag) {
+                    statusEl.hidden = true;
+                    return;
+                }
+                var msg = visibleCount === 0
+                    ? 'No posts tagged "' + activeTag + '". '
+                    : "Showing " + visibleCount + " of " + totalPosts + ' posts tagged "' + activeTag + '". ';
+                statusEl.appendChild(document.createTextNode(msg));
+                var clearLink = document.createElement("a");
+                clearLink.href = basePath;
+                clearLink.setAttribute("data-tag", "");
+                clearLink.textContent = "Clear";
+                statusEl.appendChild(clearLink);
+                statusEl.hidden = false;
+            }
+
+            function applyFilter(rawTag) {
+                var activeTag = normalizeTag(rawTag);
+                var visibleCount = 0;
+
+                items.forEach(function (item) {
+                    var rawTags = item.getAttribute("data-tags") || "";
+                    var itemTags = rawTags ? rawTags.split(" ") : [];
+                    var match = !activeTag || itemTags.indexOf(activeTag) !== -1;
+                    item.hidden = !match;
+                    if (match) {
+                        visibleCount += 1;
+                    }
+                });
+
+                filterLinks.forEach(function (link) {
+                    var linkTag = normalizeTag(link.getAttribute("data-tag"));
+                    if (linkTag === activeTag) {
+                        link.setAttribute("aria-current", "true");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                });
+
+                updateStatus(activeTag, visibleCount);
+            }
+
+            pageEl.addEventListener("click", function (event) {
+                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                var target = event.target.closest("a[data-tag]");
+                if (!target) {
+                    return;
+                }
+                event.preventDefault();
+                var tag = normalizeTag(target.getAttribute("data-tag"));
+                var nextUrl = tag ? basePath + "?tag=" + encodeURIComponent(tag) : basePath;
+                window.history.pushState({ tag: tag }, "", nextUrl);
+                applyFilter(tag);
+            });
+
+            window.addEventListener("popstate", function () {
+                applyFilter(getTagFromUrl());
+            });
+
+            applyFilter(getTagFromUrl());
+        })();
+    </script>
 </body>
 </html>

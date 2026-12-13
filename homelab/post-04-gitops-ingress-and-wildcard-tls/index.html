@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>GitOps, Wildcard TLS, and Bare-Metal Ingress | ls0775 blog</title>
+    <title>GitOps, Wildcard TLS, and Bare-Metal Ingress | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>GitOps, Wildcard TLS, and Bare-Metal Ingress</h1>
             <p class="post-date">6 May 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, argocd, gitops, traefik, metallb, cert-manager, tls</p>
 <p dir="auto">Once the cluster was running, I still had two gaps before it felt usable: deployments relied on me remembering which <code class="notranslate">kubectl apply</code> commands I had run, and every web UI still meant typing raw IPs or ignoring browser TLS warnings.</p>
 <h2 dir="auto">Bootstrapping Argo CD (and getting caught immediately)</h2>
 <p dir="auto">I chose Argo CD over Flux mainly because having a web UI showing the resource tree and live-vs-git diffs makes debugging much faster in a small lab. Since the tool watching Git still has to be installed once from outside, I ran a single manual Helm install for Argo CD using <code class="notranslate">k8s/apps/argocd/helm-values.yaml</code> (with Prometheus metrics enabled and RBAC defaulting to <code class="notranslate">role:readonly</code>) and let Git manage things from there.</p>
@@ -33,7 +33,7 @@
 <p dir="auto">I tested the path with a tiny <code class="notranslate">hello-world</code> pod and a <a href="https://gethomepage.dev" rel="nofollow">Homepage</a> dashboard before touching anything critical. Once <code class="notranslate">*.lab.ls0775.com</code> resolved over HTTPS, deploying a new service meant adding one Ingress manifest in Git without touching DNS or issuing another cert.</p>
 <h2 dir="auto">The CLI gRPC hang that only affected the terminal</h2>
 <p dir="auto">Everything looked green in Chrome (<code class="notranslate">https://argocd.lab.ls0775.com</code>), yet running <code class="notranslate">argocd login</code> from my terminal hung endlessly. Because Argo CD's CLI speaks gRPC over HTTP/2 while the browser uses standard HTTPS, Traefik needed explicit <code class="notranslate">h2c</code> backend transport (<code class="notranslate">traefik.ingress.kubernetes.io/service.servertransport</code>) before HTTP/2 traffic passed cleanly to <code class="notranslate">argocd-server</code>. Testing only in a browser would have left that broken for weeks.</p>
-<p dir="auto">Next: <a href="/blog/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a></p>
+<p dir="auto">Next: <a href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-06</p>
         </article>
 

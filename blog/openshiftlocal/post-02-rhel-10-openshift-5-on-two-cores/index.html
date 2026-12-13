@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local | OpenShift Local | ls0775 blog</title>
+    <title>RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local | OpenShift Local | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
@@ -14,9 +14,9 @@
             <a class="back-link" href="/blog/openshiftlocal/">&larr; OpenShift Local</a>
             <h1>RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</h1>
             <p class="post-date">5 December 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> openshift, rhel, crc, ansible, itops, ci</p>
 <p dir="auto">In <a href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Post 01</a>, I scaffolded the OpenShift Local side-lab repository around a clean assumption: the fourth NUC would beat the two-core <code class="notranslate">i7-7567U</code> boxes in the Proxmox cluster, run RHEL 9, and expose its web console over a single workstation SOCKS tunnel. When I actually booted the installer and started <code class="notranslate">crc</code>, almost every one of those assumptions met reality and had to be updated in the Single Source of Truth.</p>
 <hr>
 <h2 dir="auto">The Setup</h2>

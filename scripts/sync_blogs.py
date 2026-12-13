@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import html
 import json
 import os
 import posixpath
@@ -12,6 +13,7 @@ import re
 import shutil
 import subprocess
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,7 +21,9 @@ from typing import Any
 
 SOURCE_OWNER = "ls0775"
 API_BASE = "https://api.github.com"
-BLOG_ROOT = Path(__file__).resolve().parent.parent / "blog"
+SITE_ROOT = Path(__file__).resolve().parent.parent
+HOMELAB_ROOT = SITE_ROOT / "homelab"
+BLOG_ROOT = SITE_ROOT / "blog"
 
 HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
 
@@ -27,6 +31,7 @@ CALENDAR_ROW_RE = re.compile(
     r"^\|\s*(\d+)\s*\|\s*\[(.+?)\]\(\./(post-\d{2}[^)]+\.md)\)\s*\|(?:\s*[^|]*\|)?\s*(\d{4}-\d{2}-\d{2})\s*\|$"
 )
 TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
+TAGS_RE = re.compile(r"^\*\*Tags:\*\*\s*(.+?)\s*$", re.MULTILINE)
 POST_LINK_RE = re.compile(r"\(\./(post-\d{2}[^)]+)\.md\)")
 REL_DOC_LINK_RE = re.compile(r"\]\((\.\./[^)#\s]+)(#[^)\s]+)?\)")
 
@@ -61,6 +66,7 @@ class Post:
     publish_date: dt.date
     markdown: str
     url_prefix: str
+    tags: tuple[str, ...] = ()
 
     @property
     def slug(self) -> str:
@@ -81,19 +87,19 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         repo="homelab",
         branch=os.getenv("HOMELAB_REF", "main"),
         source_blog_root="docs/blogs",
-        output_dir=BLOG_ROOT,
-        url_prefix="/blog",
-        index_page_title="Blog | ls0775",
-        post_title_suffix="ls0775 blog",
-        heading="Blog",
+        output_dir=HOMELAB_ROOT,
+        url_prefix="/homelab",
+        index_page_title="Homelab | ls0775",
+        post_title_suffix="Homelab | ls0775",
+        heading="Homelab",
         intro_html=(
             "Notes from building and operating my homelab. "
             'Side-lab notes live at <a href="/blog/openshiftlocal/">OpenShift Local</a>.'
         ),
         index_back_href="/",
         index_back_label="Home",
-        post_back_href="/blog/",
-        post_back_label="Blog",
+        post_back_href="/homelab/",
+        post_back_label="Homelab",
         primary_token_env="HOMELAB_REPO_TOKEN",
         fallback_token_envs=("GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=HOMELAB_SUPPLEMENTAL_POSTS,
@@ -106,15 +112,15 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         source_blog_root="docs/blogs",
         output_dir=BLOG_ROOT / "openshiftlocal",
         url_prefix="/blog/openshiftlocal",
-        index_page_title="OpenShift Local | ls0775 blog",
-        post_title_suffix="OpenShift Local | ls0775 blog",
+        index_page_title="OpenShift Local | ls0775",
+        post_title_suffix="OpenShift Local | ls0775",
         heading="OpenShift Local",
         intro_html=(
             "Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, "
-            'spun out from the <a href="/blog/">homelab blog</a>.'
+            'spun out from the <a href="/homelab/">homelab notes</a>.'
         ),
-        index_back_href="/blog/",
-        index_back_label="Blog",
+        index_back_href="/",
+        index_back_label="Home",
         post_back_href="/blog/openshiftlocal/",
         post_back_label="OpenShift Local",
         primary_token_env="OPENSHIFTLOCAL_REPO_TOKEN",
@@ -263,12 +269,27 @@ def _extract_fallback_title(markdown: str) -> str:
     return "Untitled Post"
 
 
+def _extract_tags(markdown: str) -> tuple[str, ...]:
+    match = TAGS_RE.search(markdown)
+    if not match:
+        return ()
+    seen: set[str] = set()
+    tags: list[str] = []
+    for raw_tag in match.group(1).split(","):
+        tag = raw_tag.strip().lower()
+        if tag and tag not in seen:
+            seen.add(tag)
+            tags.append(tag)
+    return tuple(tags)
+
+
 def _prepare_markdown(markdown: str, series: BlogSeries) -> str:
-    # Drop the first top-level heading to avoid duplicating the page title header.
+    # Drop the first top-level heading and metadata tags line to avoid duplicating the header.
     lines = markdown.splitlines()
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
     prepared = "\n".join(lines).lstrip()
+    prepared = TAGS_RE.sub("", prepared, count=1).lstrip()
 
     # Rewrite in-series post links to published blog URLs.
     prepared = POST_LINK_RE.sub(rf"({series.url_prefix}/\1/)", prepared)
@@ -286,31 +307,142 @@ def _prepare_markdown(markdown: str, series: BlogSeries) -> str:
     return prepared
 
 
-def _template(page_title: str, content_html: str) -> str:
+def _template(
+    page_title: str,
+    content_html: str,
+    *,
+    extra_head: str = "",
+    extra_script: str = "",
+) -> str:
+    head_suffix = f"\n{extra_head}" if extra_head else ""
+    script_suffix = f"\n{extra_script}" if extra_script else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
-    <title>{page_title}</title>
+    <meta name="theme-color" content="#faf9f6">{head_suffix}
+    <title>{html.escape(page_title)}</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
 {content_html}
-    </main>
+    </main>{script_suffix}
 </body>
 </html>
 """
 
 
+def _render_tags_html(tags: tuple[str, ...], url_prefix: str) -> str:
+    if not tags:
+        return ""
+    links = " ".join(
+        f'<a href="{url_prefix}/?tag={urllib.parse.quote(tag)}" data-tag="{html.escape(tag, quote=True)}">{html.escape(tag)}</a>'
+        for tag in tags
+    )
+    return f'<div class="post-tags" aria-label="Tags">{links}</div>'
+
+
+def _render_tag_filter_script(url_prefix: str, total_posts: int) -> str:
+    prefix_js = json.dumps(f"{url_prefix}/")
+    return f"""    <script>
+        (function () {{
+            var basePath = {prefix_js};
+            var totalPosts = {total_posts};
+            var items = Array.prototype.slice.call(document.querySelectorAll(".post-list li"));
+            var filterLinks = Array.prototype.slice.call(document.querySelectorAll(".tag-filter-list a"));
+            var statusEl = document.querySelector(".filter-status");
+            var pageEl = document.querySelector("main.page");
+            if (!items.length || !filterLinks.length || !statusEl || !pageEl) {{
+                return;
+            }}
+
+            function normalizeTag(raw) {{
+                return (raw || "").trim().toLowerCase();
+            }}
+
+            function getTagFromUrl() {{
+                var params = new URLSearchParams(window.location.search);
+                return normalizeTag(params.get("tag"));
+            }}
+
+            function updateStatus(activeTag, visibleCount) {{
+                statusEl.textContent = "";
+                if (!activeTag) {{
+                    statusEl.hidden = true;
+                    return;
+                }}
+                var msg = visibleCount === 0
+                    ? 'No posts tagged "' + activeTag + '". '
+                    : "Showing " + visibleCount + " of " + totalPosts + ' posts tagged "' + activeTag + '". ';
+                statusEl.appendChild(document.createTextNode(msg));
+                var clearLink = document.createElement("a");
+                clearLink.href = basePath;
+                clearLink.setAttribute("data-tag", "");
+                clearLink.textContent = "Clear";
+                statusEl.appendChild(clearLink);
+                statusEl.hidden = false;
+            }}
+
+            function applyFilter(rawTag) {{
+                var activeTag = normalizeTag(rawTag);
+                var visibleCount = 0;
+
+                items.forEach(function (item) {{
+                    var rawTags = item.getAttribute("data-tags") || "";
+                    var itemTags = rawTags ? rawTags.split(" ") : [];
+                    var match = !activeTag || itemTags.indexOf(activeTag) !== -1;
+                    item.hidden = !match;
+                    if (match) {{
+                        visibleCount += 1;
+                    }}
+                }});
+
+                filterLinks.forEach(function (link) {{
+                    var linkTag = normalizeTag(link.getAttribute("data-tag"));
+                    if (linkTag === activeTag) {{
+                        link.setAttribute("aria-current", "true");
+                    }} else {{
+                        link.removeAttribute("aria-current");
+                    }}
+                }});
+
+                updateStatus(activeTag, visibleCount);
+            }}
+
+            pageEl.addEventListener("click", function (event) {{
+                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {{
+                    return;
+                }}
+                var target = event.target.closest("a[data-tag]");
+                if (!target) {{
+                    return;
+                }}
+                event.preventDefault();
+                var tag = normalizeTag(target.getAttribute("data-tag"));
+                var nextUrl = tag ? basePath + "?tag=" + encodeURIComponent(tag) : basePath;
+                window.history.pushState({{ tag: tag }}, "", nextUrl);
+                applyFilter(tag);
+            }});
+
+            window.addEventListener("popstate", function () {{
+                applyFilter(getTagFromUrl());
+            }});
+
+            applyFilter(getTagFromUrl());
+        }})();
+    </script>"""
+
+
 def _render_post_html(series: BlogSeries, post: Post, rendered_markdown_html: str) -> str:
+    tags_html = _render_tags_html(post.tags, series.url_prefix)
+    tags_block = f"\n            {tags_html}" if tags_html else ""
     content = f"""        <header class="post-header">
             <a class="back-link" href="{series.post_back_href}">&larr; {series.post_back_label}</a>
-            <h1>{post.title}</h1>
-            <p class="post-date">{post.date_label}</p>
+            <h1>{html.escape(post.title)}</h1>
+            <p class="post-date">{post.date_label}</p>{tags_block}
         </header>
         <article class="prose">
 {rendered_markdown_html}
@@ -320,25 +452,52 @@ def _render_post_html(series: BlogSeries, post: Post, rendered_markdown_html: st
 
 
 def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
-    items = "\n".join(
-        f"""            <li>
-                <a href="{post.url}">{post.title}</a>
-                <time datetime="{post.publish_date.isoformat()}">{post.date_label}</time>
+    all_tags = sorted({tag for post in posts for tag in post.tags})
+    filter_block = ""
+    extra_script = ""
+    if all_tags:
+        filter_links = " ".join(
+            [f'<a href="{series.url_prefix}/" data-tag="" aria-current="true">All</a>']
+            + [
+                f'<a href="{series.url_prefix}/?tag={urllib.parse.quote(tag)}" data-tag="{html.escape(tag, quote=True)}">{html.escape(tag)}</a>'
+                for tag in all_tags
+            ]
+        )
+        filter_block = f"""        <nav class="tag-filter" aria-label="Filter posts by tag">
+            <p class="tag-filter-label">Tags</p>
+            <div class="tag-filter-list">{filter_links}</div>
+        </nav>
+        <p class="filter-status" aria-live="polite" hidden></p>
+"""
+        extra_script = _render_tag_filter_script(series.url_prefix, len(posts))
+
+    item_blocks: list[str] = []
+    for post in posts:
+        tags_attr = html.escape(" ".join(post.tags), quote=True)
+        tags_html = _render_tags_html(post.tags, series.url_prefix)
+        meta_parts = [f'<time datetime="{post.publish_date.isoformat()}">{post.date_label}</time>']
+        if tags_html:
+            meta_parts.append(tags_html)
+        meta_block = f'\n                <div class="post-meta">{"".join(meta_parts)}</div>'
+        item_blocks.append(
+            f"""            <li data-tags="{tags_attr}">
+                <a href="{post.url}">{html.escape(post.title)}</a>{meta_block}
             </li>"""
-        for post in posts
-    )
+        )
+
+    items = "\n".join(item_blocks)
     content = f"""        <header class="index-header">
             <a class="back-link" href="{series.index_back_href}">&larr; {series.index_back_label}</a>
             <h1>{series.heading}</h1>
             <p>{series.intro_html}</p>
         </header>
-        <section class="post-list-wrap">
+{filter_block}        <section class="post-list-wrap">
             <ol class="post-list">
 {items}
             </ol>
         </section>
 """
-    return _template(series.index_page_title, content)
+    return _template(series.index_page_title, content, extra_script=extra_script)
 
 
 def _clear_stale_post_dirs(output_dir: Path, published_slugs: set[str]) -> None:
@@ -375,13 +534,14 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
 
     posts: list[Post] = []
     for number, calendar_title, filename, publish_date in calendar_rows:
-        markdown = _fetch_repo_file(
+        raw_markdown = _fetch_repo_file(
             token,
             series.repo,
             series.branch,
             f"{series.source_blog_root}/{filename}",
         )
-        markdown = _prepare_markdown(markdown, series)
+        tags = _extract_tags(raw_markdown)
+        markdown = _prepare_markdown(raw_markdown, series)
         title = calendar_title or _extract_fallback_title(markdown)
         post = Post(
             number=number,
@@ -390,6 +550,7 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
             publish_date=publish_date,
             markdown=markdown,
             url_prefix=series.url_prefix,
+            tags=tags,
         )
         if post.publish_date <= today:
             posts.append(post)
@@ -414,10 +575,27 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
     print(f"Published {len(posts)} post(s) from {series.repo}@{series.branch} to {series.output_dir}")
 
 
+def _write_legacy_blog_redirect() -> None:
+    BLOG_ROOT.mkdir(parents=True, exist_ok=True)
+    _clear_stale_post_dirs(BLOG_ROOT, set())
+    redirect_head = """    <meta http-equiv="refresh" content="0; url=/homelab/">
+    <link rel="canonical" href="https://ls0775.github.io/homelab/">"""
+    redirect_body = """        <header class="index-header">
+            <a class="back-link" href="/">&larr; Home</a>
+            <h1>Homelab</h1>
+            <p>Moved to <a href="/homelab/">/homelab/</a>.</p>
+        </header>"""
+    (BLOG_ROOT / "index.html").write_text(
+        _template("Homelab | ls0775", redirect_body, extra_head=redirect_head),
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     today = dt.date.today()
     for series in SERIES_CONFIGS:
         _sync_series(series, today)
+    _write_legacy_blog_redirect()
 
 
 if __name__ == "__main__":

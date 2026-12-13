@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#faf9f6">
-    <title>Making Monitoring and Logs Survive Restarts | ls0775 blog</title>
+    <title>Making Monitoring and Logs Survive Restarts | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
         <header class="post-header">
-            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
             <h1>Making Monitoring and Logs Survive Restarts</h1>
             <p class="post-date">27 May 2026</p>
+            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div>
         </header>
         <article class="prose">
-<p dir="auto"><strong>Tags:</strong> homelab, prometheus, grafana, loki, observability, argocd</p>
 <p dir="auto">Deploying <code class="notranslate">kube-prometheus-stack</code> with <code class="notranslate">serviceMonitorSelectorNilUsesHelmValues: false</code> and setting 30-day SLO targets for the k3s API, Ingress, and NFS gave me real dashboards for the first time. Then pods restarted during routine cluster work and wiped metrics history, alert silences, and Loki logs along with them.</p>
 <p dir="auto">Live graphs help while nothing is wrong, but post-mortems need history that survives a pod restart.</p>
 <h2 dir="auto">Adding persistent storage and hitting three Loki gotchas</h2>
@@ -34,7 +34,7 @@
 <li><strong>Argo CD <code class="notranslate">repo-server</code> had restarted 1,807 times in three days.</strong> Checking pod health closely revealed <code class="notranslate">argocd-repo-server</code> failing its <code class="notranslate">/healthz?full=true</code> liveness probe (which checks live Git connectivity) under a 1-second timeout. Bumping <code class="notranslate">timeoutSeconds</code> to <code class="notranslate">10</code> on both liveness and readiness probes stopped the crash loop completely.</li>
 </ul>
 <p dir="auto">Backing Prometheus and Alertmanager with <code class="notranslate">local-path</code> still kept their PVCs pinned to single nodes, rather than giving full cross-host failover. Even so, making metrics, silences, and logs survive normal pod restarts turned observability from a live toy into something I could actually inspect after an incident.</p>
-<p dir="auto">Next: <a href="/blog/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a></p>
+<p dir="auto">Next: <a href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-27</p>
         </article>
 

@@ -39,12 +39,12 @@ jobs:
 
       - name: Commit updates
         run: |
-          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard homelab blog)" ]; then
             echo "No blog changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blog
+          git add homelab blog
           git commit -m "Sync published blog posts"
           git push
