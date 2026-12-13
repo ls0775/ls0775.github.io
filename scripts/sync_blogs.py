@@ -21,17 +21,10 @@ SOURCE_OWNER = "ls0775"
 API_BASE = "https://api.github.com"
 BLOG_ROOT = Path(__file__).resolve().parent.parent / "blog"
 
-HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = (
-    {
-        "number": 0,
-        "title": "Post 00 — What Is a Homelab? A Plain-English Guide to This Project",
-        "filename": "post-00-what-is-a-homelab.md",
-        "publish_date": "2026-04-08",
-    },
-)
+HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
 
 CALENDAR_ROW_RE = re.compile(
-    r"^\|\s*(\d+)\s*\|\s*\[(.+?)\]\(\./(post-\d{2}[^)]+\.md)\)\s*\|\s*[^|]*\|\s*(\d{4}-\d{2}-\d{2})\s*\|$"
+    r"^\|\s*(\d+)\s*\|\s*\[(.+?)\]\(\./(post-\d{2}[^)]+\.md)\)\s*\|(?:\s*[^|]*\|)?\s*(\d{4}-\d{2}-\d{2})\s*\|$"
 )
 TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 POST_LINK_RE = re.compile(r"\(\./(post-\d{2}[^)]+)\.md\)")
