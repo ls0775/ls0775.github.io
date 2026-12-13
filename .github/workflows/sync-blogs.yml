@@ -2,8 +2,14 @@ name: Sync blog posts
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [sync-blogs]
   schedule:
     - cron: "20 0 * * *"
+
+concurrency:
+  group: sync-blogs
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -12,6 +18,17 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Log trigger context
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_REPO: ${{ github.event.client_payload.repo }}
+          DISPATCH_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          echo "Triggered by: ${EVENT_NAME}"
+          if [ -n "$DISPATCH_REPO" ]; then
+            echo "Source dispatch: ${DISPATCH_REPO}@${DISPATCH_SHA}"
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
 

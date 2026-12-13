@@ -28,12 +28,21 @@ Locally, `sync_blogs.py` falls back to `gh auth token` when token env vars are n
 ### Automated sync
 
 GitHub Actions workflow `.github/workflows/sync-blogs.yml` runs:
+- immediately via `repository_dispatch` (`sync-blogs`) when any of the 7 source repositories pushes `docs/blogs/` changes to its default branch (`main`, or `master` for `linuxancestry.ls0775.com`)
 - on demand via `workflow_dispatch`
-- daily on schedule (`20 0 * * *`)
+- daily on schedule (`20 0 * * *`) as a fallback (and to publish future-dated posts once `publish_date <= today`)
+
+Concurrent dispatches serialize under the `sync-blogs` concurrency group (`cancel-in-progress: false`) so back-to-back pushes never lose updates.
 
 If generated output changes (including newly untracked post directories under `homelab/`, `openshiftlocal/`, `wheretolive/`, `linuxancestry/`, `followthemoney/`, `tuning-1vd-ftv/`, `pdfscans-cleanup/`, and `blog/`), it commits and pushes updates automatically.
 
-### Required secrets for private source repos
+### Required secrets
+
+On each of the 7 source repositories (to enable immediate push-triggered sync):
+
+- `SITE_SYNC_TOKEN` — fine-grained PAT with `Contents: Read and write` scoped to `ls0775/ls0775.github.io` so `.github/workflows/blog-check.yml` (`sync-site` job) can send `repository_dispatch`. If unset, the job logs a notice and exits cleanly while the daily cron continues syncing.
+
+On `ls0775/ls0775.github.io` (for reading private source repos):
 
 Set repository secrets on `ls0775/ls0775.github.io` with `Contents: Read-only` access to the source repositories:
 
