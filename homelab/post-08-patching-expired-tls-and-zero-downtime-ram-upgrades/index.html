@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</h1>
-            <p class="post-date">5 August 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 08</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 08</span>
+                <time class="post-date" datetime="2026-08-05">5 August 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">Once the core cluster settled down, real day-two chores started showing up back-to-back: deploying Rancher HA, patching all the Linux hosts, catching an expired TLS certificate, and upgrading hypervisor RAM without taking workloads offline.</p>
 <h2 dir="auto">Deploying Rancher across both hosts</h2>
 <p dir="auto">To manage workloads visually alongside <code class="notranslate">k9s</code>, I installed Rancher into <code class="notranslate">cattle-system</code> with two replicas spread by <code class="notranslate">topology.kubernetes.io/zone</code> across <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> so rebooting one host never drops the management UI.</p>
@@ -33,7 +42,19 @@
 <p dir="auto">Using serial host drains, I evicted <code class="notranslate">pve02</code>'s VMs (<code class="notranslate">304</code> and <code class="notranslate">305</code>), powered <code class="notranslate">pve02</code> off while <code class="notranslate">pve01</code> plus the Synology QDevice held 2-of-3 quorum, swapped RAM, brought <code class="notranslate">pve02</code> back, and repeated the drain on <code class="notranslate">pve01</code>. Draining <code class="notranslate">k3s-agent-01</code> hit a 10-minute <code class="notranslate">kubectl drain</code> timeout waiting on background pods like <code class="notranslate">argocd-server</code> and <code class="notranslate">loki-gateway</code> to shut down cleanly, reminding me to check PodDisruptionBudgets and long graceful terminations before putting a node into maintenance.</p>
 <p dir="auto">Next: <a href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-08-05</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">07 &middot; A Credential Audit and Moving Secrets to Azure Key Vault</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">09 &middot; Adding a Third NUC for True Physical HA</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

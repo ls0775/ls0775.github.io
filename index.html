@@ -4,19 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="ls0775 — personal website and homelab blog.">
+    <meta name="description" content="ls0775 — personal website and homelab notes.">
     <meta name="author" content="ls0775">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ls0775.github.io/">
     <meta property="og:title" content="ls0775.github.io">
-    <meta property="og:description" content="Personal website and homelab blog.">
+    <meta property="og:description" content="Personal website and homelab notes.">
     <meta property="og:image" content="https://ls0775.github.io/og-image.png">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="ls0775.github.io">
-    <meta name="twitter:description" content="Personal website and homelab blog.">
+    <meta name="twitter:description" content="Personal website and homelab notes.">
     <meta name="twitter:image" content="https://ls0775.github.io/og-image.png">
 
     <title>ls0775.github.io</title>
@@ -25,32 +25,35 @@
 </head>
 
 <body>
-    <main>
-        <header>
+    <main class="home-grid">
+        <header class="home-intro">
             <h1>ls0775</h1>
-            <p>I'm Leon. This is my little corner of the internet.</p>
-        </header>
-
-        <section aria-labelledby="writing-heading">
-            <h2 id="writing-heading">Writing</h2>
-            <ul class="projects">
-                <li>
-                    <a href="/homelab/">Homelab</a>
-                    <span>Notes from building and operating my homelab</span>
-                </li>
-                <li>
-                    <a href="/blog/openshiftlocal/">OpenShift Local</a>
-                    <span>Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local</span>
-                </li>
-            </ul>
-        </section>
-
-        <footer>
-            <nav aria-label="Elsewhere">
+            <p class="lead">I'm Leon. This is my little corner of the internet.</p>
+            <nav class="elsewhere" aria-label="Elsewhere">
                 <a href="https://github.com/ls0775/" rel="me">GitHub</a>
                 <a href="https://www.linkedin.com/in/ls0775/" rel="me">LinkedIn</a>
             </nav>
-        </footer>
+        </header>
+
+        <section class="home-writing" aria-labelledby="writing-heading">
+            <h2 id="writing-heading">Writing</h2>
+            <ul class="projects">
+                <li>
+                    <span class="project-num" aria-hidden="true">01</span>
+                    <div class="project-body">
+                        <a class="project-title" href="/homelab/">Homelab</a>
+                        <span class="project-desc">Notes from building and operating my homelab</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="project-num" aria-hidden="true">02</span>
+                    <div class="project-body">
+                        <a class="project-title" href="/blog/openshiftlocal/">OpenShift Local</a>
+                        <span class="project-desc">Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local</span>
+                    </div>
+                </li>
+            </ul>
+        </section>
     </main>
 </body>
 

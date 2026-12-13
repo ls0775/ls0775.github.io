@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Catching Configuration Drift and Codifying My Workstation | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Catching Configuration Drift and Codifying My Workstation</h1>
-            <p class="post-date">23 May 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 05</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 05</span>
+                <time class="post-date" datetime="2026-05-23">23 May 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Catching Configuration Drift and Codifying My Workstation</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">I assumed Ansible was keeping my k3s servers identical until I diffed <code class="notranslate">apt-mark showmanual</code> between <code class="notranslate">k3s-server-01</code> and <code class="notranslate">k3s-server-02</code>. Even though both ran from the repo, <code class="notranslate">k3s-server-01</code> had <code class="notranslate">helm</code>, <code class="notranslate">btop</code>, <code class="notranslate">gh</code>, <code class="notranslate">gitleaks</code>, <code class="notranslate">gnupg</code>, <code class="notranslate">build-essential</code>, <code class="notranslate">pipx</code>, and <code class="notranslate">tofu</code> installed by hand from early troubleshooting, while <code class="notranslate">k3s-server-02</code> had none of them.</p>
 <h2 dir="auto">What <code class="notranslate">ansible-playbook --check</code> exposed</h2>
 <p dir="auto">Diffing installed packages caught what Ansible did not know about. Running <code class="notranslate">ansible-playbook --check</code> against <code class="notranslate">k3s-server-01.yaml</code> caught six more mismatches Ansible <em>did</em> know about, plus two latent bugs in my own playbooks:</p>
@@ -32,7 +41,19 @@
 <p dir="auto">Running that local playbook under WSL2 hit one unexpected quirk: <code class="notranslate">become: true</code> with <code class="notranslate">--ask-become-pass</code> timed out because Ansible's sudo PTY handshake clashes with WSL2's terminal layer on <code class="notranslate">localhost</code>. Running the local playbook directly under <code class="notranslate">sudo</code> skipped the PTY prompt altogether and brought the new WSL workstation cleanly to <code class="notranslate">changed=0</code>.</p>
 <p dir="auto">Next: <a href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-23</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">04 &middot; GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">06 &middot; Making Monitoring and Logs Survive Restarts</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

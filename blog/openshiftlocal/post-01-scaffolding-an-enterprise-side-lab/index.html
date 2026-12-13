@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab | OpenShift Local | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/blog/openshiftlocal/">&larr; OpenShift Local</a>
-            <h1>Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</h1>
-            <p class="post-date">5 December 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-12-05">5 December 2026</time>
+                <span class="post-readtime">4 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">In <a href="https://ls0775.github.io/blog/post-22-openshift-local-as-its-own-lab/" rel="nofollow">Post 22 of the homelab series</a>, I drew a hard boundary between my 6-node k3s platform and a fourth physical NUC reserved for Red Hat Enterprise Linux and OpenShift Local. Moving the experiment into its own repository solved the blast-radius problem, but left me staring at a single orphaned <code class="notranslate">README.md</code>. Before booting the RHEL installer, this lab needed SRE and ITOps guardrails that actually fit a disposable single-node cluster.</p>
 <hr>
 <h2 dir="auto">The Setup</h2>
@@ -56,7 +65,16 @@
 <p dir="auto">The paperwork, Ansible baseline, and blog pipeline are in place. Next up in Phase 1 and Phase 2: booting a <code class="notranslate">crc</code>-supported RHEL Server ISO on the fourth NUC (<code class="notranslate">ocp-local</code>), running the hardware and <code class="notranslate">subscription-manager</code> checks via Ansible, staging the pull secret, and bringing up OpenShift Local with <code class="notranslate">crc start</code>. The installed release and bundle version are recorded in <code class="notranslate">docs/environment-data.md</code>.</p>
 <hr>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/blog/openshiftlocal/post-02-rhel-10-openshift-5-on-two-cores/">02 &middot; RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Surviving a Dead SSD and Replacing MinIO | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Surviving a Dead SSD and Replacing MinIO</h1>
-            <p class="post-date">13 December 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 11</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 11</span>
+                <time class="post-date" datetime="2026-12-13">13 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Surviving a Dead SSD and Replacing MinIO</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">December brought two real failures within days of each other: a failing NVMe drive on <code class="notranslate">pve02</code>, followed almost immediately by upstream MinIO cutting off community image pulls. Both forced real recovery work instead of tabletop drills.</p>
 <h2 dir="auto">Losing the NVMe on pve02</h2>
 <p dir="auto">When <code class="notranslate">pve02</code>'s <code class="notranslate">476.9GB</code> Samsung 960 PRO started throwing SMART media errors and filesystem corruption, trying to nurse an unhealthy drive underneath an <code class="notranslate">etcd</code> member felt like asking for silent corruption. I treated <code class="notranslate">pve02</code> as a full host rebuild while <code class="notranslate">pve01</code> and <code class="notranslate">pve03</code> held 2-of-3 quorum for Proxmox and Kubernetes.</p>
@@ -37,7 +46,19 @@
 </ol>
 <p dir="auto">Next: <a href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-13</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">10 &middot; Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">12 &middot; Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

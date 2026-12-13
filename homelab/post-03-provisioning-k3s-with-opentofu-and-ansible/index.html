@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Provisioning k3s With OpenTofu and Ansible | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Provisioning k3s With OpenTofu and Ansible</h1>
-            <p class="post-date">29 April 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-04-29">29 April 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Provisioning k3s With OpenTofu and Ansible</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">Clicking through Proxmox's web UI takes five minutes per VM, so it is tempting when you only need four machines. I forced myself to write the VM layer in OpenTofu anyway, and then handed OS setup and cluster joins to Ansible so neither tool tried to do the other's job.</p>
 <h2 dir="auto">Separating VM creation from cluster setup</h2>
 <p dir="auto">I picked OpenTofu over Terraform after HashiCorp's BSL license shift, paired with the <code class="notranslate">bpg/proxmox</code> provider and a scoped <code class="notranslate">tofu@pve</code> API token whose secret stays in a gitignored <code class="notranslate">terraform.tfvars</code> file on my workstation.</p>
@@ -34,7 +43,19 @@
 <p dir="auto">Keeping OpenTofu strictly responsible for Proxmox VM definitions (<code class="notranslate">infra/</code>) and Ansible responsible for what runs inside Ubuntu (<code class="notranslate">config/</code>) paid off the very first time I rebuilt a VM and only had to re-run one playbook with <code class="notranslate">--limit</code>.</p>
 <p dir="auto">Next: <a href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-29</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">02 &middot; Segmenting the Home Network Into VLANs</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">04 &middot; GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

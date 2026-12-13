@@ -3,35 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>OpenShift Local | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="index-header">
+        <div class="site-topbar">
             <a class="back-link" href="/">&larr; Home</a>
-            <h1>OpenShift Local</h1>
-            <p>Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, spun out from the <a href="/homelab/">homelab notes</a>.</p>
-        </header>
-        <nav class="tag-filter" aria-label="Filter posts by tag">
-            <p class="tag-filter-label">Tags</p>
-            <div class="tag-filter-list"><a href="/blog/openshiftlocal/" data-tag="" aria-current="true">All</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a></div>
-        </nav>
-        <p class="filter-status" aria-live="polite" hidden></p>
-        <section class="post-list-wrap">
-            <ol class="post-list">
-            <li data-tags="openshift rhel crc ansible itops ci">
-                <a href="/blog/openshiftlocal/post-02-rhel-10-openshift-5-on-two-cores/">RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</a>
-                <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div></div>
-            </li>
-            <li data-tags="openshift rhel sre itops ansible documentation">
-                <a href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</a>
-                <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a></div></div>
-            </li>
-            </ol>
-        </section>
+            <span class="topbar-meta">2 entries</span>
+        </div>
+        <div class="index-shell">
+            <aside class="index-rail">
+                <header class="index-header">
+                    <h1>OpenShift Local</h1>
+                    <p>Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local, spun out from the <a href="/homelab/">homelab notes</a>.</p>
+                </header>
+                <details class="filter-drawer" open>
+                    <summary>Filter by tag</summary>
+                    <nav class="tag-filter" aria-label="Filter posts by tag">
+                        <div class="tag-filter-list"><a href="/blog/openshiftlocal/" data-tag="" aria-current="true">All<span class="tag-count">2</span></a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible<span class="tag-count">2</span></a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops<span class="tag-count">2</span></a> <a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift<span class="tag-count">2</span></a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel<span class="tag-count">2</span></a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci<span class="tag-count">1</span></a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc<span class="tag-count">1</span></a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation<span class="tag-count">1</span></a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre<span class="tag-count">1</span></a></div>
+                    </nav>
+                </details>
+            </aside>
+            <section class="post-list-wrap" aria-label="Posts">
+                <p class="filter-status" aria-live="polite" hidden></p>
+                <ol class="post-list">
+                <li data-tags="openshift rhel crc ansible itops ci">
+                    <span class="post-num" aria-hidden="true">02</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/blog/openshiftlocal/post-02-rhel-10-openshift-5-on-two-cores/">RHEL 10.3 and OpenShift 5.0.0 on Two Cores: Bringing Up ocp-local</a>
+                        <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="openshift rhel sre itops ansible documentation">
+                    <span class="post-num" aria-hidden="true">01</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Cattle Reliability for a One-Node Cluster: Scaffolding the OpenShift Local Lab</a>
+                        <div class="post-meta"><time datetime="2026-12-05">5 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=sre" data-tag="sre">sre</a> <a href="/blog/openshiftlocal/?tag=itops" data-tag="itops">itops</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=documentation" data-tag="documentation">documentation</a></div></div>
+                    </div>
+                </li>
+                </ol>
+            </section>
+        </div>
 
     </main>
     <script>
@@ -42,6 +57,8 @@
             var filterLinks = Array.prototype.slice.call(document.querySelectorAll(".tag-filter-list a"));
             var statusEl = document.querySelector(".filter-status");
             var pageEl = document.querySelector("main.page");
+            var drawer = document.querySelector(".filter-drawer");
+            var moreTags = document.querySelector(".more-tags");
             if (!items.length || !filterLinks.length || !statusEl || !pageEl) {
                 return;
             }
@@ -73,6 +90,22 @@
                 statusEl.hidden = false;
             }
 
+            function syncDrawerState(activeTag) {
+                if (drawer) {
+                    if (activeTag) {
+                        drawer.open = true;
+                    } else if (window.innerWidth < 960) {
+                        drawer.open = false;
+                    }
+                }
+                if (moreTags && activeTag) {
+                    var insideMore = moreTags.querySelector('a[data-tag="' + activeTag.replace(/"/g, '\"') + '"]');
+                    if (insideMore) {
+                        moreTags.open = true;
+                    }
+                }
+            }
+
             function applyFilter(rawTag) {
                 var activeTag = normalizeTag(rawTag);
                 var visibleCount = 0;
@@ -97,6 +130,7 @@
                 });
 
                 updateStatus(activeTag, visibleCount);
+                syncDrawerState(activeTag);
             }
 
             pageEl.addEventListener("click", function (event) {

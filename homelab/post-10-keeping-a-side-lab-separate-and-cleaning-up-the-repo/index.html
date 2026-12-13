@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Keeping a Side Lab Separate and Cleaning Up Repo Sprawl | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</h1>
-            <p class="post-date">6 December 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=openshift" data-tag="openshift">openshift</a> <a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/homelab/?tag=governance" data-tag="governance">governance</a> <a href="/homelab/?tag=mise" data-tag="mise">mise</a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 10</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 10</span>
+                <time class="post-date" datetime="2026-12-06">6 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=openshift" data-tag="openshift">openshift</a> <a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/homelab/?tag=governance" data-tag="governance">governance</a> <a href="/homelab/?tag=mise" data-tag="mise">mise</a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">Past 100 commits, keeping the repository tidy had become harder than managing the cluster itself. Instructions for coding agents lived in multiple places, an append-only handoff log had grown huge, several GitHub Actions workflows had silent config bugs, and I was about to pollute the repo with an unrelated Red Hat lab.</p>
 <h2 dir="auto">Drawing a boundary around OpenShift Local</h2>
 <p dir="auto">I had a spare fourth NUC and a free Red Hat Developer subscription, and wanted to spend time with RHEL and OpenShift Local. My first draft of the install notes almost landed in <code class="notranslate">docs/operations/procedures/</code>, which would have made a single-node dev environment look like part of this Proxmox cluster.</p>
@@ -36,7 +45,19 @@
 </ul>
 <p dir="auto">Next: <a href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">Surviving a Dead SSD and Replacing MinIO</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-06</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">09 &middot; Adding a Third NUC for True Physical HA</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">11 &middot; Surviving a Dead SSD and Replacing MinIO</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

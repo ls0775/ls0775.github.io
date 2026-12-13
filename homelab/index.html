@@ -3,75 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="index-header">
+        <div class="site-topbar">
             <a class="back-link" href="/">&larr; Home</a>
-            <h1>Homelab</h1>
-            <p>Notes from building and operating my homelab. Side-lab notes live at <a href="/blog/openshiftlocal/">OpenShift Local</a>.</p>
-        </header>
-        <nav class="tag-filter" aria-label="Filter posts by tag">
-            <p class="tag-filter-label">Tags</p>
-            <div class="tag-filter-list"><a href="/homelab/" data-tag="" aria-current="true">All</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a> <a href="/homelab/?tag=dns" data-tag="dns">dns</a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=governance" data-tag="governance">governance</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=ha" data-tag="ha">ha</a> <a href="/homelab/?tag=helm" data-tag="helm">helm</a> <a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=mise" data-tag="mise">mise</a> <a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=openshift" data-tag="openshift">openshift</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik</a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi</a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a></div>
-        </nav>
-        <p class="filter-status" aria-live="polite" hidden></p>
-        <section class="post-list-wrap">
-            <ol class="post-list">
-            <li data-tags="homelab proxmox ssd k3s helm prometheus external-secrets">
-                <a href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a>
-                <div class="post-meta"><time datetime="2026-12-13">13 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=helm" data-tag="helm">helm</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a></div></div>
-            </li>
-            <li data-tags="homelab proxmox ssd minio garage azure opentofu loki">
-                <a href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">Surviving a Dead SSD and Replacing MinIO</a>
-                <div class="post-meta"><time datetime="2026-12-13">13 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a></div></div>
-            </li>
-            <li data-tags="homelab openshift ci-cd governance mise documentation">
-                <a href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a>
-                <div class="post-meta"><time datetime="2026-12-06">6 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=openshift" data-tag="openshift">openshift</a> <a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/homelab/?tag=governance" data-tag="governance">governance</a> <a href="/homelab/?tag=mise" data-tag="mise">mise</a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation</a></div></div>
-            </li>
-            <li data-tags="homelab proxmox k3s etcd ha disaster-recovery">
-                <a href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a>
-                <div class="post-meta"><time datetime="2026-08-16">16 August 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=ha" data-tag="ha">ha</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div></div>
-            </li>
-            <li data-tags="homelab maintenance ansible tls cert-manager rancher proxmox">
-                <a href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
-                <div class="post-meta"><time datetime="2026-08-05">5 August 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div></div>
-            </li>
-            <li data-tags="homelab security secrets azure external-secrets kubernetes">
-                <a href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a>
-                <div class="post-meta"><time datetime="2026-05-30">30 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div></div>
-            </li>
-            <li data-tags="homelab prometheus grafana loki observability argocd">
-                <a href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a>
-                <div class="post-meta"><time datetime="2026-05-27">27 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div></div>
-            </li>
-            <li data-tags="homelab ansible drift workstation wsl k3s">
-                <a href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a>
-                <div class="post-meta"><time datetime="2026-05-23">23 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a></div></div>
-            </li>
-            <li data-tags="homelab argocd gitops traefik metallb cert-manager tls">
-                <a href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
-                <div class="post-meta"><time datetime="2026-05-06">6 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a></div></div>
-            </li>
-            <li data-tags="homelab opentofu ansible kubernetes k3s etcd metallb">
-                <a href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a>
-                <div class="post-meta"><time datetime="2026-04-29">29 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a></div></div>
-            </li>
-            <li data-tags="homelab networking vlans unifi dns firewall">
-                <a href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a>
-                <div class="post-meta"><time datetime="2026-04-15">15 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans</a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi</a> <a href="/homelab/?tag=dns" data-tag="dns">dns</a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall</a></div></div>
-            </li>
-            <li data-tags="homelab proxmox quorum corosync nfs">
-                <a href="/homelab/post-01-starting-the-homelab-and-two-node-quorum/">Starting the Homelab and Fighting Two-Node Quorum</a>
-                <div class="post-meta"><time datetime="2026-04-11">11 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum</a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync</a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs</a></div></div>
-            </li>
-            </ol>
-        </section>
+            <span class="topbar-meta">12 entries</span>
+        </div>
+        <div class="index-shell">
+            <aside class="index-rail">
+                <header class="index-header">
+                    <h1>Homelab</h1>
+                    <p>Notes from building and operating my homelab. Side-lab notes live at <a href="/blog/openshiftlocal/">OpenShift Local</a>.</p>
+                </header>
+                <details class="filter-drawer" open>
+                    <summary>Filter by tag</summary>
+                    <nav class="tag-filter" aria-label="Filter posts by tag">
+                        <div class="tag-filter-list"><a href="/homelab/" data-tag="" aria-current="true">All<span class="tag-count">12</span></a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox<span class="tag-count">5</span></a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s<span class="tag-count">4</span></a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible<span class="tag-count">3</span></a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd<span class="tag-count">2</span></a> <a href="/homelab/?tag=azure" data-tag="azure">azure<span class="tag-count">2</span></a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager<span class="tag-count">2</span></a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd<span class="tag-count">2</span></a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets<span class="tag-count">2</span></a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes<span class="tag-count">2</span></a> <a href="/homelab/?tag=loki" data-tag="loki">loki<span class="tag-count">2</span></a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb<span class="tag-count">2</span></a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu<span class="tag-count">2</span></a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus<span class="tag-count">2</span></a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd<span class="tag-count">2</span></a> <a href="/homelab/?tag=tls" data-tag="tls">tls<span class="tag-count">2</span></a></div>
+                    <details class="more-tags">
+                        <summary>All tags (44)</summary>
+                        <div class="tag-filter-list"><a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd<span class="tag-count">1</span></a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync<span class="tag-count">1</span></a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery<span class="tag-count">1</span></a> <a href="/homelab/?tag=dns" data-tag="dns">dns<span class="tag-count">1</span></a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation<span class="tag-count">1</span></a> <a href="/homelab/?tag=drift" data-tag="drift">drift<span class="tag-count">1</span></a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall<span class="tag-count">1</span></a> <a href="/homelab/?tag=garage" data-tag="garage">garage<span class="tag-count">1</span></a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops<span class="tag-count">1</span></a> <a href="/homelab/?tag=governance" data-tag="governance">governance<span class="tag-count">1</span></a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana<span class="tag-count">1</span></a> <a href="/homelab/?tag=ha" data-tag="ha">ha<span class="tag-count">1</span></a> <a href="/homelab/?tag=helm" data-tag="helm">helm<span class="tag-count">1</span></a> <a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance<span class="tag-count">1</span></a> <a href="/homelab/?tag=minio" data-tag="minio">minio<span class="tag-count">1</span></a> <a href="/homelab/?tag=mise" data-tag="mise">mise<span class="tag-count">1</span></a> <a href="/homelab/?tag=networking" data-tag="networking">networking<span class="tag-count">1</span></a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs<span class="tag-count">1</span></a> <a href="/homelab/?tag=observability" data-tag="observability">observability<span class="tag-count">1</span></a> <a href="/homelab/?tag=openshift" data-tag="openshift">openshift<span class="tag-count">1</span></a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum<span class="tag-count">1</span></a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher<span class="tag-count">1</span></a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets<span class="tag-count">1</span></a> <a href="/homelab/?tag=security" data-tag="security">security<span class="tag-count">1</span></a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik<span class="tag-count">1</span></a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi<span class="tag-count">1</span></a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans<span class="tag-count">1</span></a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation<span class="tag-count">1</span></a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl<span class="tag-count">1</span></a></div>
+                    </details>
+                    </nav>
+                </details>
+            </aside>
+            <section class="post-list-wrap" aria-label="Posts">
+                <p class="filter-status" aria-live="polite" hidden></p>
+                <ol class="post-list">
+                <li data-tags="proxmox ssd k3s helm prometheus external-secrets">
+                    <span class="post-num" aria-hidden="true">12</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a>
+                        <div class="post-meta"><time datetime="2026-12-13">13 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=helm" data-tag="helm">helm</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="proxmox ssd minio garage azure opentofu loki">
+                    <span class="post-num" aria-hidden="true">11</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">Surviving a Dead SSD and Replacing MinIO</a>
+                        <div class="post-meta"><time datetime="2026-12-13">13 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=minio" data-tag="minio">minio</a> <a href="/homelab/?tag=garage" data-tag="garage">garage</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="openshift ci-cd governance mise documentation">
+                    <span class="post-num" aria-hidden="true">10</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a>
+                        <div class="post-meta"><time datetime="2026-12-06">6 December 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=openshift" data-tag="openshift">openshift</a> <a href="/homelab/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/homelab/?tag=governance" data-tag="governance">governance</a> <a href="/homelab/?tag=mise" data-tag="mise">mise</a> <a href="/homelab/?tag=documentation" data-tag="documentation">documentation</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="proxmox k3s etcd ha disaster-recovery">
+                    <span class="post-num" aria-hidden="true">09</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a>
+                        <div class="post-meta"><time datetime="2026-08-16">16 August 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=ha" data-tag="ha">ha</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="maintenance ansible tls cert-manager rancher proxmox">
+                    <span class="post-num" aria-hidden="true">08</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
+                        <div class="post-meta"><time datetime="2026-08-05">5 August 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="security secrets azure external-secrets kubernetes">
+                    <span class="post-num" aria-hidden="true">07</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a>
+                        <div class="post-meta"><time datetime="2026-05-30">30 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="prometheus grafana loki observability argocd">
+                    <span class="post-num" aria-hidden="true">06</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a>
+                        <div class="post-meta"><time datetime="2026-05-27">27 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="ansible drift workstation wsl k3s">
+                    <span class="post-num" aria-hidden="true">05</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a>
+                        <div class="post-meta"><time datetime="2026-05-23">23 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="argocd gitops traefik metallb cert-manager tls">
+                    <span class="post-num" aria-hidden="true">04</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
+                        <div class="post-meta"><time datetime="2026-05-06">6 May 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="opentofu ansible kubernetes k3s etcd metallb">
+                    <span class="post-num" aria-hidden="true">03</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a>
+                        <div class="post-meta"><time datetime="2026-04-29">29 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="networking vlans unifi dns firewall">
+                    <span class="post-num" aria-hidden="true">02</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a>
+                        <div class="post-meta"><time datetime="2026-04-15">15 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans</a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi</a> <a href="/homelab/?tag=dns" data-tag="dns">dns</a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall</a></div></div>
+                    </div>
+                </li>
+                <li data-tags="proxmox quorum corosync nfs">
+                    <span class="post-num" aria-hidden="true">01</span>
+                    <div class="post-body">
+                        <a class="post-title" href="/homelab/post-01-starting-the-homelab-and-two-node-quorum/">Starting the Homelab and Fighting Two-Node Quorum</a>
+                        <div class="post-meta"><time datetime="2026-04-11">11 April 2026</time><div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum</a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync</a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs</a></div></div>
+                    </div>
+                </li>
+                </ol>
+            </section>
+        </div>
 
     </main>
     <script>
@@ -82,6 +131,8 @@
             var filterLinks = Array.prototype.slice.call(document.querySelectorAll(".tag-filter-list a"));
             var statusEl = document.querySelector(".filter-status");
             var pageEl = document.querySelector("main.page");
+            var drawer = document.querySelector(".filter-drawer");
+            var moreTags = document.querySelector(".more-tags");
             if (!items.length || !filterLinks.length || !statusEl || !pageEl) {
                 return;
             }
@@ -113,6 +164,22 @@
                 statusEl.hidden = false;
             }
 
+            function syncDrawerState(activeTag) {
+                if (drawer) {
+                    if (activeTag) {
+                        drawer.open = true;
+                    } else if (window.innerWidth < 960) {
+                        drawer.open = false;
+                    }
+                }
+                if (moreTags && activeTag) {
+                    var insideMore = moreTags.querySelector('a[data-tag="' + activeTag.replace(/"/g, '\"') + '"]');
+                    if (insideMore) {
+                        moreTags.open = true;
+                    }
+                }
+            }
+
             function applyFilter(rawTag) {
                 var activeTag = normalizeTag(rawTag);
                 var visibleCount = 0;
@@ -137,6 +204,7 @@
                 });
 
                 updateStatus(activeTag, visibleCount);
+                syncDrawerState(activeTag);
             }
 
             pageEl.addEventListener("click", function (event) {

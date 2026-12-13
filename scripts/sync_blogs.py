@@ -15,7 +15,8 @@ import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +68,7 @@ class Post:
     markdown: str
     url_prefix: str
     tags: tuple[str, ...] = ()
+    read_minutes: int = 1
 
     @property
     def slug(self) -> str:
@@ -262,7 +264,9 @@ def _merge_supplemental_posts(
     return merged
 
 
-def _extract_fallback_title(markdown: str) -> str:
+def _estimate_read_minutes(markdown: str) -> int:
+    words = len(markdown.split())
+    return max(1, round(words / 220))
     match = TITLE_RE.search(markdown)
     if match:
         return match.group(1).strip()
@@ -321,7 +325,7 @@ def _template(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">{head_suffix}
+    <meta name="theme-color" content="#f6f4ef">{head_suffix}
     <title>{html.escape(page_title)}</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
@@ -355,6 +359,8 @@ def _render_tag_filter_script(url_prefix: str, total_posts: int) -> str:
             var filterLinks = Array.prototype.slice.call(document.querySelectorAll(".tag-filter-list a"));
             var statusEl = document.querySelector(".filter-status");
             var pageEl = document.querySelector("main.page");
+            var drawer = document.querySelector(".filter-drawer");
+            var moreTags = document.querySelector(".more-tags");
             if (!items.length || !filterLinks.length || !statusEl || !pageEl) {{
                 return;
             }}
@@ -386,6 +392,22 @@ def _render_tag_filter_script(url_prefix: str, total_posts: int) -> str:
                 statusEl.hidden = false;
             }}
 
+            function syncDrawerState(activeTag) {{
+                if (drawer) {{
+                    if (activeTag) {{
+                        drawer.open = true;
+                    }} else if (window.innerWidth < 960) {{
+                        drawer.open = false;
+                    }}
+                }}
+                if (moreTags && activeTag) {{
+                    var insideMore = moreTags.querySelector('a[data-tag="' + activeTag.replace(/"/g, '\\"') + '"]');
+                    if (insideMore) {{
+                        moreTags.open = true;
+                    }}
+                }}
+            }}
+
             function applyFilter(rawTag) {{
                 var activeTag = normalizeTag(rawTag);
                 var visibleCount = 0;
@@ -410,6 +432,7 @@ def _render_tag_filter_script(url_prefix: str, total_posts: int) -> str:
                 }});
 
                 updateStatus(activeTag, visibleCount);
+                syncDrawerState(activeTag);
             }}
 
             pageEl.addEventListener("click", function (event) {{
@@ -436,38 +459,117 @@ def _render_tag_filter_script(url_prefix: str, total_posts: int) -> str:
     </script>"""
 
 
-def _render_post_html(series: BlogSeries, post: Post, rendered_markdown_html: str) -> str:
+def _render_post_html(
+    series: BlogSeries,
+    post: Post,
+    rendered_markdown_html: str,
+    *,
+    prev_post: Post | None = None,
+    next_post: Post | None = None,
+) -> str:
     tags_html = _render_tags_html(post.tags, series.url_prefix)
-    tags_block = f"\n            {tags_html}" if tags_html else ""
-    content = f"""        <header class="post-header">
+    tags_block = f"\n                {tags_html}" if tags_html else ""
+
+    nav_items: list[str] = []
+    if prev_post is not None:
+        nav_items.append(
+            f"""                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="{prev_post.url}">{prev_post.number:02d} &middot; {html.escape(prev_post.title)}</a>
+                </div>"""
+        )
+    else:
+        nav_items.append("                <div></div>")
+
+    if next_post is not None:
+        nav_items.append(
+            f"""                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="{next_post.url}">{next_post.number:02d} &middot; {html.escape(next_post.title)}</a>
+                </div>"""
+        )
+
+    post_nav_html = ""
+    if prev_post is not None or next_post is not None:
+        nav_body = "\n".join(nav_items)
+        post_nav_html = f"""
+                <nav class="post-nav" aria-label="Post navigation">
+{nav_body}
+                </nav>"""
+
+    content = f"""        <div class="site-topbar">
             <a class="back-link" href="{series.post_back_href}">&larr; {series.post_back_label}</a>
-            <h1>{html.escape(post.title)}</h1>
-            <p class="post-date">{post.date_label}</p>{tags_block}
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry {post.number:02d}</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry {post.number:02d}</span>
+                <time class="post-date" datetime="{post.publish_date.isoformat()}">{post.date_label}</time>
+                <span class="post-readtime">{post.read_minutes} min read</span>{tags_block}
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>{html.escape(post.title)}</h1>
+                </header>
+                <article class="prose">
 {rendered_markdown_html}
-        </article>
+                </article>{post_nav_html}
+            </div>
+        </div>
 """
     return _template(f"{post.title} | {series.post_title_suffix}", content)
 
 
+def _render_filter_chip(url_prefix: str, tag: str, count: int) -> str:
+    return (
+        f'<a href="{url_prefix}/?tag={urllib.parse.quote(tag)}" '
+        f'data-tag="{html.escape(tag, quote=True)}">'
+        f'{html.escape(tag)}<span class="tag-count">{count}</span></a>'
+    )
+
+
 def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
-    all_tags = sorted({tag for post in posts for tag in post.tags})
+    tag_counts = Counter(tag for post in posts for tag in post.tags)
+    sorted_tags = sorted(tag_counts.items(), key=lambda item: (-item[1], item[0]))
+
     filter_block = ""
     extra_script = ""
-    if all_tags:
-        filter_links = " ".join(
-            [f'<a href="{series.url_prefix}/" data-tag="" aria-current="true">All</a>']
-            + [
-                f'<a href="{series.url_prefix}/?tag={urllib.parse.quote(tag)}" data-tag="{html.escape(tag, quote=True)}">{html.escape(tag)}</a>'
-                for tag in all_tags
+    if sorted_tags:
+        if len(sorted_tags) > 12:
+            primary_tags = [(t, c) for t, c in sorted_tags if c >= 2]
+            if not primary_tags:
+                primary_tags = sorted_tags[:10]
+            primary_set = {t for t, _ in primary_tags}
+            extra_tags = [(t, c) for t, c in sorted_tags if t not in primary_set]
+        else:
+            primary_tags = sorted_tags
+            extra_tags = []
+
+        primary_links = " ".join(
+            [
+                f'<a href="{series.url_prefix}/" data-tag="" aria-current="true">'
+                f'All<span class="tag-count">{len(posts)}</span></a>'
             ]
+            + [_render_filter_chip(series.url_prefix, t, c) for t, c in primary_tags]
         )
-        filter_block = f"""        <nav class="tag-filter" aria-label="Filter posts by tag">
-            <p class="tag-filter-label">Tags</p>
-            <div class="tag-filter-list">{filter_links}</div>
-        </nav>
-        <p class="filter-status" aria-live="polite" hidden></p>
+
+        more_block = ""
+        if extra_tags:
+            extra_links = " ".join(
+                _render_filter_chip(series.url_prefix, t, c) for t, c in extra_tags
+            )
+            more_block = f"""
+                    <details class="more-tags">
+                        <summary>All tags ({len(sorted_tags)})</summary>
+                        <div class="tag-filter-list">{extra_links}</div>
+                    </details>"""
+
+        filter_block = f"""                <details class="filter-drawer" open>
+                    <summary>Filter by tag</summary>
+                    <nav class="tag-filter" aria-label="Filter posts by tag">
+                        <div class="tag-filter-list">{primary_links}</div>{more_block}
+                    </nav>
+                </details>
 """
         extra_script = _render_tag_filter_script(series.url_prefix, len(posts))
 
@@ -478,24 +580,36 @@ def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
         meta_parts = [f'<time datetime="{post.publish_date.isoformat()}">{post.date_label}</time>']
         if tags_html:
             meta_parts.append(tags_html)
-        meta_block = f'\n                <div class="post-meta">{"".join(meta_parts)}</div>'
         item_blocks.append(
-            f"""            <li data-tags="{tags_attr}">
-                <a href="{post.url}">{html.escape(post.title)}</a>{meta_block}
-            </li>"""
+            f"""                <li data-tags="{tags_attr}">
+                    <span class="post-num" aria-hidden="true">{post.number:02d}</span>
+                    <div class="post-body">
+                        <a class="post-title" href="{post.url}">{html.escape(post.title)}</a>
+                        <div class="post-meta">{"".join(meta_parts)}</div>
+                    </div>
+                </li>"""
         )
 
     items = "\n".join(item_blocks)
-    content = f"""        <header class="index-header">
+    entry_label = "entry" if len(posts) == 1 else "entries"
+    content = f"""        <div class="site-topbar">
             <a class="back-link" href="{series.index_back_href}">&larr; {series.index_back_label}</a>
-            <h1>{series.heading}</h1>
-            <p>{series.intro_html}</p>
-        </header>
-{filter_block}        <section class="post-list-wrap">
-            <ol class="post-list">
+            <span class="topbar-meta">{len(posts)} {entry_label}</span>
+        </div>
+        <div class="index-shell">
+            <aside class="index-rail">
+                <header class="index-header">
+                    <h1>{series.heading}</h1>
+                    <p>{series.intro_html}</p>
+                </header>
+{filter_block}            </aside>
+            <section class="post-list-wrap" aria-label="Posts">
+                <p class="filter-status" aria-live="polite" hidden></p>
+                <ol class="post-list">
 {items}
-            </ol>
-        </section>
+                </ol>
+            </section>
+        </div>
 """
     return _template(series.index_page_title, content, extra_script=extra_script)
 
@@ -551,20 +665,39 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
             markdown=markdown,
             url_prefix=series.url_prefix,
             tags=tags,
+            read_minutes=_estimate_read_minutes(markdown),
         )
         if post.publish_date <= today:
             posts.append(post)
+
+    # Drop a tag identical to the series slug when every post carries it (duplicates "All").
+    if posts:
+        series_tag = series.slug_id.lower()
+        if all(series_tag in post.tags for post in posts):
+            posts = [
+                replace(post, tags=tuple(t for t in post.tags if t != series_tag))
+                for post in posts
+            ]
 
     posts.sort(key=lambda p: (p.publish_date, p.number), reverse=True)
     published_slugs = {post.slug for post in posts}
     _clear_stale_post_dirs(series.output_dir, published_slugs)
 
+    chronological = sorted(posts, key=lambda p: (p.number, p.publish_date))
+    neighbors: dict[int, tuple[Post | None, Post | None]] = {}
+    for idx, p in enumerate(chronological):
+        neighbors[p.number] = (
+            chronological[idx - 1] if idx > 0 else None,
+            chronological[idx + 1] if idx + 1 < len(chronological) else None,
+        )
+
     for post in posts:
         rendered = _render_markdown(token, series.repo, post.markdown)
+        prev_post, next_post = neighbors[post.number]
         post_dir = series.output_dir / post.slug
         post_dir.mkdir(parents=True, exist_ok=True)
         (post_dir / "index.html").write_text(
-            _render_post_html(series, post, rendered),
+            _render_post_html(series, post, rendered, prev_post=prev_post, next_post=next_post),
             encoding="utf-8",
         )
 

@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>A Credential Audit and Moving Secrets to Azure Key Vault | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>A Credential Audit and Moving Secrets to Azure Key Vault</h1>
-            <p class="post-date">30 May 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 07</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 07</span>
+                <time class="post-date" datetime="2026-05-30">30 May 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>A Credential Audit and Moving Secrets to Azure Key Vault</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">One day I looked at my cluster and asked a blunt question: if the cluster dies tomorrow and I rebuild it from Git, which passwords vanish?</p>
 <p dir="auto">I ran a quick audit of every Secret in Kubernetes and found four manually created secrets sitting only inside <code class="notranslate">etcd</code> (<code class="notranslate">minio-root-credentials</code>, <code class="notranslate">loki-minio-credentials</code>, <code class="notranslate">cloudflare-api-token</code>, and <code class="notranslate">tofu-state-user-credentials</code>), with zero external copy. Worse, in <code class="notranslate">k8s/apps/monitoring/kube-prometheus-stack-values.yaml</code> I found <code class="notranslate">grafana.adminPassword: admin</code> committed in plain text.</p>
 <h2 dir="auto">Fixing the leak and checking my recovery path</h2>
@@ -36,7 +45,19 @@
 <p dir="auto">Because my personal Microsoft Account subscription lacked Entra ID app-registration and Graph permissions from the CLI, Key Vault stayed empty for a session while the ESO manifests waited in Git until I sorted out portal permissions and synced all secrets into <code class="notranslate">kv-homelab-ls0775</code> cleanly.</p>
 <p dir="auto">Next: <a href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-30</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">06 &middot; Making Monitoring and Logs Survive Restarts</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">08 &middot; Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Making Monitoring and Logs Survive Restarts | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Making Monitoring and Logs Survive Restarts</h1>
-            <p class="post-date">27 May 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 06</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 06</span>
+                <time class="post-date" datetime="2026-05-27">27 May 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Making Monitoring and Logs Survive Restarts</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">Deploying <code class="notranslate">kube-prometheus-stack</code> with <code class="notranslate">serviceMonitorSelectorNilUsesHelmValues: false</code> and setting 30-day SLO targets for the k3s API, Ingress, and NFS gave me real dashboards for the first time. Then pods restarted during routine cluster work and wiped metrics history, alert silences, and Loki logs along with them.</p>
 <p dir="auto">Live graphs help while nothing is wrong, but post-mortems need history that survives a pod restart.</p>
 <h2 dir="auto">Adding persistent storage and hitting three Loki gotchas</h2>
@@ -36,7 +45,19 @@
 <p dir="auto">Backing Prometheus and Alertmanager with <code class="notranslate">local-path</code> still kept their PVCs pinned to single nodes, rather than giving full cross-host failover. Even so, making metrics, silences, and logs survive normal pod restarts turned observability from a live toy into something I could actually inspect after an incident.</p>
 <p dir="auto">Next: <a href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-27</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">05 &middot; Catching Configuration Drift and Codifying My Workstation</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">07 &middot; A Credential Audit and Moving Secrets to Azure Key Vault</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>

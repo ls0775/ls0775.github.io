@@ -3,20 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#f6f4ef">
     <title>Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades | Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <header class="post-header">
+        <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <h1>Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</h1>
-            <p class="post-date">13 December 2026</p>
-            <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=homelab" data-tag="homelab">homelab</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=helm" data-tag="helm">helm</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a></div>
-        </header>
-        <article class="prose">
+            <span class="topbar-meta">Entry 12</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 12</span>
+                <time class="post-date" datetime="2026-12-13">13 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ssd" data-tag="ssd">ssd</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=helm" data-tag="helm">helm</a> <a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</h1>
+                </header>
+                <article class="prose">
 <p dir="auto">After <code class="notranslate">pve02</code>'s Samsung drive died unexpectedly, I did not want to wait for <code class="notranslate">pve01</code>'s older <code class="notranslate">465.8GB</code> Kingston NVMe (<code class="notranslate">SNV2S500G</code>) to follow it. Swapping <code class="notranslate">pve01</code> proactively to a matching <code class="notranslate">238.5GB</code> Intel NVMe would make all three NUCs identical in disk hardware while testing planned single-host evacuation end-to-end.</p>
 <h2 dir="auto">Migrating pve01 off cleanly without risking OOM</h2>
 <p dir="auto">Following <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/procedures/proxmox-replace-pve01-ssd.md">proxmox-replace-pve01-ssd.md</a>, I drained <code class="notranslate">k3s-agent-01</code> and <code class="notranslate">k3s-server-01</code> from Kubernetes first, then migrated template <code class="notranslate">9000</code> to <code class="notranslate">pve02</code> over <code class="notranslate">Synology-NFS</code>.</p>
@@ -36,7 +45,15 @@
 </ul>
 <p dir="auto">With all three NUCs finally running identical <code class="notranslate">238.5GB</code> Intel NVMe drives, off-cluster OpenTofu state in Azure, 3-zone Garage for logs, and current app charts, the cluster came through both unplanned failure and planned disk replacement without dropping workloads.</p>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-13</p>
-        </article>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">11 &middot; Surviving a Dead SSD and Replacing MinIO</a>
+                </div>
+                </nav>
+            </div>
+        </div>
 
     </main>
 </body>
