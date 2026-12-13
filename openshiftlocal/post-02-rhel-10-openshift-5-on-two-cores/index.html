@@ -11,7 +11,7 @@
 <body>
     <main class="page">
         <div class="site-topbar">
-            <a class="back-link" href="/blog/openshiftlocal/">&larr; OpenShift Local</a>
+            <a class="back-link" href="/openshiftlocal/">&larr; OpenShift Local</a>
             <span class="topbar-meta">Entry 02</span>
         </div>
         <div class="post-shell">
@@ -19,14 +19,14 @@
                 <span class="meta-kicker">Entry 02</span>
                 <time class="post-date" datetime="2026-12-05">5 December 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/blog/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/blog/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/blog/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/blog/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/blog/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/openshiftlocal/?tag=openshift" data-tag="openshift">openshift</a> <a href="/openshiftlocal/?tag=rhel" data-tag="rhel">rhel</a> <a href="/openshiftlocal/?tag=crc" data-tag="crc">crc</a> <a href="/openshiftlocal/?tag=ansible" data-tag="ansible">ansible</a> <a href="/openshiftlocal/?tag=ci" data-tag="ci">ci</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
                     <h1>Running RHEL 10.3 and OpenShift 5.0.0 on Two Cores</h1>
                 </header>
                 <article class="prose">
-<p dir="auto">When I wrote the scaffold in <a href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Post 01</a>, I expected the fourth NUC to have four CPU cores, run RHEL 9, and work seamlessly through a single workstation tunnel. Booting the installer and starting <code class="notranslate">crc</code> proved almost every assumption wrong in useful ways.</p>
+<p dir="auto">When I wrote the scaffold in <a href="/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">Post 01</a>, I expected the fourth NUC to have four CPU cores, run RHEL 9, and work seamlessly through a single workstation tunnel. Booting the installer and starting <code class="notranslate">crc</code> proved almost every assumption wrong in useful ways.</p>
 <h2 dir="auto">Installing RHEL 10.3 and starting crc on smaller hardware</h2>
 <p dir="auto">Once <code class="notranslate">ocp-local</code> (<code class="notranslate">192.168.99.40</code>) came up on Red Hat Enterprise Linux 10.3 (<code class="notranslate">6.12.0-264.22.1.el10_3.x86_64</code>) with <code class="notranslate">SELinux=Enforcing</code>, <code class="notranslate">firewalld</code>, and Simple Content Access under the free Red Hat Developer Subscription (renewing <code class="notranslate">2027-05-25</code>), I checked the CPU specs closely: another two-core Intel <code class="notranslate">i7-7567U</code> (4 logical CPUs with <code class="notranslate">VT-x</code>) paired with <code class="notranslate">15Gi</code> RAM.</p>
 <p dir="auto">That sits below Red Hat's published 4-core, 16GB floor for the <code class="notranslate">openshift</code> preset. Still, I installed <code class="notranslate">crc</code> <code class="notranslate">2.65.0+e202c0</code> under user <code class="notranslate">ls0775</code> (keeping the pull secret locked to <code class="notranslate">0600</code> on the host), ran <code class="notranslate">crc setup</code> and <code class="notranslate">crc start</code>, and OpenShift <code class="notranslate">5.0.0</code> (Kubernetes <code class="notranslate">v1.36.5</code>, RHCOS <code class="notranslate">10.2.20261027-0</code>, CRI-O <code class="notranslate">1.36.6</code>) came up cleanly at <code class="notranslate">192.168.126.11</code>. All 24 <code class="notranslate">ClusterOperators</code> settled healthy, with the VM using <code class="notranslate">7.475GB</code> of memory and leaving roughly <code class="notranslate">3.7–3.8Gi</code> free on the host without heavy swap thrashing (though <code class="notranslate">32.68GB</code> of the VM disk was already <code class="notranslate">74%</code> full at boot, so heavy add-ons like User Workload Monitoring stay off).</p>
@@ -44,7 +44,7 @@
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
                     <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/blog/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">01 &middot; Setting Up the OpenShift Local Side Lab</a>
+                    <a class="post-nav-title" href="/openshiftlocal/post-01-scaffolding-an-enterprise-side-lab/">01 &middot; Setting Up the OpenShift Local Side Lab</a>
                 </div>
                 </nav>
             </div>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Drawing 1,100 Linux Distros in D3 Without Redrawing the Tree | Linux Ancestry | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/linuxancestry/">&larr; Linux Ancestry</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-02-20">20 February 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/linuxancestry/?tag=d3" data-tag="d3">d3</a> <a href="/linuxancestry/?tag=react" data-tag="react">react</a> <a href="/linuxancestry/?tag=svg" data-tag="svg">svg</a> <a href="/linuxancestry/?tag=visualization" data-tag="visualization">visualization</a> <a href="/linuxancestry/?tag=linux" data-tag="linux">linux</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Drawing 1,100 Linux Distros in D3 Without Redrawing the Tree</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">DistroWatch has tracked the Linux distribution family tree for decades, mostly as static diagrams or a massive pre-rendered SVG. I wanted to explore those relationships interactively—filtering by family, jumping between years with a slider, and tracing parents and descendants—so I built <a href="https://linuxancestry.ls0775.com/" rel="nofollow">linuxancestry.ls0775.com</a> on top of React and D3.</p>
+<h2 dir="auto">Building two views without tearing down the DOM</h2>
+<p dir="auto"><code class="notranslate">App.tsx</code> loads a cached <code class="notranslate">public/distros.json</code> dataset and passes it to either <code class="notranslate">FamilyTree.tsx</code> (a horizontal timeline where X is release year) or <code class="notranslate">RadialTree.tsx</code> (where distance from the centre marks the year).</p>
+<p dir="auto">With roughly 1,100 distributions on screen, rebuilding SVG nodes from scratch on every zoom step or click feels sluggish immediately. Instead, both D3 components create the SVG structure once and mutate attributes, transforms, and highlights in place when you pan, scrub the timeline slider, or highlight a lineage.</p>
+<p dir="auto">Every distribution attaches under a single virtual <code class="notranslate">"Linux"</code> root. Whenever a search or year filter hides an ancestor, its surviving child distributions re-attach directly to that root instead of silently disappearing from the tree.</p>
+<h2 dir="auto">Organizing lanes, cleanup, and what got cut</h2>
+<p dir="auto">Early passes looked cluttered as branches crisscrossed vertically, and scrubbing years by hand was easy to lose track of. Along the way, I reshaped three parts of the initial build:</p>
+<ul dir="auto">
+<li><strong>Horizontal family lanes &amp; sticky year axis:</strong> Grouped Slackware, Debian, Red Hat, and other major lineages into distinct vertical bands in timeline view, added a sticky year header across the top, and wired automatic camera panning during timeline playback.</li>
+<li><strong>Grammar &amp; lookup fixes under the hood:</strong> Cleaned up punctuation and phrasing across 592 distro descriptions, hardened ambiguous release date parsing, optimized recursive lineage lookups, and added keyboard navigation inside the search dropdown.</li>
+<li><strong>Cutting fragile video export:</strong> Early experiments with browser-side video export proved flaky across browsers and added maintenance weight for little value, so I removed video export altogether and kept focus on interactive speed and crisp SVG export.</li>
+</ul>
+<p dir="auto">Next: <a href="/linuxancestry/post-02-making-a-dense-tree-readable-at-every-zoom-level/">Making a Dense 1,100-Node Tree Readable at Every Zoom Level</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-02-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-02-making-a-dense-tree-readable-at-every-zoom-level/">02 &middot; Making a Dense 1,100-Node Tree Readable at Every Zoom Level</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

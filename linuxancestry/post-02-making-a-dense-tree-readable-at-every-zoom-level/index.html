@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Making a Dense 1,100-Node Tree Readable at Every Zoom Level | Linux Ancestry | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/linuxancestry/">&larr; Linux Ancestry</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-09-26">26 September 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/linuxancestry/?tag=d3" data-tag="d3">d3</a> <a href="/linuxancestry/?tag=svg" data-tag="svg">svg</a> <a href="/linuxancestry/?tag=ui" data-tag="ui">ui</a> <a href="/linuxancestry/?tag=visualization" data-tag="visualization">visualization</a> <a href="/linuxancestry/?tag=design" data-tag="design">design</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Making a Dense 1,100-Node Tree Readable at Every Zoom Level</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Once all ~1,100 distributions rendered smoothly, opening the full tree still felt like staring at overlapping confetti. Labels collided with neighbours, tiny dots were hard to click, and selecting a lineage left the camera zoomed onto one corner instead of showing the whole family branch.</p>
+<h2 dir="auto">Showing fewer labels until you actually zoom in</h2>
+<p dir="auto">I started by simplifying the surrounding chrome to follow <a href="https://github.com/ls0775/linuxancestry.ls0775.com/blob/master/docs/design.md">docs/design.md</a>—warm off-white canvas, dark grey ink, zero drop shadows—and extracting shared lineage, layout, and culling helpers (<code class="notranslate">src/utils/lineage.ts</code>, <code class="notranslate">src/utils/labelCulling.ts</code>, <code class="notranslate">src/utils/theme.ts</code>) so <code class="notranslate">FamilyTree</code> and <code class="notranslate">RadialTree</code> stopped drifting apart.</p>
+<p dir="auto">To fix the text wall on load:</p>
+<ul dir="auto">
+<li><strong>Two-tier zoom labels:</strong> At initial fit scale, only the top 50 distributions by popularity keep permanent labels visible (<code class="notranslate">labelCulling.ts</code>), culling collisions dynamically and revealing more names automatically as you zoom closer.</li>
+<li><strong>Fit the lineage, not just the dot:</strong> Opening the timeline now frames the entire tree cleanly, and clicking a distribution fits its parent-and-child branch to the viewport rather than zooming blindly onto a single coordinate.</li>
+<li><strong>Better hit targets &amp; hollow rings:</strong> Enlarged transparent click hit-targets across both tree views and switched discontinued distributions to muted hollow rings so active families pop visually without bright clutter.</li>
+</ul>
+<h2 dir="auto">Medallions, radial upright logos, and WYSIWYG SVG export</h2>
+<p dir="auto">Turning logos into crisp icons inside D3 surfaced three visual bugs right away:</p>
+<ol dir="auto">
+<li><strong>Square logos clipped inside small circles.</strong> Enlarged the circular medallion masks so square project logos fit cleanly inside without losing their corners.</li>
+<li><strong>Logos spun upside down in radial mode.</strong> Radial branches point in every direction around 360 degrees; rotating medallions back upright kept every distribution logo legible on the bottom half of the circle.</li>
+<li><strong>Exported SVGs missed the live viewport.</strong> <code class="notranslate">svgExport.ts</code> originally dumped unstyled or uncropped SVG trees rather than capturing what you framed on screen, fixed by serializing the active viewport state directly.</li>
+</ol>
+<p dir="auto">Next: <a href="/linuxancestry/post-03-a-five-hour-respectful-distrowatch-scraper/">Writing a Five-Hour, Resume-Safe DistroWatch Scraper</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-09-26</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-01-drawing-1100-linux-distros-in-d3-without-redrawing/">01 &middot; Drawing 1,100 Linux Distros in D3 Without Redrawing the Tree</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-03-a-five-hour-respectful-distrowatch-scraper/">03 &middot; Writing a Five-Hour, Resume-Safe DistroWatch Scraper</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

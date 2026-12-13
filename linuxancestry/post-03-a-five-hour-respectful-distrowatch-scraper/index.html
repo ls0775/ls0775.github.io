@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Writing a Five-Hour, Resume-Safe DistroWatch Scraper | Linux Ancestry | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/linuxancestry/">&larr; Linux Ancestry</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-09-26">26 September 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/linuxancestry/?tag=python" data-tag="python">python</a> <a href="/linuxancestry/?tag=scraping" data-tag="scraping">scraping</a> <a href="/linuxancestry/?tag=data" data-tag="data">data</a> <a href="/linuxancestry/?tag=testing" data-tag="testing">testing</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Writing a Five-Hour, Resume-Safe DistroWatch Scraper</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Manually keeping more than a thousand Linux distributions up to date is impossible, yet DistroWatch's <code class="notranslate">robots.txt</code> declares <code class="notranslate">Crawl-Delay: 15</code>. Honouring a 15-second pause between requests means a full run of ~1,100 pages takes roughly five hours—long enough that Wi-Fi drops, closed laptops, or HTML quirks are guaranteed mid-run.</p>
+<h2 dir="auto">Checkpointing every ten records with <code class="notranslate">--use-cache</code> and <code class="notranslate">--repair</code></h2>
+<p dir="auto">To make five-hour runs painless, I structured <code class="notranslate">scraper/</code> (<code class="notranslate">fetch_distros.py</code>, <code class="notranslate">transform_data.py</code>, <code class="notranslate">download_logos.py</code>, and <code class="notranslate">fetch_popularity.py</code> orchestrated by <code class="notranslate">update_distros.sh</code>) around strict recovery (<a href="https://github.com/ls0775/linuxancestry.ls0775.com/blob/master/scraper/README.md">scraper/README.md</a>):</p>
+<ul dir="auto">
+<li>Progress writes out to <code class="notranslate">distrowatch_cache.json</code> every 10 records, while failed pages are logged and kept out of the cache so re-running <code class="notranslate">./update_distros.sh --use-cache</code> skips completed distros cleanly.</li>
+<li>Passing <code class="notranslate">--repair</code> selectively re-fetches only incomplete records instead of restarting the full five-hour crawl.</li>
+</ul>
+<p dir="auto">Two real scraping bugs showed up against live DistroWatch pages: DistroWatch rejected default HTTP requests until <code class="notranslate">fetch_distros.py</code> sent an accepted <code class="notranslate">User-Agent</code>, and popularity rank extraction broke until adjusted to read the rank from the enclosing <code class="notranslate">&lt;li&gt;</code> element.</p>
+<h2 dir="auto">Merging scrapes without erasing hand-curated fixes</h2>
+<p dir="auto">Over months of tweaking <code class="notranslate">public/distros.json</code>, I fixed broken release dates, parent links, and typo-ridden descriptions by hand. Letting a fresh crawl clobber those edits was a non-starter, so <code class="notranslate">transform_data.py --merge</code> splits fields in two:</p>
+<ul dir="auto">
+<li><strong>Curated fields (existing non-empty value wins):</strong> <code class="notranslate">description</code>, <code class="notranslate">parent</code>, <code class="notranslate">start</code>, <code class="notranslate">name</code>, <code class="notranslate">icon</code>, <code class="notranslate">color</code></li>
+<li><strong>Volatile fields (scraped non-empty value wins):</strong> <code class="notranslate">status</code>, <code class="notranslate">stop</code>, <code class="notranslate">popularity</code>, <code class="notranslate">desktop</code>, <code class="notranslate">architecture</code>, <code class="notranslate">category</code>, <code class="notranslate">origin</code>, <code class="notranslate">based_on</code>, <code class="notranslate">url</code></li>
+</ul>
+<p dir="auto">If a previously discontinued distribution comes back to <code class="notranslate">Active</code>, the merger clears its stale <code class="notranslate">stop</code> date automatically. Before writing <code class="notranslate">public/distros.json</code>, it also walks every <code class="notranslate">parent</code> pointer to break any cycles so <code class="notranslate">d3.stratify()</code> cannot crash the frontend—backed by <code class="notranslate">pytest</code> unit tests covering date sanitizing, parent normalization, and merge rules.</p>
+<p dir="auto">Next: <a href="/linuxancestry/post-04-refreshing-to-1195-distros-and-hardening-for-public-release/">Refreshing to 1,195 Distros and Hardening for Public Release</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-09-26</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-02-making-a-dense-tree-readable-at-every-zoom-level/">02 &middot; Making a Dense 1,100-Node Tree Readable at Every Zoom Level</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-04-refreshing-to-1195-distros-and-hardening-for-public-release/">04 &middot; Refreshing to 1,195 Distros and Hardening for Public Release</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

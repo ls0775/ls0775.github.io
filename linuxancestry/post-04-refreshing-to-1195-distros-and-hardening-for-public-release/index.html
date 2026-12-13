@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Refreshing to 1,195 Distros and Hardening for Public Release | Linux Ancestry | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/linuxancestry/">&larr; Linux Ancestry</a>
+            <span class="topbar-meta">Entry 04</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 04</span>
+                <time class="post-date" datetime="2026-09-28">28 September 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/linuxancestry/?tag=python" data-tag="python">python</a> <a href="/linuxancestry/?tag=security" data-tag="security">security</a> <a href="/linuxancestry/?tag=scraping" data-tag="scraping">scraping</a> <a href="/linuxancestry/?tag=testing" data-tag="testing">testing</a> <a href="/linuxancestry/?tag=linux" data-tag="linux">linux</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Refreshing to 1,195 Distros and Hardening for Public Release</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">With the five-hour crawler stabilized and UI tests green, I ran a full refresh of DistroWatch and prepped the repository to live publicly at <a href="https://github.com/ls0775/linuxancestry.ls0775.com">github.com/ls0775/linuxancestry.ls0775.com</a>.</p>
+<h2 dir="auto">Growing the tree from 1,099 to 1,195 distros</h2>
+<p dir="auto">The September crawl grew <code class="notranslate">public/distros.json</code> from <code class="notranslate">1,099</code> to <code class="notranslate">1,195</code> Linux distributions while updating <code class="notranslate">fetch_popularity.py</code> to pull rankings from DistroWatch's "Last 6 months" page-hit table. Since the initial fit-scale tree view only displays labels for the top 50 distributions, tying popularity to recent 6-month hits keeps the default labels relevant rather than frozen in past years.</p>
+<p dir="auto">To avoid runtime reliance on DistroWatch.com (and broken images when third-party links disappear), <code class="notranslate">download_logos.py</code> caches every logo locally under <code class="notranslate">public/logos/</code> so the Azure Static Web App serves everything self-contained.</p>
+<h2 dir="auto">Fixing HTML extraction and making tests offline-safe</h2>
+<p dir="auto">During the refresh, I spotted missing or truncated descriptions on several distribution pages. Fixing extraction inside <code class="notranslate">fetch_distros.py</code> was straightforward, yet testing scraper edge cases against live pages is slow and brittle.</p>
+<p dir="auto">I split HTML page parsing out into pure functions covered by <code class="notranslate">scraper/tests/test_fetch_distros.py</code>, letting <code class="notranslate">pytest</code> verify edge-case HTML parsing offline in milliseconds. Rounding out the public release, I cleaned up root documentation, added Dependabot and security hardening checks from a public-repo review, and locked the React/Python stack inside a reproducible Dev Container.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-09-28</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/linuxancestry/post-03-a-five-hour-respectful-distrowatch-scraper/">03 &middot; Writing a Five-Hour, Resume-Safe DistroWatch Scraper</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog series from ls0775/homelab and ls0775/OpenShiftLocal."""
+"""Sync and publish blog series from homelab, OpenShiftLocal, wheretolive, and linuxancestry."""
 
 from __future__ import annotations
 
@@ -24,6 +24,9 @@ SOURCE_OWNER = "ls0775"
 API_BASE = "https://api.github.com"
 SITE_ROOT = Path(__file__).resolve().parent.parent
 HOMELAB_ROOT = SITE_ROOT / "homelab"
+OPENSHIFTLOCAL_ROOT = SITE_ROOT / "openshiftlocal"
+WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
+LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 BLOG_ROOT = SITE_ROOT / "blog"
 
 HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
@@ -96,7 +99,7 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         heading="Homelab",
         intro_html=(
             "Notes from building and operating my homelab. "
-            'Side-lab notes live at <a href="/blog/openshiftlocal/">OpenShift Local</a>.'
+            'Side-lab notes live at <a href="/openshiftlocal/">OpenShift Local</a>.'
         ),
         index_back_href="/",
         index_back_label="Home",
@@ -112,8 +115,8 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         repo="OpenShiftLocal",
         branch=os.getenv("OPENSHIFTLOCAL_REF", "main"),
         source_blog_root="docs/blogs",
-        output_dir=BLOG_ROOT / "openshiftlocal",
-        url_prefix="/blog/openshiftlocal",
+        output_dir=OPENSHIFTLOCAL_ROOT,
+        url_prefix="/openshiftlocal",
         index_page_title="OpenShift Local | ls0775",
         post_title_suffix="OpenShift Local | ls0775",
         heading="OpenShift Local",
@@ -123,9 +126,55 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         ),
         index_back_href="/",
         index_back_label="Home",
-        post_back_href="/blog/openshiftlocal/",
+        post_back_href="/openshiftlocal/",
         post_back_label="OpenShift Local",
         primary_token_env="OPENSHIFTLOCAL_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="wheretolive",
+        repo="wheretolive.ls0775.com",
+        branch=os.getenv("WHERETOLIVE_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=WHERETOLIVE_ROOT,
+        url_prefix="/wheretolive",
+        index_page_title="wheretolive | ls0775",
+        post_title_suffix="wheretolive | ls0775",
+        heading="wheretolive",
+        intro_html=(
+            'Notes from building <a href="https://wheretolive.ls0775.com/">wheretolive.ls0775.com</a>, '
+            "a spatial filter across East Coast Australia."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/wheretolive/",
+        post_back_label="wheretolive",
+        primary_token_env="WHERETOLIVE_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="linuxancestry",
+        repo="linuxancestry.ls0775.com",
+        branch=os.getenv("LINUXANCESTRY_REF", "master"),
+        source_blog_root="docs/blogs",
+        output_dir=LINUXANCESTRY_ROOT,
+        url_prefix="/linuxancestry",
+        index_page_title="Linux Ancestry | ls0775",
+        post_title_suffix="Linux Ancestry | ls0775",
+        heading="Linux Ancestry",
+        intro_html=(
+            'Notes from building <a href="https://linuxancestry.ls0775.com/">linuxancestry.ls0775.com</a>, '
+            "an interactive family tree of Linux distributions from 1991 to now."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/linuxancestry/",
+        post_back_label="Linux Ancestry",
+        primary_token_env="LINUXANCESTRY_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=(),
         required=False,
@@ -708,19 +757,30 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
     print(f"Published {len(posts)} post(s) from {series.repo}@{series.branch} to {series.output_dir}")
 
 
-def _write_legacy_blog_redirect() -> None:
-    BLOG_ROOT.mkdir(parents=True, exist_ok=True)
-    _clear_stale_post_dirs(BLOG_ROOT, set())
-    redirect_head = """    <meta http-equiv="refresh" content="0; url=/homelab/">
-    <link rel="canonical" href="https://ls0775.github.io/homelab/">"""
-    redirect_body = """        <header class="index-header">
+def _write_redirect_page(target_dir: Path, title: str, heading: str, dest_path: str) -> None:
+    target_dir.mkdir(parents=True, exist_ok=True)
+    _clear_stale_post_dirs(target_dir, set())
+    canonical = f"https://ls0775.github.io{dest_path}"
+    redirect_head = f"""    <meta http-equiv="refresh" content="0; url={dest_path}">
+    <link rel="canonical" href="{canonical}">"""
+    redirect_body = f"""        <header class="index-header">
             <a class="back-link" href="/">&larr; Home</a>
-            <h1>Homelab</h1>
-            <p>Moved to <a href="/homelab/">/homelab/</a>.</p>
+            <h1>{html.escape(heading)}</h1>
+            <p>Moved to <a href="{dest_path}">{dest_path}</a>.</p>
         </header>"""
-    (BLOG_ROOT / "index.html").write_text(
-        _template("Homelab | ls0775", redirect_body, extra_head=redirect_head),
+    (target_dir / "index.html").write_text(
+        _template(title, redirect_body, extra_head=redirect_head),
         encoding="utf-8",
+    )
+
+
+def _write_legacy_redirects() -> None:
+    _write_redirect_page(BLOG_ROOT, "Homelab | ls0775", "Homelab", "/homelab/")
+    _write_redirect_page(
+        BLOG_ROOT / "openshiftlocal",
+        "OpenShift Local | ls0775",
+        "OpenShift Local",
+        "/openshiftlocal/",
     )
 
 
@@ -728,7 +788,7 @@ def main() -> None:
     today = dt.date.today()
     for series in SERIES_CONFIGS:
         _sync_series(series, today)
-    _write_legacy_blog_redirect()
+    _write_legacy_redirects()
 
 
 if __name__ == "__main__":

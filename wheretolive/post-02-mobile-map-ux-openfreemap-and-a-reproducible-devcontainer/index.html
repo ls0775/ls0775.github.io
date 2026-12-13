@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Mobile Map UX, Leaving Raw OSM Tiles, and Locking Down the Dev Container | wheretolive | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/wheretolive/">&larr; wheretolive</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-09-28">28 September 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/wheretolive/?tag=frontend" data-tag="frontend">frontend</a> <a href="/wheretolive/?tag=maplibre" data-tag="maplibre">maplibre</a> <a href="/wheretolive/?tag=mobile" data-tag="mobile">mobile</a> <a href="/wheretolive/?tag=devcontainer" data-tag="devcontainer">devcontainer</a> <a href="/wheretolive/?tag=azure" data-tag="azure">azure</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Mobile Map UX, Leaving Raw OSM Tiles, and Locking Down the Dev Container</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Once the core NSW/ACT map worked on a laptop monitor, trying to use it on a phone or reopen it months later on a fresh workstation exposed two very different cracks: the UI was awkward on small screens, and getting local <code class="notranslate">swa start</code> running again took too much setup guesswork.</p>
+<h2 dir="auto">Fixing mobile layout and switching off raw OSM tiles</h2>
+<p dir="auto">The first desktop pass gave filters a wide permanent sidebar, which left barely a strip of map on mobile viewports. I rebuilt the layout around collapsible Google-Maps-style panels and bottom sheets so you can tweak radii or inspect suburbs without hiding the map underneath.</p>
+<p dir="auto">Around the same time, pulling raw OpenStreetMap raster tiles directly had clear reliability and tile-usage policy downsides for a public web app, so I switched MapLibre over to <strong>OpenFreeMap</strong> vector tiles (with proper OSM/OpenMapTiles attribution kept right in the map corner).</p>
+<p dir="auto">While wiring up clean error handling in <code class="notranslate">api/</code>, I also caught a subtle Python bug in <code class="notranslate">get_complex_intersection</code>: error paths were returning fewer values than the expected 5-tuple, turning recoverable request errors into unhandled server exceptions until aligned.</p>
+<h2 dir="auto">Locking down a reproducible Dev Container</h2>
+<p dir="auto">Running Azure Static Web Apps locally mixes three runtimes (<code class="notranslate">Node</code> for Vite/React, <code class="notranslate">Python</code> for Functions, plus <code class="notranslate">swa-cli</code> and <code class="notranslate">func</code>). Rather than debugging workstation drift every few months, I put the full stack into <code class="notranslate">.devcontainer/</code> (<code class="notranslate">docs/dev-container.md</code>) and hit three specific gotchas while hardening it:</p>
+<ul dir="auto">
+<li><strong><code class="notranslate">@azure/static-web-apps-cli</code> breaks Functions Core Tools above Node 22:</strong> Bumping the container's Node feature past <code class="notranslate">22</code> triggers an incompatibility inside SWA CLI <code class="notranslate">2.1.x</code> when launching <code class="notranslate">func</code>, so Node stays pinned to <code class="notranslate">22</code>.</li>
+<li><strong><code class="notranslate">func start</code> breaks silently if Python drifts from <code class="notranslate">api/runtime.txt</code>:</strong> Keeping the container's Python version locked to <code class="notranslate">3.11</code> avoids confusing local vs deployed Azure worker mismatches.</li>
+<li><strong><code class="notranslate">gh</code> and Copilot logins vanished on every container rebuild:</strong> Adding bind mounts for <code class="notranslate">~/.config/gh</code> and <code class="notranslate">~/.copilot</code> (plus <code class="notranslate">mkdir -p</code> setup notes on Windows/WSL hosts) kept CLI authentication intact across rebuilds.</li>
+</ul>
+<p dir="auto">Having <code class="notranslate">swa start</code> boot cleanly inside the container turned weekend feature work back into writing code instead of repairing local Python venvs.</p>
+<p dir="auto">Next: <a href="/wheretolive/post-03-scaling-to-four-east-coast-states-without-pyproj/">Scaling to Four East Coast States Without Pyproj</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-09-28</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/wheretolive/post-01-building-an-offline-first-spatial-filter-for-australia/">01 &middot; Building an Offline-First Spatial Filter for Where to Live</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/wheretolive/post-03-scaling-to-four-east-coast-states-without-pyproj/">03 &middot; Scaling to Four East Coast States Without Pyproj</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

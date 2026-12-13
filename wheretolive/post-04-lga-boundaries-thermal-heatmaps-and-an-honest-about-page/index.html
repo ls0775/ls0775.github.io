@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Zoom-Dependent LGA Boundaries, Disjoint Heatmaps, and an Honest /about Page | wheretolive | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/wheretolive/">&larr; wheretolive</a>
+            <span class="topbar-meta">Entry 04</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 04</span>
+                <time class="post-date" datetime="2026-12-05">5 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/wheretolive/?tag=maplibre" data-tag="maplibre">maplibre</a> <a href="/wheretolive/?tag=geospatial" data-tag="geospatial">geospatial</a> <a href="/wheretolive/?tag=visualization" data-tag="visualization">visualization</a> <a href="/wheretolive/?tag=react" data-tag="react">react</a> <a href="/wheretolive/?tag=data" data-tag="data">data</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Zoom-Dependent LGA Boundaries, Disjoint Heatmaps, and an Honest /about Page</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Covering half a continent makes map clarity harder. At country zoom you want clean state borders and broad opportunity zones; zoomed in on a region, you want local council boundaries, crisp colour bands that actually match the legend, and somewhere inside the app to see where every dataset came from.</p>
+<h2 dir="auto">Hierarchical boundaries without duplicate island labels</h2>
+<p dir="auto">Throwing 297 Local Government Area outlines onto the initial Australia view turns the map into visual noise, yet hiding council boundaries altogether makes regional searches hard to orient.</p>
+<p dir="auto">To balance both views, <code class="notranslate">local/build_east_coast_boundaries.py</code> emits two separate static CDN layers styled by MapLibre:</p>
+<ul dir="auto">
+<li><code class="notranslate">states.geojson</code> stays visible at all zoom levels (<code class="notranslate">minzoom: 0</code>) so NSW, ACT, VIC, and QLD remain clear right away, dimming inactive states when toggled off.</li>
+<li><code class="notranslate">lgas.geojson</code> (297 NSW/VIC/QLD LGAs plus ACT <code class="notranslate">SA3</code> districts) stays hidden at national zoom and fades in cleanly as you zoom closer.</li>
+</ul>
+<p dir="auto">For labels, dropping raw <code class="notranslate">MultiPolygon</code> names onto coastal councils scatters duplicate text across tiny offshore islands. Emitting a dedicated <code class="notranslate">lga-labels.geojson</code> with single mainland anchor points keeps one readable label per council.</p>
+<h2 dir="auto">Fixing translucent heatmap colours with disjoint bands</h2>
+<p dir="auto">Originally, the Opportunity Heatmap rendered overlapping layers per match count with partial transparency. Where bands overlapped, translucent fills stacked on top of each other and turned into muddy browns and greens that never matched the colours shown in the legend.</p>
+<p dir="auto">Fixing that meant doing the set math on the backend in <code class="notranslate">api/data_manager.py</code>: instead of stacked cumulative polygons, <code class="notranslate">/api/intersect</code> returns <strong>non-overlapping, land-clipped opportunity bands</strong> (<code class="notranslate">matched_count / total_count</code>) so each pixel belongs to exactly one band. Synchronizing those disjoint bands with a clean thermal ramp inside <code class="notranslate">app/src/MapLegend.tsx</code> made the legend and the map match pixel for pixel.</p>
+<h2 dir="auto">Shipping <code class="notranslate">/about</code> inside the app itself</h2>
+<p dir="auto">When people test a spatial tool like this, the immediate next question is always "where did these house prices or train stations come from, and how old are they?" Keeping that buried in a private GitHub <code class="notranslate">README.md</code> doesn't help someone opening the live site.</p>
+<p dir="auto">So I added <code class="notranslate">app/src/AboutPage.tsx</code> routed at <a href="https://wheretolive.ls0775.com/about" rel="nofollow"><code class="notranslate">wheretolive.ls0775.com/about</code></a> via <code class="notranslate">staticwebapp.config.json</code>, listing every source, update basis, and licence (ABS, AIHW, Geoscience Australia, BITRE, TEQSA under CC BY 4.0 alongside Google Places retail data and Census <code class="notranslate">C21_G02_SAL</code> residential masking for <code class="notranslate">N/A</code> parks) right beside the map.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/wheretolive/post-03-scaling-to-four-east-coast-states-without-pyproj/">03 &middot; Scaling to Four East Coast States Without Pyproj</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

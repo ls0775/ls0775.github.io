@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Building an Offline-First Spatial Filter for Where to Live | wheretolive | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/wheretolive/">&larr; wheretolive</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-02-23">23 February 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/wheretolive/?tag=geospatial" data-tag="geospatial">geospatial</a> <a href="/wheretolive/?tag=python" data-tag="python">python</a> <a href="/wheretolive/?tag=azure" data-tag="azure">azure</a> <a href="/wheretolive/?tag=react" data-tag="react">react</a> <a href="/wheretolive/?tag=maplibre" data-tag="maplibre">maplibre</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Building an Offline-First Spatial Filter for Where to Live</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Searching for somewhere to live usually turns into a mess of browser tabs: realestate listings in one tab, hospital maps in another, train lines somewhere else. I built <a href="https://wheretolive.ls0775.com/" rel="nofollow">wheretolive.ls0775.com</a> around a simpler question: pick what actually matters (an acute hospital within 20 km, a train station within 5 km, a Bunnings nearby, a house price cap) and grey out everywhere on the map where those rules do not overlap.</p>
+<p dir="auto">I wanted zero user accounts, no database, and hosting that stays inside Azure Static Web Apps' free tier.</p>
+<h2 dir="auto">Keeping the backend static and cold-start safe</h2>
+<p dir="auto">Running a live PostGIS cluster for a personal hobby map felt like overkill, so I split the app into pre-built offline datasets under <code class="notranslate">local/</code> paired with a thin Python 3.11 Azure Function (<code class="notranslate">api/</code>) and a React/MapLibre frontend (<code class="notranslate">app/</code>) served from the CDN.</p>
+<p dir="auto">At build time, offline scripts cache suburb polygons, median house prices, hospitals, airports, rail stations, universities, and retail locations. At request time, <code class="notranslate">api/intersect</code> loads those cached files into memory and computes the intersection polygon without calling external APIs during user searches.</p>
+<p dir="auto">Two size and packaging choices mattered early:</p>
+<ul dir="auto">
+<li><strong>Shrinking suburb GeoJSON for the browser:</strong> Full ABS suburb boundaries are far too heavy to ship raw on every page load, so I simplified <code class="notranslate">suburbs.geojson</code> down to <code class="notranslate">8.5MB</code> so the browser downloads it once from the CDN and styles matched vs out-of-budget outlines client-side.</li>
+<li><strong>Bundling seed caches directly in <code class="notranslate">api/data_cache/</code>:</strong> Relying on external downloads during Function cold starts broke production deploys until the trimmed seed data lived directly inside the deployed package alongside Azure Blob cache fallbacks.</li>
+</ul>
+<h2 dir="auto">Three small bugs from shipping the first map</h2>
+<p dir="auto">Once I added the Suburb Leaderboard, click-to-fly-to, and the Opportunity Heatmap view, three real issues showed up immediately:</p>
+<ol dir="auto">
+<li><strong>Missing <code class="notranslate">opening_hours</code> crashed the POI panel.</strong> Retail records synced from Google Places don't always carry <code class="notranslate">opening_hours</code>, so clicking a location without hours threw an uncaught exception in the UI until guarded properly.</li>
+<li><strong>Unpriced national parks cluttered "Top Suburbs".</strong> Forests and reserves carry <code class="notranslate">N/A</code> house prices (<code class="notranslate">null</code> medians), which looked good structurally until they topped the cheap-suburb leaderboard. Filtering out <code class="notranslate">N/A</code> prices by default fixed the list while keeping parks shaded neutrally on the map.</li>
+<li><strong>TypeScript build error on <code class="notranslate">geometryAnchor</code>.</strong> Strict CI builds caught type placement issues (<code class="notranslate">geometryAnchor</code> at the top level) that worked loosely in local dev.</li>
+</ol>
+<p dir="auto">Next: <a href="/wheretolive/post-02-mobile-map-ux-openfreemap-and-a-reproducible-devcontainer/">Mobile Map UX, Leaving Raw OSM Tiles, and Locking Down the Dev Container</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-02-23</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/wheretolive/post-02-mobile-map-ux-openfreemap-and-a-reproducible-devcontainer/">02 &middot; Mobile Map UX, Leaving Raw OSM Tiles, and Locking Down the Dev Container</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

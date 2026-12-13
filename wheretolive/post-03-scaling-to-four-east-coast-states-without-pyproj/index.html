@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Scaling to Four East Coast States Without Pyproj | wheretolive | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/wheretolive/">&larr; wheretolive</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-12-05">5 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/wheretolive/?tag=geospatial" data-tag="geospatial">geospatial</a> <a href="/wheretolive/?tag=shapely" data-tag="shapely">shapely</a> <a href="/wheretolive/?tag=performance" data-tag="performance">performance</a> <a href="/wheretolive/?tag=python" data-tag="python">python</a> <a href="/wheretolive/?tag=data" data-tag="data">data</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Scaling to Four East Coast States Without Pyproj</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Expanding <code class="notranslate">wheretolive</code> from NSW/ACT to cover all four East Coast states (<code class="notranslate">NSW</code>, <code class="notranslate">ACT</code>, <code class="notranslate">VIC</code>, and <code class="notranslate">QLD</code>, totaling <code class="notranslate">10,855</code> ABS ASGS 2021 <code class="notranslate">SAL</code> localities) broke assumptions that looked fine at smaller scale: loading GeoJSON polygons inside Python Azure Functions got slow, and planar coordinate buffers stop matching true kilometers across 20 degrees of latitude.</p>
+<h2 dir="auto">Fast cold starts with binary WKB and precomputed startup state</h2>
+<p dir="auto">Parsing 10,855 suburb polygons from raw GeoJSON on every cold Function boot is way too heavy for the free tier. Instead of shipping raw GeoJSON or pickled Python objects to the backend, <code class="notranslate">local/build_east_coast_suburbs.py</code> exports compact, pickle-free binary WKB arrays into <code class="notranslate">api/data_cache/suburbs_wkb.npz</code> alongside precomputed state union masks.</p>
+<p dir="auto">At startup, <code class="notranslate">api/data_manager.py</code> loads those arrays directly into a <code class="notranslate">shapely.STRtree</code> spatial index in roughly <code class="notranslate">88 ms</code>. On top of that, <code class="notranslate">local/generate_default_startup.py</code> precomputes <code class="notranslate">app/public/default-intersection.json</code> so the first page visit renders the default 4-state map in under <code class="notranslate">50 ms</code> before waking the Python Function at all.</p>
+<h2 dir="auto">Latitude-accurate buffers without <code class="notranslate">pyproj</code></h2>
+<p dir="auto">From Cairns (<code class="notranslate">16.9°S</code>) to Melbourne (<code class="notranslate">37.8°S</code>), one degree of longitude shrinks from ~106 km to ~88 km. A naive circle in raw latitude/longitude degrees turns into a stretched oval as you go south.</p>
+<p dir="auto">Installing <code class="notranslate">pyproj</code> / GDAL cleanly in lightweight serverless Functions adds noticeable package size and cold-start overhead. Since Shapely already handles fast planar geometry, I approximated geodesic buffers directly by buffering each facility vertically by <code class="notranslate">radius_km / 111.132°</code> and scaling horizontally by <code class="notranslate">(111.132 / 111.320) / cos(radians(lat))</code> with <code class="notranslate">shapely.affinity.scale</code>:</p>
+<div class="highlight highlight-source-python" dir="auto"><pre class="notranslate"><span class="pl-s1">lat_radius_deg</span> <span class="pl-c1">=</span> <span class="pl-s1">radius_km</span> <span class="pl-c1">/</span> <span class="pl-c1">111.132</span>
+<span class="pl-s1">lon_scale</span> <span class="pl-c1">=</span> (<span class="pl-c1">111.132</span> <span class="pl-c1">/</span> <span class="pl-c1">111.320</span>) <span class="pl-c1">/</span> <span class="pl-en">max</span>(<span class="pl-s1">math</span>.<span class="pl-c1">cos</span>(<span class="pl-s1">math</span>.<span class="pl-c1">radians</span>(<span class="pl-s1">lat</span>)), <span class="pl-c1">0.1</span>)
+<span class="pl-s1">ellipse</span> <span class="pl-c1">=</span> <span class="pl-s1">affinity</span>.<span class="pl-c1">scale</span>(<span class="pl-en">Point</span>(<span class="pl-s1">lon</span>, <span class="pl-s1">lat</span>).<span class="pl-c1">buffer</span>(<span class="pl-s1">lat_radius_deg</span>, <span class="pl-s1">resolution</span><span class="pl-c1">=</span><span class="pl-c1">16</span>), <span class="pl-s1">xfact</span><span class="pl-c1">=</span><span class="pl-s1">lon_scale</span>, <span class="pl-s1">yfact</span><span class="pl-c1">=</span><span class="pl-c1">1.0</span>)</pre></div>
+<p dir="auto">Across all four states, that keeps buffer radii accurate within roughly <code class="notranslate">0.2%</code> with zero <code class="notranslate">PROJ</code> dependencies.</p>
+<h2 dir="auto">Cross-border hubs, seam healing, and national datasets</h2>
+<p dir="auto">Expanding across four states surfaced three more data realities:</p>
+<ol dir="auto">
+<li><strong>State pills cannot clip facilities before buffering:</strong> If you toggle NSW on and QLD off, someone living in Tweed Heads still uses Gold Coast Airport (<code class="notranslate">OOL</code>). Buffering matching facilities across <em>all four states first</em>, and clipping to selected state masks at the end, keeps Gold Coast &lt;-&gt; Tweed Heads, Canberra &lt;-&gt; Queanbeyan, and Albury &lt;-&gt; Wodonga catchments intact.</li>
+<li><strong>Simplified polygon seams leak tiny slivers:</strong> Merging simplified suburb boundaries left hairline gaps between neighbours until I added a small <code class="notranslate">±0.0012°</code> morphological closing pass before final <code class="notranslate">0.005°</code> polygon simplification.</li>
+<li><strong>National registries beat per-state scrapers:</strong> Rather than maintaining four fragile GIS scrapers, <code class="notranslate">local/build_east_coast_pois.py</code> builds straight from unified national datasets (AIHW hospitals, GA/BITRE airports and passenger rail excluding Melbourne street trams, and TEQSA universities), while <code class="notranslate">local/refresh_retail_cache.py</code> queries Google Places across all 294 East Coast LGAs/districts with per-LGA caching so re-runs stay cheap.</li>
+</ol>
+<p dir="auto">Next: <a href="/wheretolive/post-04-lga-boundaries-thermal-heatmaps-and-an-honest-about-page/">Zoom-Dependent LGA Boundaries, Disjoint Heatmaps, and an Honest /about Page</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/wheretolive/post-02-mobile-map-ux-openfreemap-and-a-reproducible-devcontainer/">02 &middot; Mobile Map UX, Leaving Raw OSM Tiles, and Locking Down the Dev Container</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/wheretolive/post-04-lga-boundaries-thermal-heatmaps-and-an-honest-about-page/">04 &middot; Zoom-Dependent LGA Boundaries, Disjoint Heatmaps, and an Honest /about Page</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
