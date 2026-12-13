@@ -1,6 +1,6 @@
 # Design system: Technical Editorial
 
-Rules for the static personal site (`index.html`, `/homelab/`, `/openshiftlocal/`, `/wheretolive/`, and `/linuxancestry/`), combining a calm, flat paper aesthetic with responsive desktop and mobile grids.
+Rules for the static personal site (`index.html`, `/homelab/`, `/openshiftlocal/`, `/wheretolive/`, `/linuxancestry/`, and `/followthemoney/`), combining a calm, flat paper aesthetic with responsive desktop and mobile grids.
 
 ## Principles
 
@@ -9,7 +9,7 @@ Rules for the static personal site (`index.html`, `/homelab/`, `/openshiftlocal/
 3. **Intentional typography.** Pair an editorial serif display face (**Newsreader**) for titles and headings with **IBM Plex Sans** for body copy and **IBM Plex Mono** (tabular numerals) for dates, entry numbers, tags, and code. Self-host all `.woff2` files under `fonts/` — never load fonts from a CDN.
 4. **Responsive composition.** Stretch fluidly up to `68rem`–`72rem` instead of locking to a narrow mobile column:
    - Home (`/`): asymmetric 2-column split at `>= 860px`.
-   - Series index (`/homelab/`, `/openshiftlocal/`, `/wheretolive/`, `/linuxancestry/`): sticky `16.5rem` left rail (intro + frequency-sorted tag filter) beside the post feed at `>= 960px`; collapsible `<details>` tag drawer on smaller viewports.
+   - Series index (`/homelab/`, `/openshiftlocal/`, `/wheretolive/`, `/linuxancestry/`, `/followthemoney/`): sticky `16.5rem` left rail (intro + frequency-sorted tag filter) beside the post feed at `>= 960px`; collapsible `<details>` tag drawer on smaller viewports.
    - Article view: sticky `14rem` metadata rail at `>= 1060px` alongside `68ch` reading measure, with horizontally scrollable `<pre>` code blocks and `<markdown-accessiblity-table>` tables (`min-width: 0` on all grid content items).
 5. **Progressive enhancement only.** Keep individual post pages and home JS-free; restrict client-side JS strictly to tag filtering on index pages (`history.pushState` + `popstate` + `URLSearchParams`, safe DOM `textContent` updates only).
 

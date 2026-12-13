@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog series from homelab, OpenShiftLocal, wheretolive, and linuxancestry."""
+"""Sync and publish blog series from homelab, OpenShiftLocal, wheretolive, linuxancestry, and followthemoney."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ HOMELAB_ROOT = SITE_ROOT / "homelab"
 OPENSHIFTLOCAL_ROOT = SITE_ROOT / "openshiftlocal"
 WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
 LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
+FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
 BLOG_ROOT = SITE_ROOT / "blog"
 
 HOMELAB_SUPPLEMENTAL_POSTS: tuple[dict[str, Any], ...] = ()
@@ -175,6 +176,29 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/linuxancestry/",
         post_back_label="Linux Ancestry",
         primary_token_env="LINUXANCESTRY_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        supplemental_posts=(),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="followthemoney",
+        repo="followthemoney.ls0775.com",
+        branch=os.getenv("FOLLOWTHEMONEY_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=FOLLOWTHEMONEY_ROOT,
+        url_prefix="/followthemoney",
+        index_page_title="Follow the Money | ls0775",
+        post_title_suffix="Follow the Money | ls0775",
+        heading="Follow the Money",
+        intro_html=(
+            'Notes from building <a href="https://followthemoney.ls0775.com/">followthemoney.ls0775.com</a>, '
+            "turning ASX and US income statements into interactive Sankey diagrams."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/followthemoney/",
+        post_back_label="Follow the Money",
+        primary_token_env="FOLLOWTHEMONEY_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=(),
         required=False,

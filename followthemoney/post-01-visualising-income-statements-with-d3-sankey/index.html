@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Visualising Income Statements With Custom D3 Sankey Diagrams | Follow the Money | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/followthemoney/">&larr; Follow the Money</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-02-21">21 February 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/followthemoney/?tag=d3" data-tag="d3">d3</a> <a href="/followthemoney/?tag=react" data-tag="react">react</a> <a href="/followthemoney/?tag=svg" data-tag="svg">svg</a> <a href="/followthemoney/?tag=finance" data-tag="finance">finance</a> <a href="/followthemoney/?tag=azure" data-tag="azure">azure</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Visualising Income Statements With Custom D3 Sankey Diagrams</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Quarterly income statements look straightforward in a spreadsheet until you try to grasp at a glance where every dollar of revenue goes. I built <a href="https://followthemoney.ls0775.com/" rel="nofollow">followthemoney.ls0775.com</a> with React 19, Vite 7, Azure Static Web Apps, and Python Azure Functions to turn ASX and US income statements into crisp Sankey diagrams styled like App Economy Insights charts.</p>
+<h2 dir="auto">Shaping column flow with custom D3 Sankey layout</h2>
+<p dir="auto">Instead of dropping in a black-box charting wrapper, I built a custom SVG <code class="notranslate">&lt;SankeyChart&gt;</code> component on top of <code class="notranslate">d3-sankey</code> wired to a Python transformation pipeline (<code class="notranslate">api/src/functions/transformer.py</code>).</p>
+<p dir="auto">Two layout choices made early diagrams readable:</p>
+<ul dir="auto">
+<li><strong>Fixed columnar rhythm:</strong> Early versions experimented with bridge and terminal carry-through nodes so every dollar line tracked visually at consistent thickness, then trimmed unnecessary bridge hops back out so columns follow Revenue -&gt; Gross Profit -&gt; Operating Profit -&gt; Net Profit cleanly.</li>
+<li><strong>Zero-value filtering:</strong> Companies that do not report separate R&amp;D or SG&amp;A expenses have those nodes and links stripped before rendering so empty slivers never clutter the chart, with year-over-year percentage growth computed server-side for the chart labels.</li>
+</ul>
+<h2 dir="auto">Scaling links, placing labels, and fixing FMP API <code class="notranslate">403</code>s</h2>
+<p dir="auto">Three practical fixes got the first version stable:</p>
+<ol dir="auto">
+<li><strong>API keys failing with <code class="notranslate">403</code>:</strong> Calling the initial FMP API endpoint failed with <code class="notranslate">403</code> in early testing until trimming whitespace around the API key and adding an explicit <code class="notranslate">User-Agent</code> header (alongside returning real error messages to the frontend instead of swallowing them).</li>
+<li><strong>Accurate proportional link widths:</strong> Switching link paths to explicit <code class="notranslate">strokeWidth</code> scaling stopped thin cost branches from visually exaggerating or distorting relative revenue share.</li>
+<li><strong>Cleaner profit and expense labels:</strong> Moving Profit and Operating Expense text labels cleanly below their nodes kept label edges from clipping straight across adjacent ribbons, paired with cleaner high-resolution SVG/PNG export.</li>
+</ol>
+<p dir="auto">Next: <a href="/followthemoney/post-02-migrating-to-yfinance-and-handling-asx-financials/">Migrating to Yahoo Finance and Wrestling ASX Financial Statements</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-02-21</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/followthemoney/post-02-migrating-to-yfinance-and-handling-asx-financials/">02 &middot; Migrating to Yahoo Finance and Wrestling ASX Financial Statements</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

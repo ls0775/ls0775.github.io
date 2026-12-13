@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Solving Sankey Label Collisions and Modernising Mobile Layouts | Follow the Money | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/followthemoney/">&larr; Follow the Money</a>
+            <span class="topbar-meta">Entry 04</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 04</span>
+                <time class="post-date" datetime="2026-08-16">16 August 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/followthemoney/?tag=d3" data-tag="d3">d3</a> <a href="/followthemoney/?tag=svg" data-tag="svg">svg</a> <a href="/followthemoney/?tag=frontend" data-tag="frontend">frontend</a> <a href="/followthemoney/?tag=mobile" data-tag="mobile">mobile</a> <a href="/followthemoney/?tag=visualization" data-tag="visualization">visualization</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Solving Sankey Label Collisions and Modernising Mobile Layouts</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Adding revenue segments on the left, operating costs in the middle, and tax/net profit on the right meant charts packed dozens of dollar values and percentages into one SVG. On real companies beyond MSFT, balance edge cases and stacked labels quickly turned clean flows into tangled text.</p>
+<h2 dir="auto">Fixing mobile layouts and balancing every symbol</h2>
+<p dir="auto">I refreshed the surrounding UI for responsive mobile and tablet viewports while catching subtle link-balance mismatches on non-MSFT symbols where rounded or asymmetric branches drifted from their parent totals.</p>
+<h2 dir="auto">Placing labels out of the way and solving collisions mathematically</h2>
+<p dir="auto">Fixing label readability took two passes across the SVG renderer:</p>
+<ul dir="auto">
+<li><strong>Structural anchors first:</strong> Placed revenue segment labels cleanly to the left of their source nodes, positioned <code class="notranslate">Non-Op Income</code> to the left so it never crushes adjacent profit columns, and elevated top category labels above the columns.</li>
+<li><strong>Multi-colour text halos:</strong> Rendered high-contrast text halos matched to column context so numbers and percentage margins remain legible even where a bold flow ribbon crosses behind text.</li>
+<li><strong>Vertical relaxation collision solver:</strong> When companies report tightly clustered expense items of similar dollar size, static <code class="notranslate">y</code> offsets still overlap. Adding a vertical relaxation pass nudges colliding labels apart cleanly while keeping them near their source nodes.</li>
+</ul>
+<p dir="auto">Together, those layout passes made dense multi-segment income statements legible across both widescreen monitors and phones without hand-tuning coordinates per ticker.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-08-16</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/followthemoney/post-03-adding-azure-openai-revenue-segments-and-key-vault-ci/">03 &middot; Adding Azure OpenAI Revenue Segments and Key Vault CI Sync</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

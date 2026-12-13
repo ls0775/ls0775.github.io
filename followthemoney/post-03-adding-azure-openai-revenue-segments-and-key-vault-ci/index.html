@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Adding Azure OpenAI Revenue Segments and Key Vault CI Sync | Follow the Money | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/followthemoney/">&larr; Follow the Money</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-03-02">2 March 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/followthemoney/?tag=azure" data-tag="azure">azure</a> <a href="/followthemoney/?tag=openai" data-tag="openai">openai</a> <a href="/followthemoney/?tag=key-vault" data-tag="key-vault">key-vault</a> <a href="/followthemoney/?tag=ci-cd" data-tag="ci-cd">ci-cd</a> <a href="/followthemoney/?tag=python" data-tag="python">python</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Adding Azure OpenAI Revenue Segments and Key Vault CI Sync</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Most Sankey income charts start from one giant <code class="notranslate">Total Revenue</code> block on the left. Seeing revenue broken into real business lines (like BHP's iron ore, copper, and coal, or cloud vs productivity segments) tells a much better story—if you can source those segments cleanly and deploy API keys without leaking credentials.</p>
+<h2 dir="auto">Optional revenue segments via <code class="notranslate">SEGMENT_PROVIDER</code></h2>
+<p dir="auto">Rather than hardcoding one external call, I added a pluggable <code class="notranslate">SEGMENT_PROVIDER</code> setting defaulting to <code class="notranslate">none</code>:</p>
+<ul dir="auto">
+<li><code class="notranslate">manual_file</code> loads curated local JSON splits (<code class="notranslate">api/config/segment_revenue.json</code>) when you want exact reported numbers per symbol and fiscal year.</li>
+<li><code class="notranslate">azure_openai</code> estimates broad category breakdowns capped at 6 segments (<code class="notranslate">AZURE_OPENAI_SEGMENT_MAX_CATEGORIES=6</code>), guarded with a 12-second timeout and a 24-hour in-memory cache (<code class="notranslate">AZURE_OPENAI_SEGMENT_CACHE_TTL_SECONDS=86400</code>).</li>
+</ul>
+<p dir="auto">Keeping raw numbers transparent mattered too, so I added a compact extracted <code class="notranslate">yfinance</code> footer table showing the underlying figures alongside fixes to the AU operating bridge and NPBT margin base, plus a dividend timeseries fallback for local runs.</p>
+<h2 dir="auto">Syncing Key Vault secrets safely through GitHub OIDC</h2>
+<p dir="auto">Putting an Azure OpenAI endpoint and API key into a public deployment workflow means making sure no secret touches Git.</p>
+<p dir="auto">The production GitHub Actions deploy workflow authenticates to Azure via OIDC, reads <code class="notranslate">azure-openai-api-key</code> directly from Azure Key Vault (<code class="notranslate">Key Vault Secrets User</code>), and updates the Azure Static Web App's application settings (<code class="notranslate">SEGMENT_PROVIDER</code>, <code class="notranslate">AZURE_OPENAI_ENDPOINT</code>, <code class="notranslate">AZURE_OPENAI_DEPLOYMENT</code>, <code class="notranslate">AZURE_OPENAI_API_VERSION</code>, and <code class="notranslate">AZURE_OPENAI_API_KEY</code>) only when that sync is gated on. Local developers stay completely isolated using gitignored <code class="notranslate">api/local.settings.json</code>.</p>
+<p dir="auto">Next: <a href="/followthemoney/post-04-solving-sankey-label-collisions-and-mobile-layouts/">Solving Sankey Label Collisions and Modernising Mobile Layouts</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-03-02</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/followthemoney/post-02-migrating-to-yfinance-and-handling-asx-financials/">02 &middot; Migrating to Yahoo Finance and Wrestling ASX Financial Statements</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/followthemoney/post-04-solving-sankey-label-collisions-and-mobile-layouts/">04 &middot; Solving Sankey Label Collisions and Modernising Mobile Layouts</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Migrating to Yahoo Finance and Wrestling ASX Financial Statements | Follow the Money | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/followthemoney/">&larr; Follow the Money</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-02-27">27 February 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/followthemoney/?tag=python" data-tag="python">python</a> <a href="/followthemoney/?tag=finance" data-tag="finance">finance</a> <a href="/followthemoney/?tag=yfinance" data-tag="yfinance">yfinance</a> <a href="/followthemoney/?tag=asx" data-tag="asx">asx</a> <a href="/followthemoney/?tag=data" data-tag="data">data</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Migrating to Yahoo Finance and Wrestling ASX Financial Statements</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Once the diagram worked cleanly for US tech stocks like MSFT, searching Australian tickers exposed a quick problem: paid upstream financial APIs vary wildly on ASX coverage, and Australian companies follow accounting conventions that break a US tech income-statement tree.</p>
+<h2 dir="auto">Swapping to Yahoo Finance behind a provider interface</h2>
+<p dir="auto">Because <a href="https://github.com/ls0775/followthemoney.ls0775.com/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a> kept data fetching behind <code class="notranslate">API_PROVIDER</code> in <code class="notranslate">api/src/functions/providers/</code>, migrating off FMP onto <code class="notranslate">yfinance</code> (default <code class="notranslate">yahoo_finance</code>) took one provider swap without changing the React frontend's <code class="notranslate">/api/getIncomeStatement</code> contract.</p>
+<p dir="auto">While updating the search UI, I also added intellisense-style company-name ticker autocomplete so typing <code class="notranslate">"BHP"</code> or <code class="notranslate">"Commonwealth Bank"</code> lets you pick the exact exchange ticker without guessing <code class="notranslate">.AX</code> suffixes.</p>
+<h2 dir="auto">Splitting AU and US trees for banks, insurers, and fund managers</h2>
+<p dir="auto">A simple <code class="notranslate">Revenue = Cost of Revenue + Gross Profit</code> split works cleanly for hardware and software companies. Pointing that same logic at the ASX immediately ran into three edge cases:</p>
+<ul dir="auto">
+<li><strong>Australian banks don't report COGS or Gross Profit:</strong> Banks earn net interest income plus non-interest revenue and deduct credit impairment and operating expenses. Running them through a manufacturing/SaaS flow broke the chart until I split AU and US flows and added a dedicated bank and financial-institution path.</li>
+<li><strong>Insurers and fund managers (<code class="notranslate">MQG</code>, <code class="notranslate">SUN</code>, <code class="notranslate">QBE</code>, <code class="notranslate">IAG</code>, <code class="notranslate">MPL</code>, <code class="notranslate">MFG</code>):</strong> Yahoo Finance payloads for Australian insurers and diversified financials vary in which subtotals appear. To keep diagrams mathematically honest, <code class="notranslate">transformer.py</code> calculates missing remainder categories where needed so inflows always equal outflows (<code class="notranslate">balance-assured</code> links).</li>
+<li><strong>Dividends and AU guidance fallbacks:</strong> Added safer fallbacks when AU tickers omit standard dividend or guidance fields instead of letting partial missing fields fail the whole lookup.</li>
+</ul>
+<p dir="auto">Next: <a href="/followthemoney/post-03-adding-azure-openai-revenue-segments-and-key-vault-ci/">Adding Azure OpenAI Revenue Segments and Key Vault CI Sync</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-02-27</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/followthemoney/post-01-visualising-income-statements-with-d3-sankey/">01 &middot; Visualising Income Statements With Custom D3 Sankey Diagrams</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/followthemoney/post-03-adding-azure-openai-revenue-segments-and-key-vault-ci/">03 &middot; Adding Azure OpenAI Revenue Segments and Key Vault CI Sync</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

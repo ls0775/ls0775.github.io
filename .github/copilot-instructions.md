@@ -15,7 +15,7 @@ This repository is a static site with no configured build, test, or lint toolcha
 ## High-level architecture
 
 - The home page is `index.html`, styled by `style.css` (`max-width: 68rem` asymmetric split at `>= 860px`). There is no JavaScript on `/` or on individual article pages.
-- The four writing series build into `homelab/` (`/homelab/`), `openshiftlocal/` (`/openshiftlocal/`), `wheretolive/` (`/wheretolive/`), and `linuxancestry/` (`/linuxancestry/`), with `blog/index.html` redirecting `/blog/` -> `/homelab/` and `blog/openshiftlocal/index.html` redirecting `/blog/openshiftlocal/` -> `/openshiftlocal/`. All pages are **generated** by `scripts/sync_blogs.py` — edit the template in that script, not the generated HTML. `blog/blog.css` is hand-maintained.
+- The five writing series build into `homelab/` (`/homelab/`), `openshiftlocal/` (`/openshiftlocal/`), `wheretolive/` (`/wheretolive/`), `linuxancestry/` (`/linuxancestry/`), and `followthemoney/` (`/followthemoney/`), with `blog/index.html` redirecting `/blog/` -> `/homelab/` and `blog/openshiftlocal/index.html` redirecting `/blog/openshiftlocal/` -> `/openshiftlocal/`. All pages are **generated** by `scripts/sync_blogs.py` — edit the template in that script, not the generated HTML. `blog/blog.css` is hand-maintained.
 - Both stylesheets share identical `:root` tokens from `DESIGN.md` and self-host Newsreader, IBM Plex Sans, and IBM Plex Mono (`.woff2`) from `fonts/`.
 
 ## Key conventions in this codebase
