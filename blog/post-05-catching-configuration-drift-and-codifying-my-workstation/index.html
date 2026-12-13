@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Catching Configuration Drift and Codifying My Workstation | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Catching Configuration Drift and Codifying My Workstation</h1>
+            <p class="post-date">23 May 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, ansible, drift, workstation, wsl, k3s</p>
+<p dir="auto">I assumed Ansible was keeping my k3s servers identical until I diffed <code class="notranslate">apt-mark showmanual</code> between <code class="notranslate">k3s-server-01</code> and <code class="notranslate">k3s-server-02</code>. Even though both ran from the repo, <code class="notranslate">k3s-server-01</code> had <code class="notranslate">helm</code>, <code class="notranslate">btop</code>, <code class="notranslate">gh</code>, <code class="notranslate">gitleaks</code>, <code class="notranslate">gnupg</code>, <code class="notranslate">build-essential</code>, <code class="notranslate">pipx</code>, and <code class="notranslate">tofu</code> installed by hand from early troubleshooting, while <code class="notranslate">k3s-server-02</code> had none of them.</p>
+<h2 dir="auto">What <code class="notranslate">ansible-playbook --check</code> exposed</h2>
+<p dir="auto">Diffing installed packages caught what Ansible did not know about. Running <code class="notranslate">ansible-playbook --check</code> against <code class="notranslate">k3s-server-01.yaml</code> caught six more mismatches Ansible <em>did</em> know about, plus two latent bugs in my own playbooks:</p>
+<ul dir="auto">
+<li>Directory and token permissions differed (<code class="notranslate">0700</code> vs <code class="notranslate">0750</code> on the snapshots directory, <code class="notranslate">0600</code> vs <code class="notranslate">0640</code> on the join token), and <code class="notranslate">/etc/sudoers.d/ansible</code> existed on server-01 without ever making it to server-02.</li>
+<li><strong>Overwrite bug on <code class="notranslate">/etc/rancher/k3s/config.yaml</code>:</strong> The bootstrap playbook used <code class="notranslate">ansible.builtin.copy</code> on <code class="notranslate">config.yaml</code>, which would have wiped the metrics block appended later by <code class="notranslate">k3s-enable-metrics.yaml</code>. Adding <code class="notranslate">force: false</code> let the bootstrap task create the initial file without touching later edits.</li>
+<li><strong>Unnamed manual cron jobs:</strong> An <code class="notranslate">etcd</code> rsync cron job had been created by hand without an Ansible <code class="notranslate">#Ansible: &lt;name&gt;</code> marker, meaning re-running the playbook would have silently added a duplicate job.</li>
+</ul>
+<p dir="auto">I also split the flat Ansible inventory into nested groups (<code class="notranslate">k3s_control_plane</code> vs <code class="notranslate">k3s_qdevice</code>, and <code class="notranslate">proxmox_nodes</code> vs <code class="notranslate">proxmox_qdevice</code>) so metrics and server-only tasks never ran against the Synology quorum VM, added <code class="notranslate">validate: /usr/sbin/visudo -cf %s</code> on sudoers writes, and moved server-side <code class="notranslate">helm</code> installation into the playbook until <code class="notranslate">--check</code> returned <code class="notranslate">changed=0</code> across both servers.</p>
+<h2 dir="auto">Codifying the operator workstation too</h2>
+<p dir="auto">Right after fixing the servers, I migrated my main workstation from Fedora to Ubuntu 24.04 on WSL2. Moving laptops forced me to realize that while every server lived in code, my workstation tools (<code class="notranslate">kubectl</code>, <code class="notranslate">helm</code>, <code class="notranslate">tofu</code>, <code class="notranslate">k9s</code>, <code class="notranslate">gh</code>, <code class="notranslate">gitleaks</code>, <code class="notranslate">ansible</code>) had all been installed ad hoc.</p>
+<p dir="auto">I added a <code class="notranslate">control_node</code> group (<code class="notranslate">ansible_connection: local</code>) and <code class="notranslate">playbooks/control-node.yaml</code>, pinning <code class="notranslate">kubectl</code> (<code class="notranslate">v1.34</code> from <code class="notranslate">pkgs.k8s.io</code> to match k3s) and checking <code class="notranslate">k9s</code> binary versions idempotently. The only manual state I copied over from Fedora was my <code class="notranslate">ls0775</code> x509 client certificate and kubeconfig under <code class="notranslate">~/.kube/certs/</code>.</p>
+<p dir="auto">Running that local playbook under WSL2 hit one unexpected quirk: <code class="notranslate">become: true</code> with <code class="notranslate">--ask-become-pass</code> timed out because Ansible's sudo PTY handshake clashes with WSL2's terminal layer on <code class="notranslate">localhost</code>. Running the local playbook directly under <code class="notranslate">sudo</code> skipped the PTY prompt altogether and brought the new WSL workstation cleanly to <code class="notranslate">changed=0</code>.</p>
+<p dir="auto">Next: <a href="/blog/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-05-23</p>
+        </article>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Segmenting the Home Network Into VLANs | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Segmenting the Home Network Into VLANs</h1>
+            <p class="post-date">15 April 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, networking, vlans, unifi, dns, firewall</p>
+<p dir="auto">When I first racked the two NUCs, I plugged them straight into the Trusted subnet (<code class="notranslate">VLAN 20</code>) alongside my laptop and phone because it was the fastest way to get SSH working. Then I sat down to write firewall rules and realized a misbehaving pod or broken test in the lab sat on the exact same subnet as personal backups and home PCs.</p>
+<p dir="auto">So on April 9, 2026, I moved all lab gear onto its own subnet (<code class="notranslate">VLAN 99</code>) behind a UniFi Cloud Gateway Fiber and set up six VLANs across the house:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>VLAN</th>
+<th>Name</th>
+<th>Subnet</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Management</td>
+<td><code class="notranslate">192.168.10.0/24</code></td>
+<td>Synology NAS, Pi-hole, QDevice VM</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Trusted</td>
+<td><code class="notranslate">192.168.20.0/24</code></td>
+<td>Personal PCs and phones</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Guest</td>
+<td><code class="notranslate">192.168.30.0/24</code></td>
+<td>Guest devices and Chromecasts</td>
+</tr>
+<tr>
+<td>40</td>
+<td>IoT</td>
+<td><code class="notranslate">192.168.40.0/24</code></td>
+<td>Home Assistant and smart devices</td>
+</tr>
+<tr>
+<td>50</td>
+<td>CCTV</td>
+<td><code class="notranslate">192.168.50.0/24</code></td>
+<td>Security cameras</td>
+</tr>
+<tr>
+<td>99</td>
+<td>Homelab</td>
+<td><code class="notranslate">192.168.99.0/24</code></td>
+<td>Proxmox hosts, k3s VMs, lab services</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The Synology NAS stayed on Management VLAN 1 (<code class="notranslate">192.168.10.11</code>) because it serves both household backups and Proxmox NFS storage, controlled by explicit firewall rules rather than putting a second NIC into VLAN 99.</p>
+<h2 dir="auto">Designing VLAN 99 so IPs explain themselves</h2>
+<p dir="auto">Inside <code class="notranslate">192.168.99.0/24</code>, I blocked out fixed ranges by role instead of handing out random static leases as new VMs appeared:</p>
+<ul dir="auto">
+<li><code class="notranslate">.1</code> for the UniFi gateway</li>
+<li><code class="notranslate">.11-.19</code> for Proxmox bare-metal hosts</li>
+<li><code class="notranslate">.20-.29</code> for Kubernetes control-plane VMs</li>
+<li><code class="notranslate">.30-.39</code> for Kubernetes worker VMs</li>
+<li><code class="notranslate">.100-.149</code> for MetalLB <code class="notranslate">LoadBalancer</code> IPs</li>
+<li><code class="notranslate">.200-.249</code> for DHCP</li>
+</ul>
+<p dir="auto">Being able to glance at <code class="notranslate">192.168.99.22</code> and immediately know it is a k3s server, or <code class="notranslate">192.168.99.100</code> and know it is ingress, saves plenty of guesswork when reading logs or writing UniFi firewall policies.</p>
+<h2 dir="auto">Default-deny firewall rules and what broke immediately</h2>
+<p dir="auto">I set inter-VLAN traffic to default-deny and allowed only explicit flows (every VLAN to Pi-hole on port 53, VLAN 99 to the Synology on port 2049 for NFS, and VLAN 99 to the QDevice for Corosync). Predictably, strict rules broke things twice during cutover:</p>
+<ul dir="auto">
+<li><strong>Silent storage failure after moving to VLAN 99.</strong> Once Proxmox hosts moved to <code class="notranslate">.11</code> and <code class="notranslate">.12</code>, Proxmox's UI just showed "storage unavailable" for the Synology NFS datastore. A quick <code class="notranslate">ping 192.168.10.11</code> timed out and reminded me I had never added the VLAN 99 -&gt; VLAN 1 NFS allow rule.</li>
+<li><strong>Broken guest Wi-Fi DNS.</strong> After moving Pi-hole (<code class="notranslate">192.168.10.10</code>) onto Management VLAN 1 and updating DHCP DNS across all subnets, guests could not load any websites. I spent way too long checking Pi-hole logs before realizing I had missed the DNS allow rule from VLAN 30 to VLAN 1.</li>
+</ul>
+<p dir="auto">At the same time, setting up a single <code class="notranslate">dnsmasq</code> wildcard record in Pi-hole (<code class="notranslate">*.lab.ls0775.com -&gt; 192.168.99.100</code>) meant any future app with a Kubernetes Ingress would resolve automatically without touching DNS per service. Default-deny felt clumsy for the first week, yet building every rule one by one left me actually knowing every port crossing between my subnets.</p>
+<p dir="auto">Next: <a href="/blog/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-04-15</p>
+        </article>
+
+    </main>
+</body>
+</html>

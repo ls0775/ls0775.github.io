@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Provisioning k3s With OpenTofu and Ansible | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Provisioning k3s With OpenTofu and Ansible</h1>
+            <p class="post-date">29 April 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, opentofu, ansible, kubernetes, k3s, etcd, metallb</p>
+<p dir="auto">Clicking through Proxmox's web UI takes five minutes per VM, so it is tempting when you only need four machines. I forced myself to write the VM layer in OpenTofu anyway, and then handed OS setup and cluster joins to Ansible so neither tool tried to do the other's job.</p>
+<h2 dir="auto">Separating VM creation from cluster setup</h2>
+<p dir="auto">I picked OpenTofu over Terraform after HashiCorp's BSL license shift, paired with the <code class="notranslate">bpg/proxmox</code> provider and a scoped <code class="notranslate">tofu@pve</code> API token whose secret stays in a gitignored <code class="notranslate">terraform.tfvars</code> file on my workstation.</p>
+<p dir="auto">To avoid mixing manual setup with code, I imported my first hand-built control-plane VM (<code class="notranslate">tofu import proxmox_virtual_environment_vm.k3s_server_01 pve01/301</code>), ran <code class="notranslate">tofu plan</code> to see what differed, and reconciled the HCL until OpenTofu matched reality. Running <code class="notranslate">tofu</code> strictly from my workstation (documented in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/013-iac-workstation-only.md">ADR-013</a>) kept the Proxmox token off the cluster itself. The glaring gap I accepted at this stage was leaving <code class="notranslate">terraform.tfstate</code> as a local workstation file backed up to the Synology NAS, knowing I would need a proper remote backend later.</p>
+<p dir="auto">On top of those VMs, I picked k3s in full KVM guests over <code class="notranslate">kubeadm</code> and over Proxmox LXC containers. Full VMs avoided running container runtimes inside unprivileged LXC containers, and k3s bundled Traefik, Flannel, and certificate rotation in one binary without <code class="notranslate">kubeadm</code> bootstrap ceremony.</p>
+<h2 dir="auto">Moving k3s onto embedded etcd</h2>
+<p dir="auto">A single k3s server uses SQLite by default. That works until <code class="notranslate">pve01</code> needs a reboot, so I initialized <code class="notranslate">k3s-server-01</code> with <code class="notranslate">--cluster-init</code> for embedded <code class="notranslate">etcd</code> and joined <code class="notranslate">k3s-server-02</code> plus two workers (<code class="notranslate">k3s-agent-01</code> and <code class="notranslate">k3s-agent-02</code>) via Ansible playbooks that read the join token dynamically from <code class="notranslate">k3s-server-01</code> and check existing roles before running.</p>
+<p dir="auto">I also wired scheduled <code class="notranslate">etcd</code> snapshots to Synology NFS. Even with both server nodes running, I knew two <code class="notranslate">etcd</code> members still only meant 2-of-2 voting without true 3-node majority fault tolerance; getting a third control-plane member would have to wait until I had hardware for it.</p>
+<h2 dir="auto">Three quick snags during bring-up</h2>
+<ol dir="auto">
+<li><strong>Missing API TLS SANs.</strong> <code class="notranslate">kubectl</code> from my workstation immediately rejected the API certificate on <code class="notranslate">192.168.99.21</code> because I forgot <code class="notranslate">--tls-san</code> on the first install. Adding the node IPs and <code class="notranslate">k3s-cluster.lab.ls0775.com</code> SANs and restarting k3s regenerated a valid cert.</li>
+<li><strong>Stuck <code class="notranslate">LoadBalancer</code> services.</strong> Bare-metal Kubernetes leaves <code class="notranslate">LoadBalancer</code> services <code class="notranslate">&lt;pending&gt;</code> until something hands out IPs. Even after installing MetalLB, Traefik sat pending until I applied the <code class="notranslate">IPAddressPool</code> and <code class="notranslate">L2Advertisement</code> manifests (<code class="notranslate">192.168.99.100-149</code>).</li>
+<li><strong>Cloud-init chicken-and-egg with Ansible.</strong> Fresh Ubuntu VMs failed Ansible runs right after provisioning because neither my SSH authorized key nor <code class="notranslate">python3</code> was baked into the Proxmox cloud-init template yet. Adding both at the template layer made new VMs reachable immediately after <code class="notranslate">tofu apply</code>.</li>
+</ol>
+<p dir="auto">Keeping OpenTofu strictly responsible for Proxmox VM definitions (<code class="notranslate">infra/</code>) and Ansible responsible for what runs inside Ubuntu (<code class="notranslate">config/</code>) paid off the very first time I rebuilt a VM and only had to re-run one playbook with <code class="notranslate">--limit</code>.</p>
+<p dir="auto">Next: <a href="/blog/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-04-29</p>
+        </article>
+
+    </main>
+</body>
+</html>

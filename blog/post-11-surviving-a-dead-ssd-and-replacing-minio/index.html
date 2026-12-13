@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Surviving a Dead SSD and Replacing MinIO | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Surviving a Dead SSD and Replacing MinIO</h1>
+            <p class="post-date">13 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, proxmox, ssd, minio, garage, azure, opentofu, loki</p>
+<p dir="auto">December brought two real failures within days of each other: a failing NVMe drive on <code class="notranslate">pve02</code>, followed almost immediately by upstream MinIO cutting off community image pulls. Both forced real recovery work instead of tabletop drills.</p>
+<h2 dir="auto">Losing the NVMe on pve02</h2>
+<p dir="auto">When <code class="notranslate">pve02</code>'s <code class="notranslate">476.9GB</code> Samsung 960 PRO started throwing SMART media errors and filesystem corruption, trying to nurse an unhealthy drive underneath an <code class="notranslate">etcd</code> member felt like asking for silent corruption. I treated <code class="notranslate">pve02</code> as a full host rebuild while <code class="notranslate">pve01</code> and <code class="notranslate">pve03</code> held 2-of-3 quorum for Proxmox and Kubernetes.</p>
+<p dir="auto">I swapped in a fresh <code class="notranslate">238.5GB</code> Intel NVMe matching <code class="notranslate">pve03</code>, reinstalled Proxmox on <code class="notranslate">pve02</code>, rejoined <code class="notranslate">pvecluster01</code>, and rebuilt <code class="notranslate">k3s-server-02</code> and <code class="notranslate">k3s-agent-02</code> back into the 6-node cluster.</p>
+<p dir="auto">Even after <code class="notranslate">kubectl get nodes</code> showed all six nodes <code class="notranslate">Ready</code>, digging deeper caught two things a quick CLI check missed: <code class="notranslate">tofu plan</code> timed out waiting on <code class="notranslate">qemu-guest-agent</code> for VM 305, and <code class="notranslate">kube-system/gateway-api-crd</code> had a failed Helm release (<code class="notranslate">forceConflicts enabled when serverSideApply disabled</code>). To stop checking those pieces piecemeal, I turned the post-recovery checklist into <a href="https://github.com/ls0775/homelab/blob/main/scripts/cluster-health-report.sh">scripts/cluster-health-report.sh</a>, giving me one command covering k3s, etcd, Helm, Argo CD, Proxmox quorum, backups, and OpenTofu drift.</p>
+<h2 dir="auto">When <code class="notranslate">quay.io/minio/minio</code> started returning 401</h2>
+<p dir="auto">Right after stabilizing <code class="notranslate">pve02</code>, upstream MinIO archived its open-source community edition and cut off anonymous container pulls (<code class="notranslate">401 Unauthorized</code>), stalling both Loki log flushes and OpenTofu state access.</p>
+<p dir="auto">To buy breathing room immediately, I pointed the live deployment temporarily to <code class="notranslate">docker.io/pgsty/silo:RELEASE.2026-12-07T07-00-00Z</code> so Loki could flush buffered chunks and I could pull clean <code class="notranslate">tofu state</code> backups. Then, in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/023-replace-minio-azure-state-garage-loki.md">ADR-023</a>, I split those two jobs apart so IaC state no longer lived inside the cluster it builds:</p>
+<ul dir="auto">
+<li><strong>OpenTofu state moved to Azure Blob Storage:</strong> Provisioned <code class="notranslate">sthomelabtofuls0775</code> in <code class="notranslate">rg-homelab</code> (<code class="notranslate">australiaeast</code>) with Entra ID auth (<code class="notranslate">use_azuread_auth = true</code>), shared keys disabled, blob versioning, and 30-day soft delete, then ran <code class="notranslate">tofu init -migrate-state</code> for all six Proxmox VMs.</li>
+<li><strong>Loki logs moved to 3-zone Garage (<code class="notranslate">v2.6.0</code>):</strong> Deployed three <code class="notranslate">dxflrs/garage</code> pods in <code class="notranslate">storage</code> pinned across <code class="notranslate">pve01</code>–<code class="notranslate">pve03</code> using <code class="notranslate">topology.kubernetes.io/zone</code> anti-affinity, <code class="notranslate">replication_factor = 3</code>, local NVMe <code class="notranslate">local-path</code> PVCs (<code class="notranslate">2Gi</code> metadata and <code class="notranslate">20Gi</code> data per node), and credentials synced from Azure Key Vault via ESO. Once Loki <code class="notranslate">7.0.0</code> wrote <code class="notranslate">loki_cluster_seed.json</code> cleanly, I removed all MinIO manifests and Homepage links.</li>
+</ul>
+<h2 dir="auto">Three sharp edges during the cutover</h2>
+<ol dir="auto">
+<li><strong>Azure RBAC propagation race:</strong> Running data-plane <code class="notranslate">az storage container create --auth-mode login</code> right after creating <code class="notranslate">sthomelabtofuls0775</code> failed because <code class="notranslate">Storage Blob Data Contributor</code> had not propagated yet. Creating the <code class="notranslate">tofu-state</code> container through the ARM control plane (<code class="notranslate">az storage container-rm create</code>) sidestepped it cleanly.</li>
+<li><strong>Wrong cached <code class="notranslate">az</code> identity:</strong> <code class="notranslate">tofu init -migrate-state</code> failed on my workstation until I noticed the <code class="notranslate">az</code> CLI was still logged in as the ESO Key Vault Service Principal (<code class="notranslate">sp-eso-kv-homelab</code>). Switching back to my personal Entra ID session via <code class="notranslate">az login --use-device-code</code> with <code class="notranslate">AZURE_CORE_LOGIN_EXPERIENCE_V2=off</code> unlocked state migration.</li>
+<li><strong>Garage <code class="notranslate">/health</code> returns 503 until layout is applied:</strong> Waiting for Garage pods to go <code class="notranslate">1/1 Ready</code> during initial install hangs forever, because <code class="notranslate">/health</code> intentionally returns HTTP <code class="notranslate">503</code> until peers connect and <code class="notranslate">garage layout apply</code> runs. Waiting for <code class="notranslate">Running</code>, checking which Proxmox zone each pod landed on, applying the layout, and <em>then</em> checking readiness solved it.</li>
+</ol>
+<p dir="auto">Next: <a href="/blog/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-13</p>
+        </article>
+
+    </main>
+</body>
+</html>

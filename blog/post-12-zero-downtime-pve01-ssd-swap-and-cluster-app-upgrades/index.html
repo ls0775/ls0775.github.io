@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</h1>
+            <p class="post-date">13 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, proxmox, ssd, k3s, helm, prometheus, external-secrets</p>
+<p dir="auto">After <code class="notranslate">pve02</code>'s Samsung drive died unexpectedly, I did not want to wait for <code class="notranslate">pve01</code>'s older <code class="notranslate">465.8GB</code> Kingston NVMe (<code class="notranslate">SNV2S500G</code>) to follow it. Swapping <code class="notranslate">pve01</code> proactively to a matching <code class="notranslate">238.5GB</code> Intel NVMe would make all three NUCs identical in disk hardware while testing planned single-host evacuation end-to-end.</p>
+<h2 dir="auto">Migrating pve01 off cleanly without risking OOM</h2>
+<p dir="auto">Following <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/procedures/proxmox-replace-pve01-ssd.md">proxmox-replace-pve01-ssd.md</a>, I drained <code class="notranslate">k3s-agent-01</code> and <code class="notranslate">k3s-server-01</code> from Kubernetes first, then migrated template <code class="notranslate">9000</code> to <code class="notranslate">pve02</code> over <code class="notranslate">Synology-NFS</code>.</p>
+<p dir="auto">For VMs <code class="notranslate">301</code> (<code class="notranslate">k3s-server-01</code>) and <code class="notranslate">302</code> (<code class="notranslate">k3s-agent-01</code>), I intentionally shut them down and migrated them offline with <code class="notranslate">--with-local-disks</code> (<code class="notranslate">301 -&gt; pve02</code>, <code class="notranslate">302 -&gt; pve03</code>) rather than trying to keep both <code class="notranslate">8GB</code> VMs booted on <code class="notranslate">pve02</code> and <code class="notranslate">pve03</code> (<code class="notranslate">pve03</code> only has 16GB RAM total). Moving their local disks offline kept <code class="notranslate">k3s-server-01</code>'s <code class="notranslate">local-path</code> Garage PVC data intact while <code class="notranslate">pve02</code> and <code class="notranslate">pve03</code> maintained 2-of-3 quorum for Proxmox, <code class="notranslate">etcd</code>, and Garage S3 throughout the swap.</p>
+<p dir="auto">Before pulling the drive, I destroyed <code class="notranslate">pve01</code>'s dormant Ceph MGR and MON, powered <code class="notranslate">pve01</code> down, ran <code class="notranslate">pvecm delnode pve01</code> from <code class="notranslate">pve02</code>, installed the new <code class="notranslate">238.5GB</code> Intel NVMe, booted the Proxmox 9.x USB installer, rejoined <code class="notranslate">pvecluster01</code>, and brought <code class="notranslate">301</code>, <code class="notranslate">302</code>, and <code class="notranslate">9000</code> back home cleanly.</p>
+<h2 dir="auto">Rebalancing Prometheus and running the 3-wave upgrade</h2>
+<p dir="auto">Once <code class="notranslate">pve01</code> was healthy again, I tackled memory placement and stale app versions across Kubernetes:</p>
+<ul dir="auto">
+<li><strong>Splitting Prometheus HA cleanly across workers:</strong> Added <code class="notranslate">nodeAffinity</code> in <a href="https://github.com/ls0775/homelab/blob/main/k8s/apps/monitoring/kube-prometheus-stack-values.yaml">kube-prometheus-stack-values.yaml</a> to exclude control-plane nodes and prefer <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> workers (both 24GB hosts), keeping the two Prometheus replicas off 16GB <code class="notranslate">pve03</code>.</li>
+<li><strong>Three-wave app upgrade procedure:</strong> Rather than upgrading everything blindly, I wrote and ran a risk-ordered sequence in <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/procedures/k8s-upgrade-cluster-apps.md">k8s-upgrade-cluster-apps.md</a>: Wave 1 (<code class="notranslate">headlamp</code>, <code class="notranslate">loki</code>, <code class="notranslate">cert-manager</code>, <code class="notranslate">external-secrets</code>), Wave 2 (<code class="notranslate">metallb</code>, <code class="notranslate">rancher</code>), and Wave 3 (<code class="notranslate">argocd</code>, <code class="notranslate">kube-prometheus-stack</code>, plus <code class="notranslate">homepage v2.10.0</code> via GitOps).</li>
+</ul>
+<h2 dir="auto">Three snags caught during the upgrade wave</h2>
+<ul dir="auto">
+<li><strong>Charts without git values files needed <code class="notranslate">--reset-then-reuse-values</code>:</strong> Upgrading <code class="notranslate">cert-manager</code> and <code class="notranslate">metallb</code> with <code class="notranslate">--reuse-values</code> tripped over stale chart defaults from older releases. Switching to <code class="notranslate">--reset-then-reuse-values</code> kept our overrides (like <code class="notranslate">controller.replicaCount=2</code> on MetalLB) while picking up current chart schemas cleanly.</li>
+<li><strong><code class="notranslate">external-secrets</code> needed more memory headroom:</strong> Upgrading and reconciling <code class="notranslate">external-secrets</code> to 3 replicas pushed its webhook and <code class="notranslate">certController</code> containers past their <code class="notranslate">64Mi</code> limit, so I raised both limits to <code class="notranslate">128Mi</code> (and <code class="notranslate">certController</code> requests to <code class="notranslate">64Mi</code>) in <a href="https://github.com/ls0775/homelab/blob/main/k8s/apps/external-secrets/helm-values.yaml">k8s/apps/external-secrets/helm-values.yaml</a>.</li>
+<li><strong>Garage resync and transient alert noise right after rollout:</strong> Running <code class="notranslate">./scripts/cluster-health-report.sh</code> immediately after the upgrades showed <code class="notranslate">3/3</code> Garage nodes healthy while catching up on resync queues from the restarts alongside transient latency/disk alerts that needed follow-up observation rather than assuming "rollout complete" meant settled.</li>
+</ul>
+<p dir="auto">With all three NUCs finally running identical <code class="notranslate">238.5GB</code> Intel NVMe drives, off-cluster OpenTofu state in Azure, 3-zone Garage for logs, and current app charts, the cluster came through both unplanned failure and planned disk replacement without dropping workloads.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-13</p>
+        </article>
+
+    </main>
+</body>
+</html>

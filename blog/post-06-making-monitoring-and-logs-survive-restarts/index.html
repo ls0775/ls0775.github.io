@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Making Monitoring and Logs Survive Restarts | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Making Monitoring and Logs Survive Restarts</h1>
+            <p class="post-date">27 May 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, prometheus, grafana, loki, observability, argocd</p>
+<p dir="auto">Deploying <code class="notranslate">kube-prometheus-stack</code> with <code class="notranslate">serviceMonitorSelectorNilUsesHelmValues: false</code> and setting 30-day SLO targets for the k3s API, Ingress, and NFS gave me real dashboards for the first time. Then pods restarted during routine cluster work and wiped metrics history, alert silences, and Loki logs along with them.</p>
+<p dir="auto">Live graphs help while nothing is wrong, but post-mortems need history that survives a pod restart.</p>
+<h2 dir="auto">Adding persistent storage and hitting three Loki gotchas</h2>
+<p dir="auto">I started by backing Prometheus with a <code class="notranslate">10Gi</code> <code class="notranslate">local-path</code> PVC and Alertmanager with a <code class="notranslate">1Gi</code> <code class="notranslate">local-path</code> PVC so TSDB data and active silences stay intact across pod restarts on the same node. Next, I pointed Loki away from ephemeral pod storage to an in-cluster S3 bucket on MinIO (backed by Synology NFS).</p>
+<p dir="auto">Getting Loki to actually flush chunks to S3 took three tries because of quirks that only showed up at runtime:</p>
+<ol dir="auto">
+<li><strong>S3 still requires local scratch space.</strong> Removing the local mount broke Loki immediately because its WAL and temporary chunks still need writable space at <code class="notranslate">/var/loki</code>, so <code class="notranslate">emptyDir</code> had to stay mounted alongside the S3 target.</li>
+<li><strong>Environment variables are not expanded by default.</strong> Injecting S3 credentials via <code class="notranslate">secretKeyRef</code> left literal <code class="notranslate">${ENV_VAR}</code> strings in Loki's runtime config until I added <code class="notranslate">-config.expand-env=true</code> to <code class="notranslate">singleBinary.extraArgs</code>.</li>
+<li><strong>A legacy <code class="notranslate">2024-04-01</code> filesystem schema entry stayed active.</strong> Even with S3 configured, current logs still routed toward the local filesystem schema until I stripped out the old entry and left a single TSDB S3 schema starting <code class="notranslate">2026-05-03</code>.</li>
+</ol>
+<h2 dir="auto">Two unrelated failures exposed along the way</h2>
+<p dir="auto">Touching the monitoring chart surfaced two bugs I would not have spotted otherwise:</p>
+<ul dir="auto">
+<li><strong>Grafana crashed after the chart bump.</strong> Upgrading <code class="notranslate">kube-prometheus-stack</code> from <code class="notranslate">84.1.2</code> to <code class="notranslate">84.5.0</code> broke Grafana on startup because its <code class="notranslate">init-chown-data</code> init container failed with <code class="notranslate">Permission denied</code> on existing PVC directories (<code class="notranslate">png</code>, <code class="notranslate">pdf</code>, <code class="notranslate">csv</code>). Disabling <code class="notranslate">grafana.initChownData.enabled</code> fixed startup right away since the PVC already had valid ownership.</li>
+<li><strong>Argo CD <code class="notranslate">repo-server</code> had restarted 1,807 times in three days.</strong> Checking pod health closely revealed <code class="notranslate">argocd-repo-server</code> failing its <code class="notranslate">/healthz?full=true</code> liveness probe (which checks live Git connectivity) under a 1-second timeout. Bumping <code class="notranslate">timeoutSeconds</code> to <code class="notranslate">10</code> on both liveness and readiness probes stopped the crash loop completely.</li>
+</ul>
+<p dir="auto">Backing Prometheus and Alertmanager with <code class="notranslate">local-path</code> still kept their PVCs pinned to single nodes, rather than giving full cross-host failover. Even so, making metrics, silences, and logs survive normal pod restarts turned observability from a live toy into something I could actually inspect after an incident.</p>
+<p dir="auto">Next: <a href="/blog/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-05-27</p>
+        </article>
+
+    </main>
+</body>
+</html>

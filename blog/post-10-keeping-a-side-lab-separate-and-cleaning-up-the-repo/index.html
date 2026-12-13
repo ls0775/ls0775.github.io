@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Keeping a Side Lab Separate and Cleaning Up Repo Sprawl | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</h1>
+            <p class="post-date">6 December 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, openshift, ci-cd, governance, mise, documentation</p>
+<p dir="auto">Past 100 commits, keeping the repository tidy had become harder than managing the cluster itself. Instructions for coding agents lived in multiple places, an append-only handoff log had grown huge, several GitHub Actions workflows had silent config bugs, and I was about to pollute the repo with an unrelated Red Hat lab.</p>
+<h2 dir="auto">Drawing a boundary around OpenShift Local</h2>
+<p dir="auto">I had a spare fourth NUC and a free Red Hat Developer subscription, and wanted to spend time with RHEL and OpenShift Local. My first draft of the install notes almost landed in <code class="notranslate">docs/operations/procedures/</code>, which would have made a single-node dev environment look like part of this Proxmox cluster.</p>
+<p dir="auto">Before going further, I checked the constraints: the three cluster NUCs are 2-core <code class="notranslate">i7-7567U</code> machines, whereas OpenShift Local requires 4 cores and does not support nested virtualization. Mixing <code class="notranslate">crc</code> notes and hosts into <code class="notranslate">docs/environment-data.md</code> or Ansible inventory would only confuse future debugging sessions. I recorded that boundary in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/022-openshift-local-separate-repo.md">ADR-022</a> and put OpenShift Local in its own repository at <a href="https://github.com/ls0775/OpenShiftLocal">ls0775/OpenShiftLocal</a>.</p>
+<h2 dir="auto">Consolidating repo rules and local CI parity</h2>
+<p dir="auto">Back in this repo, I stripped out stale notes and aligned local checks with GitHub Actions:</p>
+<ul dir="auto">
+<li><strong>One root guide and live status:</strong> Consolidated scattered agent rules into <code class="notranslate">AGENTS.md</code>, froze the giant append-only <code class="notranslate">handoff-log.md</code>, and replaced it with a compact overwrite-in-place <code class="notranslate">STATUS.md</code>.</li>
+<li><strong>Native workstation tools over <code class="notranslate">.devcontainer/</code>:</strong> Removed an unused devcontainer because cluster work depends directly on workstation x509 kubeconfigs, a passphrase-protected <code class="notranslate">ssh-agent</code>, Entra ID sessions, and local VLAN 99 routing (<a href="https://github.com/ls0775/homelab/blob/main/docs/adr/013-iac-workstation-only.md">ADR-013</a>). Pinned the exact CI CLI tools in <code class="notranslate">mise.toml</code> and wrapped all seven checks inside <a href="https://github.com/ls0775/homelab/blob/main/scripts/verify-local.sh">scripts/verify-local.sh</a>.</li>
+<li><strong>Scrubbing old drift:</strong> Cleaned out retired Pi-hole references and QDevice leftovers across <code class="notranslate">infra/</code>, <code class="notranslate">config/</code>, <code class="notranslate">k8s/</code>, and <code class="notranslate">scripts/</code>.</li>
+</ul>
+<h2 dir="auto">Two CI config bugs hiding in plain sight</h2>
+<p dir="auto">Turning on strict local verification uncovered two silent CI failures right away:</p>
+<ul dir="auto">
+<li><strong><code class="notranslate">.markdownlint.yml</code> had been silently ignored for months.</strong> Its rule overrides had been wrapped under a top-level <code class="notranslate">rules:</code> key, which <code class="notranslate">markdownlint-cli</code> ignores without error. Moving the keys to the top level immediately surfaced dozens of hidden formatting errors and broken relative links that took one focused cleanup pass to clear.</li>
+<li><strong><code class="notranslate">lychee</code> link checking choked on historical logs.</strong> Freezing <code class="notranslate">docs/archive/</code> and <code class="notranslate">handoff-log.md</code> inside <code class="notranslate">.lychee.toml</code> stopped immutable historical records from failing PRs while still catching broken links across active docs.</li>
+</ul>
+<p dir="auto">Next: <a href="/blog/post-11-surviving-a-dead-ssd-and-replacing-minio/">Surviving a Dead SSD and Replacing MinIO</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-06</p>
+        </article>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Adding a Third NUC for True Physical HA | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Adding a Third NUC for True Physical HA</h1>
+            <p class="post-date">16 August 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, proxmox, k3s, etcd, ha, disaster-recovery</p>
+<p dir="auto">The Synology QDevice (<code class="notranslate">192.168.10.13</code>) and a tainted NAS-hosted control-plane VM (<code class="notranslate">k3s-server-03</code> on <code class="notranslate">192.168.10.23</code>) kept two NUCs running for months, but they tied cluster quorum to the NAS over cross-VLAN firewall rules. When a third Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>, 16GB RAM, <code class="notranslate">238.5GB</code> NVMe) freed up, I retired the Synology quorum workarounds for good.</p>
+<h2 dir="auto">Moving to a symmetrical 3-node layout</h2>
+<p dir="auto">Joining <code class="notranslate">pve03</code> (<code class="notranslate">192.168.99.13</code>) directly into <code class="notranslate">pvecluster01</code> gave Corosync three native physical votes inside VLAN 99, so I removed the Synology QDevice (<code class="notranslate">pvecm qdevice remove</code>) and redesigned the VM layout in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/021-three-node-proxmox-k3s-topology.md">ADR-021</a> so every physical NUC runs the exact same pair of VMs:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Host</th>
+<th>Control plane VM</th>
+<th>Worker VM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">pve01</code> (24GB)</td>
+<td><code class="notranslate">k3s-server-01</code> (VM 301 / <code class="notranslate">.21</code>)</td>
+<td><code class="notranslate">k3s-agent-01</code> (VM 302 / <code class="notranslate">.30</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">pve02</code> (24GB)</td>
+<td><code class="notranslate">k3s-server-02</code> (VM 304 / <code class="notranslate">.22</code>)</td>
+<td><code class="notranslate">k3s-agent-02</code> (VM 305 / <code class="notranslate">.31</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">pve03</code> (16GB)</td>
+<td><code class="notranslate">k3s-server-03</code> (VM 306 / <code class="notranslate">.23</code>)</td>
+<td><code class="notranslate">k3s-agent-03</code> (VM 307 / <code class="notranslate">.32</code>)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><code class="notranslate">k3s-server-03</code> became a full, untainted control-plane node inside VLAN 99 alongside <code class="notranslate">01</code> and <code class="notranslate">02</code>, leaving all Corosync and <code class="notranslate">etcd</code> consensus isolated from Management VLAN 1. Losing any NUC now costs 1 of 3 Corosync votes, 1 of 3 <code class="notranslate">etcd</code> members, and one-third of worker capacity, leaving 2 of 3 up without manual witness intervention.</p>
+<p dir="auto">After updating OpenTofu and Ansible to purge all QDevice groups, I finally cleared out the Synology VMM quorum VMs.</p>
+<h2 dir="auto">Proving failover and backups with real drills</h2>
+<p dir="auto">Around the same milestone, I also verified that the recovery machinery worked instead of just assuming it would:</p>
+<ul dir="auto">
+<li><strong>Single-host failure drill:</strong> Simulated a Proxmox node loss (<code class="notranslate">scripts/test-proxmox-hardware-failure.sh</code>) to verify <code class="notranslate">pvecluster01</code> quorum, API responsiveness, and multi-replica workload survival across the surviving hosts.</li>
+<li><strong>Disaster recovery <code class="notranslate">etcd</code> restore drill:</strong> Ran <code class="notranslate">scripts/test-disaster-recovery-restore.sh</code> against saved <code class="notranslate">etcd</code> snapshots on Synology NFS, measuring an actual recovery point objective (RPO) of roughly 4.2 hours.</li>
+<li><strong>SLO burn-rate alerts &amp; secrets sync:</strong> Deployed Prometheus 30-day rolling SLO recording rules with multi-window burn-rate alerts and verified hourly Azure Key Vault secret reconciliation via ESO across 14 secrets.</li>
+</ul>
+<p dir="auto">With three equal NUCs holding real 2-of-3 quorum and tested recovery scripts behind them, the cluster finally felt finished structurally, shifting focus to repo hygiene, CI checks, and keeping docs from rotting.</p>
+<p dir="auto">Next: <a href="/blog/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-08-16</p>
+        </article>
+
+    </main>
+</body>
+</html>

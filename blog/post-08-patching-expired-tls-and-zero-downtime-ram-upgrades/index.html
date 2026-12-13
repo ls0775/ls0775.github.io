@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf9f6">
+    <title>Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades | ls0775 blog</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <header class="post-header">
+            <a class="back-link" href="/blog/">&larr; Blog</a>
+            <h1>Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</h1>
+            <p class="post-date">5 August 2026</p>
+        </header>
+        <article class="prose">
+<p dir="auto"><strong>Tags:</strong> homelab, maintenance, ansible, tls, cert-manager, rancher, proxmox</p>
+<p dir="auto">Once the core cluster settled down, real day-two chores started showing up back-to-back: deploying Rancher HA, patching all the Linux hosts, catching an expired TLS certificate, and upgrading hypervisor RAM without taking workloads offline.</p>
+<h2 dir="auto">Deploying Rancher across both hosts</h2>
+<p dir="auto">To manage workloads visually alongside <code class="notranslate">k9s</code>, I installed Rancher into <code class="notranslate">cattle-system</code> with two replicas spread by <code class="notranslate">topology.kubernetes.io/zone</code> across <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> so rebooting one host never drops the management UI.</p>
+<p dir="auto">The first install got stuck in TLS handshake failures. Rancher tries to spawn its own cert-manager issuer by default unless <code class="notranslate">ingress.tls.source=secret</code> is set to reuse our existing <code class="notranslate">lab-wildcard-tls</code> secret, and <code class="notranslate">rancher.lab.ls0775.com</code> still needed an explicit local DNS override pointing to Traefik's VIP (<code class="notranslate">192.168.99.100</code>).</p>
+<h2 dir="auto">OS patching retries and emergency TLS renewal</h2>
+<p dir="auto">Two maintenance tasks collided the same week:</p>
+<ul dir="auto">
+<li><strong>Transient API drops during serial node reboots:</strong> Running <code class="notranslate">config/playbooks/os-patching-k3s.yaml</code> to patch and reboot all five k3s nodes one at a time tripped over <code class="notranslate">kubectl wait</code> failing briefly whenever a control-plane reboot interrupted the API server. Adding <code class="notranslate">retries: 30</code> and <code class="notranslate">delay: 10</code> to the Ansible wait task solved it cleanly.</li>
+<li><strong>Expired Cloudflare API token:</strong> All <code class="notranslate">*.lab.ls0775.com</code> endpoints began throwing expiry warnings because the Cloudflare token used by cert-manager had expired on Cloudflare's side, leaving renewal orders queued silently.</li>
+</ul>
+<p dir="auto">To bring HTTPS back immediately without waiting on secret rotation pipelines, I reused the cluster's Let's Encrypt account key (<code class="notranslate">letsencrypt-prod-account-key</code>) to run a direct out-of-band ACME DNS-01 order, published the <code class="notranslate">_acme-challenge</code> TXT records manually in Cloudflare, updated <code class="notranslate">lab-wildcard-tls</code> across namespaces, and restarted Traefik.</p>
+<h2 dir="auto">Serial Proxmox drains and asymmetric 24GB RAM upgrades</h2>
+<p dir="auto">I then moved Proxmox compute onto Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>) hosts and upgraded both <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> to 24GB RAM using asymmetric <code class="notranslate">16GB + 8GB</code> DDR4 SODIMMs. Thanks to Intel Flex Memory, the first 16GB runs dual-channel and the remaining 8GB runs single-channel, doubling usable headroom without buying matched 32GB kits.</p>
+<p dir="auto">Using serial host drains, I evicted <code class="notranslate">pve02</code>'s VMs (<code class="notranslate">304</code> and <code class="notranslate">305</code>), powered <code class="notranslate">pve02</code> off while <code class="notranslate">pve01</code> plus the Synology QDevice held 2-of-3 quorum, swapped RAM, brought <code class="notranslate">pve02</code> back, and repeated the drain on <code class="notranslate">pve01</code>. Draining <code class="notranslate">k3s-agent-01</code> hit a 10-minute <code class="notranslate">kubectl drain</code> timeout waiting on background pods like <code class="notranslate">argocd-server</code> and <code class="notranslate">loki-gateway</code> to shut down cleanly, reminding me to check PodDisruptionBudgets and long graceful terminations before putting a node into maintenance.</p>
+<p dir="auto">Next: <a href="/blog/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a></p>
+<p dir="auto"><strong>Last updated:</strong> 2026-08-05</p>
+        </article>
+
+    </main>
+</body>
+</html>
