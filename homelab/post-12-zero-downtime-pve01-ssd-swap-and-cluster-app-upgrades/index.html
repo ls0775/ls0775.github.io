@@ -40,7 +40,7 @@
 <h2 dir="auto">Three snags caught during the upgrade wave</h2>
 <ul dir="auto">
 <li><strong>Charts without git values files needed <code class="notranslate">--reset-then-reuse-values</code>:</strong> Upgrading <code class="notranslate">cert-manager</code> and <code class="notranslate">metallb</code> with <code class="notranslate">--reuse-values</code> tripped over stale chart defaults from older releases. Switching to <code class="notranslate">--reset-then-reuse-values</code> kept our overrides (like <code class="notranslate">controller.replicaCount=2</code> on MetalLB) while picking up current chart schemas cleanly.</li>
-<li><strong><code class="notranslate">external-secrets</code> needed more memory headroom:</strong> Upgrading and reconciling <code class="notranslate">external-secrets</code> to 3 replicas pushed its webhook and <code class="notranslate">certController</code> containers past their <code class="notranslate">64Mi</code> limit, so I raised both limits to <code class="notranslate">128Mi</code> (and <code class="notranslate">certController</code> requests to <code class="notranslate">64Mi</code>) in <a href="https://github.com/ls0775/homelab/blob/main/k8s/apps/external-secrets/helm-values.yaml">k8s/apps/external-secrets/helm-values.yaml</a>.</li>
+<li><strong><code class="notranslate">external-secrets</code> needed more memory headroom:</strong> Upgrading and reconciling <code class="notranslate">external-secrets</code> to 3 replicas pushed its webhook and <code class="notranslate">certController</code> containers past their <code class="notranslate">64Mi</code> limit, so I raised both limits to <code class="notranslate">128Mi</code> (and <code class="notranslate">certController</code> requests to <code class="notranslate">64Mi</code>) in <code class="notranslate">k8s/apps/external-secrets/helm-values.yaml</code> <em>(later retired in Phase 2)</em>.</li>
 <li><strong>Garage resync and transient alert noise right after rollout:</strong> Running <code class="notranslate">./scripts/cluster-health-report.sh</code> immediately after the upgrades showed <code class="notranslate">3/3</code> Garage nodes healthy while catching up on resync queues from the restarts alongside transient latency/disk alerts that needed follow-up observation rather than assuming "rollout complete" meant settled.</li>
 </ul>
 <p dir="auto">With all three NUCs finally running identical <code class="notranslate">238.5GB</code> Intel NVMe drives, off-cluster OpenTofu state in Azure, 3-zone Garage for logs, and current app charts, the cluster came through both unplanned failure and planned disk replacement without dropping workloads.</p>
@@ -50,6 +50,10 @@
                 <div class="post-nav-item post-nav-prev">
                     <span class="post-nav-label">&larr; Previous</span>
                     <a class="post-nav-title" href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">11 &middot; Surviving a Dead SSD and Replacing MinIO</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-13-homelab-management-resource-optimization/">13 &middot; Running the Homelab on Less Management Overhead</a>
                 </div>
                 </nav>
             </div>

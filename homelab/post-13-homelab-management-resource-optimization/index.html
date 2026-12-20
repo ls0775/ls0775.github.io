@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Running the Homelab on Less Management Overhead | Homelab | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
+            <span class="topbar-meta">Entry 13</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 13</span>
+                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
+                <span class="post-readtime">3 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Running the Homelab on Less Management Overhead</h1>
+                </header>
+                <article class="prose">
+
+<h1 dir="auto">Running the Homelab on Less Management Overhead</h1>
+<h2 dir="auto">What I was trying to do</h2>
+<p dir="auto">The cluster was healthy, but too much of its six-node resource budget was being<br>
+spent on management software. This is a homelab and learning environment: the<br>
+monitoring, dashboards, and networking services must remain useful without<br>
+crowding out the workloads I actually want to run.</p>
+<p dir="auto">I audited live requests and actual use, then prioritized cuts with a clear<br>
+failure mode. The k3s control plane, Traefik, MetalLB L2 advertising,<br>
+certificate and secret admission, Prometheus, Garage's three storage copies,<br>
+and AWX stayed intact. Prometheus recording rules and scrape cadence were<br>
+already optimized in the previous change, leaving several larger but safer<br>
+wins in optional HA and components installed by chart defaults.</p>
+<h2 dir="auto">Where it got messy</h2>
+<p dir="auto">The biggest waste was invisible in the MetalLB L2 configuration. The chart had<br>
+also installed FRR-K8s BGP controllers because its default was enabled. That<br>
+created a five-container DaemonSet on all six nodes despite there being no BGP<br>
+peers or BGP advertisements, consuming roughly 800-1000 MiB for functionality<br>
+the cluster did not use.</p>
+<p dir="auto">Loki had an even sharper scheduling discrepancy. Its optional results cache<br>
+reserved 500m CPU and 1229 MiB of memory while live use was about 1m CPU and<br>
+6 MiB. Headlamp and Homepage each ran three replicas even though both are<br>
+administrative UIs, and Alertmanager retained two replicas plus a disruption<br>
+budget. Together, the duplicated UIs and Alertmanager added a few hundred MiB<br>
+of steady use and substantial scheduler reservation.</p>
+<p dir="auto">The cuts are intentionally not indiscriminate. I kept Prometheus and log<br>
+collection because losing observability makes the rest of the optimization<br>
+unsafe. I kept MetalLB's L2 speaker, cert-manager and External Secrets<br>
+webhooks, and the existing singleton control-plane workloads. Homepage's<br>
+rollout now permits one surge pod rather than taking its only replica down<br>
+during an update.</p>
+<h2 dir="auto">Where it landed</h2>
+<p dir="auto">The staged values disable MetalLB FRR-K8s, disable Loki's idle results cache,<br>
+and reduce Headlamp, Homepage, and Alertmanager to one replica. Alertmanager's<br>
+reservation drops from <code class="notranslate">100m</code> CPU and <code class="notranslate">400Mi</code> memory to <code class="notranslate">25m</code> and <code class="notranslate">64Mi</code>.<br>
+Excluding MetalLB, the known chart and replica changes release about <code class="notranslate">875m</code><br>
+CPU and <code class="notranslate">1949Mi</code> of requested memory before accounting for the six-node FRR<br>
+stack. Expected steady-use savings are approximately 1.1-1.4 GiB from the FRR<br>
+and duplicated UI pods, with a much smaller reduction from the nearly idle Loki<br>
+cache.</p>
+<p dir="auto">The remaining concern is physical rather than Kubernetes configuration:<br>
+PVE03 has been thermally throttling under load and remains cordoned pending<br>
+better cooling. These resource changes reduce pressure, but they do not<br>
+substitute for fixing the host's thermal path.</p>
+<p dir="auto">The values and manifests are rendered and staged for deployment. They are not<br>
+live until explicitly upgraded or reconciled.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">12 &middot; Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-14-phase-1-pruning-cluster-for-cluster-bloat/">14 &middot; Phase 1: Pruning Cluster-to-Run-the-Cluster Bloat</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
