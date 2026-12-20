@@ -204,7 +204,7 @@
 <li><code class="notranslate">https://hello.lab.ls0775.com</code> → <strong>HTTP 200</strong> (Caddy → Traefik NodePort <code class="notranslate">30854</code> across <code class="notranslate">.21</code>–<code class="notranslate">.23</code>)</li>
 </ul>
 <h2 dir="auto">Interpreting the Phase 5 health report</h2>
-<p dir="auto">The Phase 5 report (<a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_122801.md"><code class="notranslate">cluster-health-20261220_122801.md</code></a>) recorded <code class="notranslate">2 fail, 2 warn, 27 pass</code> — and all four non-pass items are expected for a freshly rebuilt cluster:</p>
+<p dir="auto">The Phase 5 report (<code class="notranslate">cluster-health-20261220_122801.md</code>) recorded <code class="notranslate">2 fail, 2 warn, 27 pass</code> — and all four non-pass items are expected for a freshly rebuilt cluster:</p>
 <ul dir="auto">
 <li><strong><code class="notranslate">CP-07 FAIL</code>:</strong> <code class="notranslate">k3s-server-01</code> already has a fresh <code class="notranslate">15 MB</code> snapshot (<code class="notranslate">0h ago</code>), while brand-new <code class="notranslate">k3s-server-02</code> and <code class="notranslate">k3s-server-03</code> have not hit their first scheduled 6-hour snapshot yet.</li>
 <li><strong><code class="notranslate">PV-04 FAIL</code>:</strong> Nightly <code class="notranslate">vzdump</code> has not yet run for the newly provisioned RHEL 10.3 VMs.</li>
@@ -212,12 +212,12 @@
 </ul>
 <h2 dir="auto">Full series of health reports</h2>
 <ul dir="auto">
-<li>Phase 0 baseline: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_105119.md"><code class="notranslate">cluster-health-20261220_105119.md</code></a></li>
-<li>Phase 1 post-pruning: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_110641.md"><code class="notranslate">cluster-health-20261220_110641.md</code></a></li>
-<li>Phase 2 post-decoupling: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_111834.md"><code class="notranslate">cluster-health-20261220_111834.md</code></a></li>
-<li>Phase 3 <code class="notranslate">infra-01</code> standup: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_115240.md"><code class="notranslate">cluster-health-20261220_115240.md</code></a></li>
-<li>Phase 4 post-decommission: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_120631.md"><code class="notranslate">cluster-health-20261220_120631.md</code></a></li>
-<li>Phase 5 final RHEL 10.3 hybrid baseline: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_122801.md"><code class="notranslate">cluster-health-20261220_122801.md</code></a></li>
+<li>Phase 0 baseline: <code class="notranslate">cluster-health-20261220_105119.md</code></li>
+<li>Phase 1 post-pruning: <code class="notranslate">cluster-health-20261220_110641.md</code></li>
+<li>Phase 2 post-decoupling: <code class="notranslate">cluster-health-20261220_111834.md</code></li>
+<li>Phase 3 <code class="notranslate">infra-01</code> standup: <code class="notranslate">cluster-health-20261220_115240.md</code></li>
+<li>Phase 4 post-decommission: <code class="notranslate">cluster-health-20261220_120631.md</code></li>
+<li>Phase 5 final RHEL 10.3 hybrid baseline: <code class="notranslate">cluster-health-20261220_122801.md</code></li>
 </ul>
 <p dir="auto"><strong>Small follow-ups:</strong> refresh <code class="notranslate">k3s-cluster-token</code> in Azure Key Vault from the new <code class="notranslate">k3s-server-01</code> <code class="notranslate">node-token</code>, check <code class="notranslate">pve03</code>'s heatsink/fan/paste (<code class="notranslate">79°C</code> idle vs <code class="notranslate">58°C</code> on <code class="notranslate">pve01</code>/<code class="notranslate">pve02</code>), and re-run <code class="notranslate">./scripts/cluster-health-report.sh</code> after the first scheduled etcd snapshot and nightly <code class="notranslate">vzdump</code>.</p>
 <p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>

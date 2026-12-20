@@ -148,9 +148,9 @@
 </table></markdown-accessiblity-table>
 <p dir="auto">Health reports:</p>
 <ul dir="auto">
-<li>Phase 0 baseline: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_105119.md"><code class="notranslate">cluster-health-20261220_105119.md</code></a> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 1 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_110641.md"><code class="notranslate">cluster-health-20261220_110641.md</code></a> (<code class="notranslate">1 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 2 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_111834.md"><code class="notranslate">cluster-health-20261220_111834.md</code></a> (<code class="notranslate">1 fail, 2 warn, 28 pass</code>)</li>
+<li>Phase 0 baseline: <code class="notranslate">cluster-health-20261220_105119.md</code> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
+<li>Phase 1 result: <code class="notranslate">cluster-health-20261220_110641.md</code> (<code class="notranslate">1 fail, 3 warn, 30 pass</code>)</li>
+<li>Phase 2 result: <code class="notranslate">cluster-health-20261220_111834.md</code> (<code class="notranslate">1 fail, 2 warn, 28 pass</code>)</li>
 </ul>
 <p dir="auto">In the repo, ADR-007 is now <code class="notranslate">Superseded</code>, ADRs 019 and 023 are <code class="notranslate">Partially Superseded</code> (keeping Azure Key Vault and Azure OpenTofu state while retiring in-cluster ESO, Garage, and Loki), and the cluster is down to just 6 Helm releases (<code class="notranslate">cert-manager</code>, <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">metallb</code>, <code class="notranslate">traefik</code>, <code class="notranslate">traefik-crd</code>, <code class="notranslate">gateway-api-crd</code>).</p>
 <p dir="auto">Notice <code class="notranslate">pve01</code> CPU dropped to <strong>63°C</strong> and <code class="notranslate">pve02</code> to <strong>68°C</strong>, while <code class="notranslate">pve03</code> still sits at <strong>86°C</strong> at <code class="notranslate">0.49</code> load — confirming again that <code class="notranslate">pve03</code> needs a physical cooling check alongside Phase 5's VM consolidation.</p>

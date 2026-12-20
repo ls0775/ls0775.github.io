@@ -32,7 +32,7 @@
 <h2 dir="auto">What I was trying to do</h2>
 <p dir="auto">Before touching a single resource, I wanted a clean <strong>Phase 0 baseline</strong> and a fast rollback path:</p>
 <ul dir="auto">
-<li>Ran <code class="notranslate">./scripts/cluster-health-report.sh</code> and saved the pre-simplification report: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_105119.md"><code class="notranslate">cluster-health-20261220_105119.md</code></a>.</li>
+<li>Ran <code class="notranslate">./scripts/cluster-health-report.sh</code> and saved the pre-simplification report: <code class="notranslate">cluster-health-20261220_105119.md</code>.</li>
 <li>Captured a fresh <code class="notranslate">etcd</code> snapshot (<code class="notranslate">pre-simplification-20261220-k3s-server-01-1797724309</code>, 132 MB) on <code class="notranslate">k3s-server-01</code> and copied it to Synology NFS (<code class="notranslate">/mnt/server/etcd-snapshots/</code>).</li>
 <li>Backed up <code class="notranslate">grafana.db</code> (11 MB) to <code class="notranslate">/mnt/server/k8s-pv/monitoring/grafana.db.pre-simplification-20261220.bak</code> and confirmed all required secret names exist in Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>).</li>
 <li>Verified the RHEL 10.3 boot ISO is already staged on <code class="notranslate">pve01</code> (<code class="notranslate">/var/lib/vz/template/iso/rhel-10.3-x86_64-boot.iso</code>).</li>
@@ -158,8 +158,8 @@
 </table></markdown-accessiblity-table>
 <p dir="auto">Health reports:</p>
 <ul dir="auto">
-<li>Phase 0 baseline: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_105119.md"><code class="notranslate">cluster-health-20261220_105119.md</code></a> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 1 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_110641.md"><code class="notranslate">cluster-health-20261220_110641.md</code></a> (<code class="notranslate">1 fail, 3 warn, 30 pass</code> — sole fail is the intentionally deferred <code class="notranslate">pve03</code> <code class="notranslate">vzdump</code> check)</li>
+<li>Phase 0 baseline: <code class="notranslate">cluster-health-20261220_105119.md</code> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
+<li>Phase 1 result: <code class="notranslate">cluster-health-20261220_110641.md</code> (<code class="notranslate">1 fail, 3 warn, 30 pass</code> — sole fail is the intentionally deferred <code class="notranslate">pve03</code> <code class="notranslate">vzdump</code> check)</li>
 </ul>
 <p dir="auto">In the repository, ADRs 018, 020, and 024 are now marked <code class="notranslate">Superseded</code>, Ansible is back to a single canonical inventory (<code class="notranslate">config/inventory/hosts.yaml</code>), R-006 is accurately reverted to <code class="notranslate">Active</code> pending OpenTofu CI, and the retired manifests, runbooks, broken workflows, and orphan exporter are deleted.</p>
 <p dir="auto"><strong>What's next (Phase 2):</strong> Retiring Garage (whose <code class="notranslate">ResyncQueue</code> climbed from 3 to 17–18 during the deletion burst), Loki/Promtail, External Secrets Operator, and Argo CD — cutting the remaining circular dependencies before standing up RHEL 10.3 <code class="notranslate">infra-01</code> in Phase 3.</p>
