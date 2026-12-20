@@ -38,7 +38,7 @@
 <p dir="auto">Replace three controller-heavy subsystems with simpler, zero-daemon alternatives while keeping everything currently serving traffic alive:</p>
 <ol dir="auto">
 <li><strong>Retire Promtail, Loki, and Garage (<code class="notranslate">storage</code> namespace)</strong> — freeing a 6-node DaemonSet, 3 Garage pods, and 6 <code class="notranslate">local-path</code> PVCs (66 GiB allocated) in favor of standard <code class="notranslate">journalctl</code> and <code class="notranslate">kubectl logs</code>.</li>
-<li><strong>Retire in-cluster ESO</strong> — keeping Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>) as the durable off-cluster secret source of truth, synced from the workstation via the trimmed 40-line <a href="https://github.com/ls0775/homelab/blob/main/scripts/r012-sync-keyvault-to-k8s.sh"><code class="notranslate">scripts/r012-sync-keyvault-to-k8s.sh</code></a> (only 2 active secrets left: <code class="notranslate">cert-manager/cloudflare-api-token</code> and <code class="notranslate">monitoring/grafana-admin-credentials</code>).</li>
+<li><strong>Retire in-cluster ESO</strong> — keeping Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>) as the durable off-cluster secret source of truth, synced from the workstation via the trimmed 40-line <code class="notranslate">scripts/r012-sync-keyvault-to-k8s.sh</code> (only 2 active secrets left: <code class="notranslate">cert-manager/cloudflare-api-token</code> and <code class="notranslate">monitoring/grafana-admin-credentials</code>).</li>
 <li><strong>Retire Argo CD</strong> — applying plain manifests directly with <code class="notranslate">kubectl apply -f</code> (verified immediately by updating <code class="notranslate">homepage</code> ConfigMap directly after Argo CD exited).</li>
 </ol>
 <h2 dir="auto">Where it got messy</h2>
@@ -161,6 +161,10 @@
                 <div class="post-nav-item post-nav-prev">
                     <span class="post-nav-label">&larr; Previous</span>
                     <a class="post-nav-title" href="/homelab/post-14-phase-1-pruning-cluster-for-cluster-bloat/">14 &middot; Phase 1: Pruning Cluster-to-Run-the-Cluster Bloat</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-16-phase-3-rhel10-infra-vm-and-podman-quadlets/">16 &middot; Phase 3: Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</a>
                 </div>
                 </nav>
             </div>

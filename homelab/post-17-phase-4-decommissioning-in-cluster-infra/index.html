@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Phase 4: Decommissioning In-Cluster Infrastructure — Zero Operators, Zero Webhooks | Homelab | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
+            <span class="topbar-meta">Entry 17</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 17</span>
+                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
+                <span class="post-readtime">3 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=rhel" data-tag="rhel">rhel</a> <a href="/homelab/?tag=caddy" data-tag="caddy">caddy</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Phase 4: Decommissioning In-Cluster Infrastructure — Zero Operators, Zero Webhooks</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">With <code class="notranslate">infra-01</code> running live on RHEL 10.3 and all six UniFi DNS entries flipped to <code class="notranslate">192.168.99.40</code>, Phase 4 removed the last four redundant in-cluster stacks: <strong>Homepage</strong>, <strong><code class="notranslate">kube-prometheus-stack</code></strong>, <strong><code class="notranslate">cert-manager</code></strong>, and <strong>MetalLB</strong>.</p>
+<p dir="auto">The result is a completely different Kubernetes cluster from where we started this morning: <strong>zero user operators, zero admission webhooks, zero user CRDs, zero PVCs, and just 10 running pods</strong> — while every single user-facing URL continues serving valid Let's Encrypt HTTPS from <code class="notranslate">infra-01</code>.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-17-phase4-collapse.svg"><img src="./images/post-17-phase4-collapse.svg" alt="Full Collapse — Phase 0 to Phase 4" style="max-width: 100%;"></a></p>
+<h2 dir="auto">What I was trying to do</h2>
+<p dir="auto">Retire the remaining in-cluster infrastructure cleanly with zero downtime:</p>
+<ol dir="auto">
+<li><strong>Decouple <code class="notranslate">hello.lab.ls0775.com</code> from MetalLB VIP <code class="notranslate">.100</code></strong> by pointing Caddy directly at k3s Traefik's HTTP NodePort (<code class="notranslate">30854</code>) across all three control-plane nodes (<code class="notranslate">192.168.99.21</code>–<code class="notranslate">23</code>) with round-robin load balancing and <code class="notranslate">fail_duration 10s</code>.</li>
+<li><strong>Drop the in-cluster TLS block</strong> from <code class="notranslate">k8s/apps/hello-world/ingress.yaml</code> — TLS terminates once at Caddy on <code class="notranslate">infra-01</code>.</li>
+<li><strong>Uninstall Homepage, <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">cert-manager</code>, and MetalLB</strong>, leaving only k3s-bundled system components (<code class="notranslate">coredns</code>, <code class="notranslate">local-path-provisioner</code>, <code class="notranslate">metrics-server</code>, <code class="notranslate">traefik</code>).</li>
+<li><strong>Update <code class="notranslate">scripts/cluster-health-report.sh</code></strong> so it validates the actual hybrid platform (<code class="notranslate">infra-01</code> Podman Quadlets, Traefik NodePort <code class="notranslate">30854</code>, live Caddy TLS, and <code class="notranslate">infra-01</code> Alertmanager/Prometheus APIs).</li>
+</ol>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-17-caddy-to-k3s-edge.svg"><img src="./images/post-17-caddy-to-k3s-edge.svg" alt="New Traffic Flow — Zero MetalLB, Zero cert-manager" style="max-width: 100%;"></a></p>
+<h2 dir="auto">Where it got messy</h2>
+<p dir="auto">Honestly, almost nothing fought back — Phases 1–3 had already stripped out the tangled parts:</p>
+<ul dir="auto">
+<li><strong>Total Helm + CRD uninstall time:</strong> <strong>17 seconds</strong> for Homepage, <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">cert-manager</code>, and MetalLB combined.</li>
+<li><strong>One leftover from stopped <code class="notranslate">k3s-agent-01</code>:</strong> The <code class="notranslate">monitoring</code> namespace paused in <code class="notranslate">Terminating</code> because the stopped VM still held one <code class="notranslate">Terminating</code> <code class="notranslate">node-exporter</code> pod and 4 PVCs guarded by <code class="notranslate">pvc-protection</code> finalizers. Stripping finalizers on those 4 PVCs and force-deleting the dead pod on the stopped node released <code class="notranslate">monitoring</code> cleanly.</li>
+<li><strong>Synology NFS data untouched:</strong> Deleting Kubernetes <code class="notranslate">PV</code> objects for <code class="notranslate">nfs-hostpath</code> removed only cluster metadata; <code class="notranslate">/mnt/server/k8s-pv/monitoring/</code> and our Phase 0 <code class="notranslate">grafana.db</code> backup remain safe on Synology.</li>
+</ul>
+<h2 dir="auto">Where it landed</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Metric</th>
+<th align="right">Phase 0</th>
+<th align="right">Phase 1</th>
+<th align="right">Phase 2</th>
+<th align="right">Phase 4</th>
+<th align="right">Total Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Admission webhooks</strong></td>
+<td align="right">83</td>
+<td align="right">15</td>
+<td align="right">12</td>
+<td align="right"><strong>0</strong></td>
+<td align="right"><strong>-83 (-100%)</strong></td>
+</tr>
+<tr>
+<td><strong>PVCs bound</strong></td>
+<td align="right">12</td>
+<td align="right">11</td>
+<td align="right">5</td>
+<td align="right"><strong>0</strong></td>
+<td align="right"><strong>-12 (-100%)</strong></td>
+</tr>
+<tr>
+<td><strong>Cluster pods</strong></td>
+<td align="right">86</td>
+<td align="right">64</td>
+<td align="right">42</td>
+<td align="right"><strong>10</strong></td>
+<td align="right"><strong>-76 (-88.4%)</strong></td>
+</tr>
+<tr>
+<td><strong>Namespaces</strong></td>
+<td align="right">30</td>
+<td align="right">11</td>
+<td align="right">8</td>
+<td align="right"><strong>4</strong></td>
+<td align="right"><strong>-26 (-86.7%)</strong></td>
+</tr>
+<tr>
+<td><strong>Helm releases</strong></td>
+<td align="right">18</td>
+<td align="right">10</td>
+<td align="right">6</td>
+<td align="right"><strong>3</strong></td>
+<td align="right"><strong>-15 (-83.3%)</strong></td>
+</tr>
+<tr>
+<td><strong>CRDs installed</strong></td>
+<td align="right">198</td>
+<td align="right">96</td>
+<td align="right">68</td>
+<td align="right"><strong>39</strong></td>
+<td align="right"><strong>-159 (-80.3% · 0 user CRDs)</strong></td>
+</tr>
+<tr>
+<td><strong>Live k3s CPU</strong></td>
+<td align="right">1,125m</td>
+<td align="right">1,114m</td>
+<td align="right">1,184m</td>
+<td align="right"><strong>430m</strong></td>
+<td align="right"><strong>-695m (-61.8%)</strong></td>
+</tr>
+<tr>
+<td><strong>Live k3s RAM</strong></td>
+<td align="right">22.52 GiB</td>
+<td align="right">20.16 GiB</td>
+<td align="right">19.99 GiB</td>
+<td align="right"><strong>13.49 GiB</strong></td>
+<td align="right"><strong>-9.03 GiB (-40.1%)</strong></td>
+</tr>
+<tr>
+<td><strong>Peak node mem (<code class="notranslate">CP-08</code>)</strong></td>
+<td align="right">60%</td>
+<td align="right">55%</td>
+<td align="right">46%</td>
+<td align="right"><strong>34%</strong></td>
+<td align="right"><strong>-26 pp</strong></td>
+</tr>
+<tr>
+<td><strong><code class="notranslate">pve01</code> CPU temp</strong></td>
+<td align="right">72.0°C</td>
+<td align="right">68.0°C</td>
+<td align="right">63.0°C</td>
+<td align="right"><strong>55.0°C</strong></td>
+<td align="right"><strong>-17.0°C</strong></td>
+</tr>
+<tr>
+<td><strong><code class="notranslate">pve02</code> CPU temp</strong></td>
+<td align="right">71.0°C</td>
+<td align="right">73.0°C</td>
+<td align="right">68.0°C</td>
+<td align="right"><strong>65.0°C</strong></td>
+<td align="right"><strong>-6.0°C</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">All 5 live UniFi DNS HTTPS endpoints continued returning <code class="notranslate">TLS verify 0</code> without interruption:</p>
+<ul dir="auto">
+<li><code class="notranslate">https://homepage.lab.ls0775.com</code> → <strong>HTTP 200</strong></li>
+<li><code class="notranslate">https://grafana.lab.ls0775.com</code> → <strong>HTTP 302</strong></li>
+<li><code class="notranslate">https://prometheus.lab.ls0775.com</code> → <strong>HTTP 302</strong> (<code class="notranslate">6/6</code> targets <code class="notranslate">up</code>)</li>
+<li><code class="notranslate">https://alertmanager.lab.ls0775.com</code> → <strong>HTTP 200</strong> (<code class="notranslate">0</code> critical alerts)</li>
+<li><code class="notranslate">https://hello.lab.ls0775.com</code> → <strong>HTTP 200</strong> (Caddy → Traefik NodePort <code class="notranslate">30854</code> on all 3 k3s servers)</li>
+</ul>
+<p dir="auto">Health reports across the full journey:</p>
+<ul dir="auto">
+<li>Phase 0 baseline: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_105119.md"><code class="notranslate">cluster-health-20261220_105119.md</code></a></li>
+<li>Phase 1 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_110641.md"><code class="notranslate">cluster-health-20261220_110641.md</code></a></li>
+<li>Phase 2 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_111834.md"><code class="notranslate">cluster-health-20261220_111834.md</code></a></li>
+<li>Phase 3 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_115240.md"><code class="notranslate">cluster-health-20261220_115240.md</code></a></li>
+<li>Phase 4 result: <a href="https://github.com/ls0775/homelab/blob/main/docs/operations/reports/cluster-health-20261220_120631.md"><code class="notranslate">cluster-health-20261220_120631.md</code></a></li>
+</ul>
+<p dir="auto"><strong>What's next (Phase 5):</strong> Permanently retiring <code class="notranslate">k3s-agent-01</code>–<code class="notranslate">03</code> to collapse the cluster from 6 VMs down to 3 (reclaiming another 20 GiB of host RAM across <code class="notranslate">pve02</code> and <code class="notranslate">pve03</code>!), documenting <strong>ADR-025</strong>, and deciding whether to rebuild the 3 k3s servers on RHEL 10.3 too.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/homelab/post-16-phase-3-rhel10-infra-vm-and-podman-quadlets/">16 &middot; Phase 3: Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-18-phase-5-three-node-rhel10-k3s-and-final-scorecard/">18 &middot; Phase 5: Rebuilding on 3-Node RHEL 10.3 k3s and the Final Scorecard</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
