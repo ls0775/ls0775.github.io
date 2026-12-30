@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Reconciling NSW Treasury Open Data | Budget NSW Gov AU | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/budgetnswgovau/">&larr; Budget NSW Gov AU</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-12-30">30 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/budgetnswgovau/?tag=nsw-budget" data-tag="nsw-budget">nsw-budget</a> <a href="/budgetnswgovau/?tag=accounting" data-tag="accounting">accounting</a> <a href="/budgetnswgovau/?tag=data-quality" data-tag="data-quality">data-quality</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Reconciling NSW Treasury Open Data</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">One welcome surprise when moving from the federal tables to NSW Treasury was functional parity. In the Commonwealth papers, headline payments are cash while detailed functional spending is accrual. In the 2026–27 NSW Budget, the ten COFOG expense functions in Budget Paper No. 1 Appendix A are reported on the same accrual basis as the General Government Operating Statement, and they sum to the exact same <strong>$133,032 million</strong>.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/budgetnswgovau/assets/docs/blogs/images/nsw-data-reconciliation.svg"><img src="/budgetnswgovau/assets/docs/blogs/images/nsw-data-reconciliation.svg" alt="Vertical flow diagram showing official NSW Treasury XLSX and DOCX downloads parsed into versioned JSON with source citations, then checked against $130,687m revenue, $133,032m COFOG expenses and $21,876m capital purchases." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>The extraction script reads official NSW Treasury OOXML files with Python's standard library and verifies every subtotal before writing the dataset.</em></p>
+<p dir="auto">Rather than copying numbers by hand from PDFs, the extraction script downloads four official files directly from <code class="notranslate">nsw.gov.au</code>: the Budgeted Financial Statements workbook, Economic Data, Historical Fiscal Indicators, and Budget Paper No. 1 in DOCX format. Using <code class="notranslate">zipfile</code> and <code class="notranslate">xml.etree.ElementTree</code>, it parses the tables into a versioned directory (<code class="notranslate">src/data/2026-27-budget/</code>) and checks the arithmetic on the way out. Chapter 4 taxation reconciles to <strong>$52,149 million</strong>, Commonwealth grants to <strong>$52,822 million</strong>, total revenue to <strong>$130,687 million</strong>, COFOG expenses to <strong>$133,032 million</strong>, and General Government capital purchases to <strong>$21,876 million</strong>.</p>
+<p dir="auto">Not every control parameter lives in Budget Paper No. 1. Statutory rates such as the <code class="notranslate">5.45%</code> payroll tax rate and <code class="notranslate">$1.2 million</code> threshold come from Revenue NSW, while the <code class="notranslate">396,004</code> public-sector FTE headcount comes from the NSW Premier's Department Workforce Profile. Each value keeps its own <code class="notranslate">sourceId</code>, and any first-order sensitivity derived from the baseline is labelled <code class="notranslate">linear-model</code> rather than disguised as a Treasury costing.</p>
+<p dir="auto">The test suite enforces that boundary automatically. It fails if any citation leaves <code class="notranslate">*.gov.au</code>, if a <code class="notranslate">sourceId</code> has no matching entry, or if any four-year aggregate drifts from the published operating statement. That doesn't prove a policy slider captures behavioural responses; it does prove the starting ledger adds up.</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/budgetnswgovau/post-01-why-a-state-budget-starts-with-two-ledgers/">01 &middot; Why a State Budget Starts With Two Ledgers</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/budgetnswgovau/post-03-modelling-stamp-duty-wages-and-infrastructure/">03 &middot; Modelling Stamp Duty, Wages and Infrastructure</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
