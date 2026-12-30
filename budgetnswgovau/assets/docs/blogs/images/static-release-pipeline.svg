@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 390" font-family="system-ui, sans-serif">
+  <title>Build-time verification and browser-side simulation</title>
+  <path fill="#f6f4ef" d="M0 0h560v390H0z"/>
+  <path fill="#eeebe3" d="M24 26h512v150H24z"/>
+  <path d="M280 176v48m-7-8 7 8 7-8" fill="none" stroke="#1d4e5f" stroke-width="2"/>
+  <path d="M24 322h512" stroke="#b2ada1"/>
+  <g fill="#1d4e5f" font-size="20" font-weight="650">
+    <text x="42" y="58">Before deployment (CI)</text>
+    <text x="42" y="268">In the reader's browser</text>
+  </g>
+  <g fill="#1c1b18" font-size="22" font-weight="650">
+    <text x="42" y="92">Extract, reconcile and build static files</text>
+    <text x="42" y="303">Run the NSW budget simulation</text>
+  </g>
+  <g fill="#636059" font-size="18">
+    <text x="42" y="122">ruff, ty, tsc, 13 Bun tests and Playwright E2E</text>
+    <text x="42" y="149">Upload dist/ to Azure Static Web Apps</text>
+    <text x="42" y="356">Sliders, 4-year charts, Premier match and PNG card</text>
+  </g>
+</svg>

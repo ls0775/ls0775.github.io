@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 350" font-family="system-ui, sans-serif">
+  <title>Reconciling NSW Treasury open data</title>
+  <path fill="#f6f4ef" d="M0 0h580v350H0z"/>
+  <text x="24" y="44" fill="#1c1b18" font-size="25" font-weight="650">Reconciling NSW Treasury open data</text>
+  <path d="M39 94v184" stroke="#b2ada1" stroke-width="2"/>
+  <g fill="#1d4e5f">
+    <circle cx="39" cy="94" r="6"/>
+    <circle cx="39" cy="186" r="6"/>
+    <circle cx="39" cy="278" r="6"/>
+  </g>
+  <g fill="#1c1b18" font-size="22" font-weight="650">
+    <text x="64" y="102">Read official XLSX and DOCX files</text>
+    <text x="64" y="194">Emit versioned JSON with citations</text>
+    <text x="64" y="286">Verify subtotals against headlines</text>
+  </g>
+  <g fill="#636059" font-size="18">
+    <text x="64" y="131">Financial Statements, Economic Data, Indicators &amp; BP1</text>
+    <text x="64" y="223">Store each value with its *.gov.au sourceId</text>
+    <text x="64" y="315">Revenue $130,687m · COFOG $133,032m · Capex $21,876m</text>
+  </g>
+</svg>

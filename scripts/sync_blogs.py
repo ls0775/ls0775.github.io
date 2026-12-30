@@ -32,6 +32,7 @@ FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
 COMPANYDIRECTORS_ROOT = SITE_ROOT / "companydirectors"
 VICTORIAPASS_ROOT = SITE_ROOT / "victoriapass"
 BUDGETGOVAU_ROOT = SITE_ROOT / "budgetgovau"
+BUDGETNSWGOVAU_ROOT = SITE_ROOT / "budgetnswgovau"
 TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
 PDFSCANS_ROOT = SITE_ROOT / "pdfscans-cleanup"
 BLOG_ROOT = SITE_ROOT / "blog"
@@ -275,6 +276,28 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/budgetgovau/",
         post_back_label="Budget Gov AU",
         primary_token_env="BUDGETGOVAU_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="budgetnswgovau",
+        repo="budgetnswgovau",
+        branch=os.getenv("BUDGETNSWGOVAU_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=BUDGETNSWGOVAU_ROOT,
+        url_prefix="/budgetnswgovau",
+        index_page_title="Budget NSW Gov AU | ls0775",
+        post_title_suffix="Budget NSW Gov AU | ls0775",
+        heading="Budget NSW Gov AU",
+        intro_html=(
+            'Notes from building <a href="https://budgetnswgovau.ls0775.com/">Budget NSW Gov AU</a>, '
+            "a New South Wales Government budget simulator based on the 2026–27 NSW Budget."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/budgetnswgovau/",
+        post_back_label="Budget NSW Gov AU",
+        primary_token_env="BUDGETNSWGOVAU_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         required=False,
     ),
