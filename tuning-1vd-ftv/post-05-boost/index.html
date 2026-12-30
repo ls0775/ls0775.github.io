@@ -16,7 +16,7 @@
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
                 <time class="post-date" datetime="2026-12-10">10 December 2026</time>
-                <span class="post-readtime">1 min read</span>
+                <span class="post-readtime">2 min read</span>
                 <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=boost" data-tag="boost">boost</a> <a href="/tuning-1vd-ftv/?tag=egr" data-tag="egr">egr</a> <a href="/tuning-1vd-ftv/?tag=road-testing" data-tag="road-testing">road-testing</a> <a href="/tuning-1vd-ftv/?tag=stage-1" data-tag="stage-1">stage-1</a></div>
             </aside>
             <div class="post-content">
@@ -25,9 +25,37 @@
                 </header>
                 <article class="prose">
 <p dir="auto">The first three steps were about how the vehicle drove, not asking the engine for more at full load. Step 4 was the first time I asked the turbos for more air. I wanted to see the measured pressure follow the request with the existing protections still in place, before asking the engine to use more fuel.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/boost-trace.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/boost-trace.svg" alt="Requested and measured intake pressure on a selected Step 4 acceleration, plotted against elapsed time." style="max-width: 100%;"></a></p>
-<p dir="auto"><em>One December 9 run. The two lines show how the pressure built and tracked the request, not how hot the exhaust got.</em></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/boost-comparison.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/boost-comparison.svg" alt="Step 3 and Step 4 log peaks: requested gauge boost was 139.2 versus 139.4 kPa, and measured gauge boost was 134.9 versus 133.4 kPa." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>The highest readings across the two logs were similar. That doesn't mean the setting did nothing: the revision notes report that at comparable intake temperatures, the Step 4 boost request was 12–13.4 kPa higher than stock. A run-wide peak isn't the same comparison, and neither tells me how hot the exhaust got.</em></p>
 <p dir="auto">The first log looked good enough on boost, but one injector's warm correction was still worth a second look. The correction is the engine computer's effort to keep cylinders contributing evenly; one unusual result is a reason to recheck, not a diagnosis. I held the fuel change. On December 21 the warm recheck passed after more driving and the boost follow-up supported keeping Step 4. That cleared the way for Step 5.</p>
+<h2 dir="auto">VCM Editor reference</h2>
+<p dir="auto">Selected values from the <strong>Desired Boost Base</strong> and boost limit exports. Gauge pressure is measured above the surrounding air pressure; absolute pressure includes it. These are table values, not what the vehicle reached in the test.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Table setting</th>
+<th align="right">Before (Step 3)</th>
+<th align="right">After (Step 4)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desired Boost Base peak, EGR-off table</td>
+<td align="right">141 kPa gauge</td>
+<td align="right">153 kPa gauge</td>
+</tr>
+<tr>
+<td>Boost Limit A peak</td>
+<td align="right">143 kPa gauge</td>
+<td align="right">156 kPa gauge</td>
+</tr>
+<tr>
+<td>MAP Limit A Max</td>
+<td align="right">250 kPa absolute</td>
+<td align="right">260 kPa absolute</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
 <p dir="auto"><a id="user-content-what-the-log-can-tell-me-about-egr-and-heat"></a></p>
 <h2 dir="auto">What the log can tell me about EGR and heat</h2>
 <p dir="auto">Exhaust gas recirculation (EGR) returns some exhaust to the intake under certain conditions. It stayed working. An airflow comparison is only useful if I know whether the valves were open, or I'd risk calling normal recirculation an intake restriction. For later reports I narrowed the comparison to the same band of engine speeds, looked at airflow with the valves closed, and checked that both banks were behaving similarly. Intake temperature matters to the comparison as well. That's a trend to watch, not a measurement of soot buildup.</p>

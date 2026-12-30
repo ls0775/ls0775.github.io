@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" font-family="system-ui, sans-serif">
+<title>What changed in the boost logs?</title>
+<rect width="540" height="320" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">What changed in the boost logs?</text>
+<text x="24" y="70" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Gauge pressure · peaks from different road runs</text>
+<path d="M24 100L516 100" stroke="#dedad0" fill="none"/>
+<text x="24" y="124" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Peak requested boost</text>
+<text x="24" y="150" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 3</text>
+<text x="24" y="174" fill="#636059" font-size="20" font-weight="650" text-anchor="start">139.2 kPa</text>
+<path d="M24 185L234 185" stroke="#dedad0" fill="none"/>
+<rect x="24" y="182" width="194.9" height="6" fill="#636059"/>
+<text x="280" y="150" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 4</text>
+<text x="280" y="174" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">139.4 kPa</text>
+<path d="M280 185L490 185" stroke="#dedad0" fill="none"/>
+<rect x="280" y="182" width="195.2" height="6" fill="#1d4e5f"/>
+<path d="M24 195L516 195" stroke="#dedad0" fill="none"/>
+<text x="24" y="219" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Peak measured boost</text>
+<text x="24" y="245" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 3</text>
+<text x="24" y="269" fill="#636059" font-size="20" font-weight="650" text-anchor="start">134.9 kPa</text>
+<path d="M24 280L234 280" stroke="#dedad0" fill="none"/>
+<rect x="24" y="277" width="188.9" height="6" fill="#636059"/>
+<text x="280" y="245" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 4</text>
+<text x="280" y="269" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">133.4 kPa</text>
+<path d="M280 280L490 280" stroke="#dedad0" fill="none"/>
+<rect x="280" y="277" width="186.8" height="6" fill="#1d4e5f"/>
+<text x="24" y="302" fill="#636059" font-size="17" font-weight="400" text-anchor="start">At matched intake temperatures: +12–13.4 kPa requested.</text>
+</svg>

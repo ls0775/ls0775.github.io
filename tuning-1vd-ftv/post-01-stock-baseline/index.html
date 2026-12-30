@@ -16,7 +16,7 @@
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
                 <time class="post-date" datetime="2026-12-06">6 December 2026</time>
-                <span class="post-readtime">1 min read</span>
+                <span class="post-readtime">2 min read</span>
                 <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=baseline" data-tag="baseline">baseline</a> <a href="/tuning-1vd-ftv/?tag=touring" data-tag="touring">touring</a> <a href="/tuning-1vd-ftv/?tag=road-testing" data-tag="road-testing">road-testing</a></div>
             </aside>
             <div class="post-content">
@@ -28,6 +28,10 @@
 <p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/stage-roadmap.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/stage-roadmap.svg" alt="Roadmap from the stock baseline through Stage 1 Steps 1–5, Stage 2 Step 5a, and Stage 3 Steps 6–7, which have not started." style="max-width: 100%;"></a></p>
 <p dir="auto"><em>The baseline isn't a tune. Stage 1 changes one system at a time; Stage 2 combines what I learned; Stage 3 is still parked.</em></p>
 <p dir="auto">The 1VD-FTV is the 4.5-litre diesel V8 in this LandCruiser 200. Mine has the six-speed automatic, the original turbos, injectors and intercooler, and working exhaust gas recirculation. I wanted it to be nicer to drive while touring or towing, not to chase a peak number. That's the goal, not a claim that every revision is ready for towing.</p>
+<h2 dir="auto">What I use to edit and log</h2>
+<p dir="auto">I tune it in <strong>HP Tuners VCM Editor</strong>, part of VCM Suite 5.2.2. I keep the original calibration untouched, work from a copy of the last accepted revision, and use <strong>VCM Editor Compare</strong> to see exactly which engine or transmission tables changed. <strong>VCM Scanner</strong> is separate: it records what the vehicle actually did on the road.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/vcm-editor-workflow.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/vcm-editor-workflow.svg" alt="Workflow from the saved stock calibration through VCM Editor edits and Compare, then a road log in VCM Scanner." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>The VCM Editor excerpts in the following posts show settings; the charts drawn from VCM Scanner logs show observations. A setting and a logged result are not the same number.</em></p>
 <p dir="auto">I saved the stock calibration and logged warm-up, a warm check across all eight injectors, steady driving and short accelerations. The stock log gave me something to compare: fifth gear could already be selected while the converter was still slipping. It also showed what normal boost tracking looked like on this vehicle before I asked for more. It didn't tell me what would happen on a long climb with a trailer.</p>
 <p dir="auto">My rule for the first stage was simple: change one thing, drive it, read the log alongside what I felt, then decide whether to keep it. The first three steps changed pedal and gearbox behaviour without raising the boost or full-load fuel targets. After that came air, then fuel. I explain what the logs can and can't tell me about heat in <a href="/tuning-1vd-ftv/post-05-boost/">the boost entry</a>. There is no direct pre-turbo exhaust-temperature reading in these tests, which is why the rail-pressure and injection-timing steps are not underway.</p>
                 </article>

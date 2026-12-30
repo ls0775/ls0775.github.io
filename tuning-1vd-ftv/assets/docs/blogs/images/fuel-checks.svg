@@ -1,14 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 278" font-family="system-ui, sans-serif">
-<title>Two runs, one fuel revision</title>
-<rect width="540" height="278" fill="#f6f4ef"/>
-<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">Two runs, one fuel revision</text>
-<text x="24" y="70" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Peak logged fuel (mm³)</text>
-<path d="M24 104L516 104" stroke="#dedad0" fill="none"/>
-<text x="24" y="132" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Ambient temperature</text>
-<text x="24" y="162" fill="#636059" font-size="19" font-weight="400" text-anchor="start">22 Dec: 33 °C</text>
-<text x="280" y="162" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">24 Dec: 14 °C</text>
-<path d="M24 183L516 183" stroke="#dedad0" fill="none"/>
-<text x="24" y="211" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Peak in each log</text>
-<text x="24" y="241" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Hot: 71.6</text>
-<text x="280" y="241" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Cool: 75.8</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" font-family="system-ui, sans-serif">
+<title>How much fuel did the logs show?</title>
+<rect width="540" height="320" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">How much fuel did the logs show?</text>
+<text x="24" y="70" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Peak logged fuel; each test had different conditions</text>
+<path d="M24 100L516 100" stroke="#dedad0" fill="none"/>
+<text x="24" y="124" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">22 Dec · Step 5 at 33 °C</text>
+<text x="24" y="150" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 4 (21 Dec)</text>
+<text x="24" y="174" fill="#636059" font-size="20" font-weight="650" text-anchor="start">69 mm³</text>
+<path d="M24 185L234 185" stroke="#dedad0" fill="none"/>
+<rect x="24" y="182" width="181.1" height="6" fill="#636059"/>
+<text x="280" y="150" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 5</text>
+<text x="280" y="174" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">71.6 mm³</text>
+<path d="M280 185L490 185" stroke="#dedad0" fill="none"/>
+<rect x="280" y="182" width="187.9" height="6" fill="#1d4e5f"/>
+<path d="M24 195L516 195" stroke="#dedad0" fill="none"/>
+<text x="24" y="219" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">24 Dec · Step 5 at 14 °C</text>
+<text x="24" y="245" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 4 (21 Dec)</text>
+<text x="24" y="269" fill="#636059" font-size="20" font-weight="650" text-anchor="start">69 mm³</text>
+<path d="M24 280L234 280" stroke="#dedad0" fill="none"/>
+<rect x="24" y="277" width="181.1" height="6" fill="#636059"/>
+<text x="280" y="245" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 5</text>
+<text x="280" y="269" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">75.8 mm³</text>
+<path d="M280 280L490 280" stroke="#dedad0" fill="none"/>
+<rect x="280" y="277" width="199.0" height="6" fill="#1d4e5f"/>
+<text x="24" y="302" fill="#636059" font-size="17" font-weight="400" text-anchor="start">Both Step 5 logs passed 16 of 16 recorded checks.</text>
 </svg>

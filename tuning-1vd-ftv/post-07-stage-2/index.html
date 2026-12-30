@@ -16,7 +16,7 @@
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
                 <time class="post-date" datetime="2026-12-24">24 December 2026</time>
-                <span class="post-readtime">1 min read</span>
+                <span class="post-readtime">2 min read</span>
                 <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=stage-2" data-tag="stage-2">stage-2</a> <a href="/tuning-1vd-ftv/?tag=acceleration" data-tag="acceleration">acceleration</a> <a href="/tuning-1vd-ftv/?tag=road-testing" data-tag="road-testing">road-testing</a></div>
             </aside>
             <div class="post-content">
@@ -26,9 +26,44 @@
                 <article class="prose">
 <p dir="auto">I kept the earlier changes separate so I could tell which one was responsible when the vehicle behaved differently. Step 5a was where I brought the pieces together: pedal response, how boost builds, when the engine can use the extra fuel, and how the gearbox shifts and holds under load. It's the Stage 2 revision, not the start of Stage 3.</p>
 <p dir="auto">The first recorded Stage 2 test was on a cool, wet day. Fifteen of the sixteen automated checks passed. The remaining watch was a brief throttle input; the longer accelerations tracked the boost request more closely. I recorded no fault codes or unusual noises. The log-based power estimate was higher than Step 5's at the same recorded air pressure, but it's an estimate from road data, not a measured dyno result.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/acceleration-comparison.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/acceleration-comparison.svg" alt="Speed traces for the dry Step 5 launch and wet Stage 2 rollout. They reach 100 km/h in 9.60 and 9.77 seconds respectively using GPS-equivalent speed." style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/stage-2-output.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/stage-2-output.svg" alt="At the same recorded air pressure, the Step 5 and Stage 2 reports estimated peak power at 214.1 and 236.9 kilowatts and peak torque at 643.4 and 676.5 newton-metres, respectively." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>The air pressure matched, but these were different road runs. The figures are virtual dyno estimates, not independently measured engine output.</em></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/acceleration-comparison.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/acceleration-comparison.svg" alt="Speed traces for the dry Step 5 launch and wet Stage 2 rollout. They reach 100 km/h in 9.60 and 9.77 seconds respectively using tyre-corrected vehicle speed." style="max-width: 100%;"></a></p>
 <p dir="auto"><em>GPS-equivalent means vehicle speed corrected against a GPS cruise check, not speed measured directly by GPS during either launch. The dry Step 5 launch and gentle wet Stage 2 rollout aren't like-for-like.</em></p>
 <p dir="auto">Stage 2 remains in the vehicle. I still need a dry daylight smoke check, because rain made it hard to see, and a sea-level run before calling it formally accepted. That doesn't make it ready for sustained heavy uphill towing: the plan calls for a pre-turbo exhaust-temperature probe first.</p>
+<h2 dir="auto">VCM Editor reference</h2>
+<p dir="auto">These are examples from four of the tables revised together, not the whole calibration. The values in this table are settings, not the peaks shown in the road reports.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Table cell</th>
+<th align="right">Before (Step 5)</th>
+<th align="right">After (Stage 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desired Boost Base peak, EGR-off table</td>
+<td align="right">153 kPa gauge</td>
+<td align="right">166 kPa gauge</td>
+</tr>
+<tr>
+<td>Gear-based injection-volume limit at 2,400 rpm</td>
+<td align="right">79.0 mm³</td>
+<td align="right">85.0 mm³</td>
+</tr>
+<tr>
+<td>Driver Demand A – medium pedal slope</td>
+<td align="right">1.582 mm³/%</td>
+<td align="right">1.742 mm³/%</td>
+</tr>
+<tr>
+<td>Normal second-to-third shift, 100% pedal</td>
+<td align="right">1,850 output rpm</td>
+<td align="right">1,750 output rpm</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
 <p dir="auto"><strong>What's next:</strong> Stage 3 is Steps 6 and 7, rail pressure and injection timing. Neither has started. I want an external pre-turbo probe fitted and a stock-reference temperature baseline before either becomes a test.</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
