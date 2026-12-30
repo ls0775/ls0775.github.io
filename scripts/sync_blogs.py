@@ -30,6 +30,7 @@ WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
 LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
 COMPANYDIRECTORS_ROOT = SITE_ROOT / "companydirectors"
+VICTORIAPASS_ROOT = SITE_ROOT / "victoriapass"
 TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
 PDFSCANS_ROOT = SITE_ROOT / "pdfscans-cleanup"
 BLOG_ROOT = SITE_ROOT / "blog"
@@ -227,6 +228,28 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/companydirectors/",
         post_back_label="Company Directors Australia",
         primary_token_env="COMPANYDIRECTORS_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="victoriapass",
+        repo="victoriapass.ls0775.com",
+        branch=os.getenv("VICTORIAPASS_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=VICTORIAPASS_ROOT,
+        url_prefix="/victoriapass",
+        index_page_title="Victoria Pass | ls0775",
+        post_title_suffix="Victoria Pass | ls0775",
+        heading="Victoria Pass",
+        intro_html=(
+            'Notes from building <a href="https://victoriapass.ls0775.com/">Victoria Pass Timelapse</a>, '
+            "a viewer and archive for the NSW Victoria Pass traffic camera."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/victoriapass/",
+        post_back_label="Victoria Pass",
+        primary_token_env="VICTORIAPASS_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         required=False,
     ),

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>From Camera Still to Timelapse | Victoria Pass | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/victoriapass/">&larr; Victoria Pass</a>
+            <span class="topbar-meta">Entry 01</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 01</span>
+                <time class="post-date" datetime="2026-12-30">30 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/victoriapass/?tag=timelapse" data-tag="timelapse">timelapse</a> <a href="/victoriapass/?tag=traffic%20camera" data-tag="traffic camera">traffic camera</a> <a href="/victoriapass/?tag=scheduling" data-tag="scheduling">scheduling</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>From Camera Still to Timelapse</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">A traffic camera is good at answering one question: what does the road look like now? I wanted to see how it had changed over the last hour. Refreshing the camera page only gives you another still, and by the time you want the one from twenty minutes ago, it's gone.</p>
+<p dir="auto">The first <a href="https://victoriapass.ls0775.com/" rel="nofollow">Victoria Pass viewer</a> was small on purpose. A Python script fetched the image and put it in storage. A list of saved frames told the browser what it could play. That was enough to make the first useful control a timeline: start with the last hour, run it through, then stop on the frame you want to look at.</p>
+<p dir="auto">I started with local cron because I could run the same script by hand and then put it on a schedule without changing the viewer. The catch was that the archive depended on the machine running cron. If capture stopped, the next run could pick up the latest image, but it couldn't reconstruct the missing interval. Moving the script to a scheduled Azure job made capture independent of the machine I was working on.</p>
+<p dir="auto">I kept the viewer out of that move. It still reads a frame list and loads images from storage. If I change where the capture job runs again, the player doesn't need to know. And when no new frame comes in, the timeline shows what was actually collected rather than filling in the gap.</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/victoriapass/post-02-daylight-saving-in-the-date-picker/">02 &middot; The Daylight Saving Bug in the Date Picker</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

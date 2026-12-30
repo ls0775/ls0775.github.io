@@ -4,7 +4,7 @@ Personal static site and project notes publishing target.
 
 ## Publishing pipeline
 
-Content is maintained in eight source repositories and synced into this repository as static HTML sharing `/blog/blog.css`:
+Content is maintained in nine source repositories and synced into this repository as static HTML sharing `/blog/blog.css`:
 
 1. **Homelab:** `ls0775/homelab` (`docs/blogs/`) -> published under `homelab/` (`/homelab/`, with `/blog/` redirecting to `/homelab/`)
 2. **OpenShift Local:** `ls0775/OpenShiftLocal` (`docs/blogs/`) -> published under `openshiftlocal/` (`/openshiftlocal/`, with `/blog/openshiftlocal/` redirecting to `/openshiftlocal/`)
@@ -12,8 +12,9 @@ Content is maintained in eight source repositories and synced into this reposito
 4. **Linux Ancestry:** `ls0775/linuxancestry.ls0775.com` (`docs/blogs/`) -> published under `linuxancestry/` (`/linuxancestry/`)
 5. **Follow the Money:** `ls0775/followthemoney.ls0775.com` (`docs/blogs/`) -> published under `followthemoney/` (`/followthemoney/`)
 6. **Company Directors Australia:** `ls0775/companydirectors.ls0775.com` (`docs/blogs/`) -> published under `companydirectors/` (`/companydirectors/`)
-7. **1VD-FTV Tuning:** `ls0775/tuning-1VD-FTV` (`docs/blogs/`) -> published under `tuning-1vd-ftv/` (`/tuning-1vd-ftv/`)
-8. **PDF Scans Cleanup:** `ls0775/pdfscans-cleanup` (`docs/blogs/`) -> published under `pdfscans-cleanup/` (`/pdfscans-cleanup/`)
+7. **Victoria Pass:** `ls0775/victoriapass.ls0775.com` (`docs/blogs/`) -> published under `victoriapass/` (`/victoriapass/`)
+8. **1VD-FTV Tuning:** `ls0775/tuning-1VD-FTV` (`docs/blogs/`) -> published under `tuning-1vd-ftv/` (`/tuning-1vd-ftv/`)
+9. **PDF Scans Cleanup:** `ls0775/pdfscans-cleanup` (`docs/blogs/`) -> published under `pdfscans-cleanup/` (`/pdfscans-cleanup/`)
 
 - Source indexes are parsed from `docs/blogs/README.md` in each repository.
 - Future-dated posts remain unpublished until `publish_date <= today`.
@@ -25,7 +26,7 @@ Content is maintained in eight source repositories and synced into this reposito
 python3 scripts/sync_blogs.py
 ```
 
-Locally, `sync_blogs.py` falls back to `gh auth token` when token env vars are not set. Branch overrides (`HOMELAB_REF`, `OPENSHIFTLOCAL_REF`, `WHERETOLIVE_REF`, `LINUXANCESTRY_REF`, `FOLLOWTHEMONEY_REF`, `COMPANYDIRECTORS_REF`, `TUNING_1VD_REF`, `PDFSCANS_REF`) can be used to preview unmerged branches.
+Locally, `sync_blogs.py` falls back to `gh auth token` when token env vars are not set. Branch overrides (`HOMELAB_REF`, `OPENSHIFTLOCAL_REF`, `WHERETOLIVE_REF`, `LINUXANCESTRY_REF`, `FOLLOWTHEMONEY_REF`, `COMPANYDIRECTORS_REF`, `VICTORIAPASS_REF`, `TUNING_1VD_REF`, `PDFSCANS_REF`) can be used to preview unmerged branches.
 
 ### Automated sync
 
@@ -36,7 +37,7 @@ GitHub Actions workflow `.github/workflows/sync-blogs.yml` runs:
 
 Concurrent dispatches serialize under the `sync-blogs` concurrency group (`cancel-in-progress: false`) so back-to-back pushes never lose updates.
 
-If generated output changes (including new posts and images under `homelab/`, `openshiftlocal/`, `wheretolive/`, `linuxancestry/`, `followthemoney/`, `companydirectors/`, `tuning-1vd-ftv/`, `pdfscans-cleanup/`, and `blog/`), it commits and pushes updates automatically.
+If generated output changes (including new posts and images under `homelab/`, `openshiftlocal/`, `wheretolive/`, `linuxancestry/`, `followthemoney/`, `companydirectors/`, `victoriapass/`, `tuning-1vd-ftv/`, `pdfscans-cleanup/`, and `blog/`), it commits and pushes updates automatically.
 
 ### Required secrets
 
@@ -53,5 +54,6 @@ Set repository secrets on `ls0775/ls0775.github.io` with `Contents: Read-only` a
 - `WHERETOLIVE_REPO_TOKEN` — dedicated PAT with read access to `ls0775/wheretolive.ls0775.com` (optional if `HOMELAB_REPO_TOKEN` covers it)
 - `FOLLOWTHEMONEY_REPO_TOKEN` — dedicated PAT with read access to `ls0775/followthemoney.ls0775.com` (optional if `HOMELAB_REPO_TOKEN` covers it)
 - `COMPANYDIRECTORS_REPO_TOKEN` — dedicated PAT with read access to `ls0775/companydirectors.ls0775.com` (optional if `HOMELAB_REPO_TOKEN` covers it)
+- `VICTORIAPASS_REPO_TOKEN` — optional read-only override for `ls0775/victoriapass.ls0775.com`; the scheduled sync uses the shared `HOMELAB_REPO_TOKEN` when unset
 - `TUNING_1VD_REPO_TOKEN` — dedicated PAT with read access to `ls0775/tuning-1VD-FTV` (optional if `HOMELAB_REPO_TOKEN` covers it)
 - `PDFSCANS_REPO_TOKEN` — dedicated PAT with read access to `ls0775/pdfscans-cleanup` (optional if `HOMELAB_REPO_TOKEN` covers it)
