@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Shipping a Simulator Without a Backend | Budget Gov AU | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/budgetgovau/">&larr; Budget Gov AU</a>
+            <span class="topbar-meta">Entry 06</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 06</span>
+                <time class="post-date" datetime="2026-12-30">30 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/budgetgovau/?tag=federal-budget" data-tag="federal-budget">federal-budget</a> <a href="/budgetgovau/?tag=deployment" data-tag="deployment">deployment</a> <a href="/budgetgovau/?tag=privacy" data-tag="privacy">privacy</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Shipping a Simulator Without a Backend</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">I didn't need the slider to ask a server what happens next. The data is published, the arithmetic is deterministic, and a result can be drawn right where someone is using it. Sending every change over the network would add something to deploy and maintain without helping the reader understand the number.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/budgetgovau/assets/docs/blogs/images/build-and-browser.svg"><img src="/budgetgovau/assets/docs/blogs/images/build-and-browser.svg" alt="Deployment diagram showing official tables and checked-in data passing through build and test checks into Azure Static Web Apps, then the browser performing slider calculations and rendering charts and result cards." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>CI verifies and ships files. The browser does the work that depends on a reader's choices.</em></p>
+<p dir="auto">The important split is between preparing the data and using it. The extraction script and versioned dataset give me a place to work through a new budget release. GitHub Actions checks the Python tooling, runs TypeScript and budget-engine tests, builds the static files, and exercises the layout in a browser at different screen sizes. Those checks belong before deployment, not in a request made by somebody moving a slider.</p>
+<p dir="auto">Azure Static Web Apps serves the built site. Setting up the public address was separate from making the calculator work: the deployment workflow targets the static app, and <code class="notranslate">budgetgovau.ls0775.com</code> points to it via DNS so Azure can validate the custom domain and issue its certificate. None of that needs a public API.</p>
+<p dir="auto">The trade-off is that a new Treasury release doesn't appear in the app just because a spreadsheet went live. I have to update the dataset, reconcile it and ship it. That's a useful pause: I'd rather have an explicit release boundary than have the starting figures change before I've checked what they mean.</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/budgetgovau/post-05-a-prime-minister-match-is-not-a-forecast/">05 &middot; A Prime Minister Match Is Not a Forecast</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

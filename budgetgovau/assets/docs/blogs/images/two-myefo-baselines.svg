@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 345" font-family="system-ui, sans-serif">
+  <title>Two MYEFO releases, two starting points</title>
+  <path fill="#f6f4ef" d="M0 0h640v345H0z"/>
+  <g fill="#1c1b18">
+    <text x="24" y="44" font-size="27" font-weight="650">Two MYEFO releases</text>
+    <path d="M32 88H608M24 191H616M24 301H616" fill="none" stroke="#b2ada1"/>
+    <circle cx="32" cy="88" r="6" fill="#636059"/>
+    <circle cx="342" cy="88" r="6" fill="#1d4e5f"/>
+    <text x="24" y="124" font-size="20" font-weight="650">17 December 2025</text>
+    <text x="334" y="124" font-size="20" font-weight="650">11 December 2026</text>
+    <text x="24" y="153" font-size="18" fill="#636059">Original: 2025–26 MYEFO</text>
+    <text x="334" y="153" font-size="18" fill="#1d4e5f">Budget Gov AU: 2026–27 MYEFO</text>
+    <text x="24" y="224" font-size="19" font-weight="650">Budget Gov AU's starting ledger</text>
+    <g font-size="19" fill="#636059">
+      <text x="24" y="283">Cash receipts</text>
+      <text x="225" y="283">Cash payments</text>
+      <text x="435" y="283">Cash deficit</text>
+    </g>
+    <g font-size="24" font-weight="650">
+      <text x="24" y="257">$806.9bn</text>
+      <text x="225" y="257">$832.0bn</text>
+      <text x="435" y="257">$25.1bn</text>
+    </g>
+    <text x="24" y="328" font-size="17" fill="#636059">Source: 2026–27 MYEFO, Part 3, Table 3.1</text>
+  </g>
+</svg>

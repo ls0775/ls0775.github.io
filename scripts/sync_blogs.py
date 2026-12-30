@@ -31,6 +31,7 @@ LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
 COMPANYDIRECTORS_ROOT = SITE_ROOT / "companydirectors"
 VICTORIAPASS_ROOT = SITE_ROOT / "victoriapass"
+BUDGETGOVAU_ROOT = SITE_ROOT / "budgetgovau"
 TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
 PDFSCANS_ROOT = SITE_ROOT / "pdfscans-cleanup"
 BLOG_ROOT = SITE_ROOT / "blog"
@@ -250,6 +251,28 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_back_href="/victoriapass/",
         post_back_label="Victoria Pass",
         primary_token_env="VICTORIAPASS_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        required=False,
+    ),
+    BlogSeries(
+        slug_id="budgetgovau",
+        repo="budgetgovau.ls0775.com",
+        branch=os.getenv("BUDGETGOVAU_REF", "main"),
+        source_blog_root="docs/blogs",
+        output_dir=BUDGETGOVAU_ROOT,
+        url_prefix="/budgetgovau",
+        index_page_title="Budget Gov AU | ls0775",
+        post_title_suffix="Budget Gov AU | ls0775",
+        heading="Budget Gov AU",
+        intro_html=(
+            'Notes from building <a href="https://budgetgovau.ls0775.com/">Budget Gov AU</a>, '
+            "an Australian federal budget simulator based on the 2026–27 MYEFO."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/budgetgovau/",
+        post_back_label="Budget Gov AU",
+        primary_token_env="BUDGETGOVAU_REPO_TOKEN",
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         required=False,
     ),

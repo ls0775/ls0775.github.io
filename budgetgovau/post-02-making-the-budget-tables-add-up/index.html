@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Making the Budget Tables Add Up | Budget Gov AU | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/budgetgovau/">&larr; Budget Gov AU</a>
+            <span class="topbar-meta">Entry 02</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 02</span>
+                <time class="post-date" datetime="2026-12-30">30 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/budgetgovau/?tag=federal-budget" data-tag="federal-budget">federal-budget</a> <a href="/budgetgovau/?tag=accounting" data-tag="accounting">accounting</a> <a href="/budgetgovau/?tag=data-quality" data-tag="data-quality">data-quality</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Making the Budget Tables Add Up</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">The first check I wanted was one I could explain without opening the code: do the receipts I'm charting add up to the receipts on the front page? A chart can look convincing even when it quietly omits a line or counts something twice. I didn't want to find that out by eyeballing the bars after each release.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/budgetgovau/assets/docs/blogs/images/receipts-reconciliation.svg"><img src="/budgetgovau/assets/docs/blogs/images/receipts-reconciliation.svg" alt="Diagram tracing the official cash receipts table through normalisation into a versioned dataset, then comparing the grouped total with $806.9bn in headline receipts." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>The app checks a grouped total against the separately reported headline. Keeping the source table with each figure makes a mismatch easier to investigate.</em></p>
+<p dir="auto">I use the MYEFO as the first source. The extraction step pulls figures from the published documents and spreadsheets into a directory for that release. Where MYEFO only gives a function total, the detail can come from the May Budget papers. If a lever needs an operating figure, such as the single age pension rate, that can come from the agency responsible for it. Those are three different jobs, and a source reference should make it clear which one a figure is doing.</p>
+<p dir="auto">There's a trap in putting policy levers and accounting totals next to each other. Capital gains tax, for example, is already collected through income tax. I can put a capital gains tax lever in front of a reader without pretending that the memo figure is a new bucket of receipts. On the spending side, I keep the accrual composition total separate from headline cash payments rather than making one balance against the other.</p>
+<p dir="auto">The tests check the published headline values, the receipts and expenses totals on their own accounting bases, and whether the source references resolve to official government domains. That doesn't prove every policy lever is a good estimate. It does mean that replacing the source release isn't just a matter of swapping a file and hoping the chart still looks plausible.</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/budgetgovau/post-01-which-budget-numbers-go-on-the-front-page/">01 &middot; Which Budget Numbers Go on the Front Page?</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/budgetgovau/post-03-what-a-slider-cant-tell-you/">03 &middot; What a Slider Can&#x27;t Tell You</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
