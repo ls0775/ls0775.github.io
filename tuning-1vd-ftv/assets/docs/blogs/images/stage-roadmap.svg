@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 355" font-family="system-ui, sans-serif">
+<title>The tuning plan</title>
+<rect width="540" height="355" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">The tuning plan</text>
+<path d="M32 86L32 304" stroke="#636059" fill="none"/>
+<circle cx="32" cy="86" r="5" fill="#1d4e5f"/>
+<text x="52" y="92" fill="#1d4e5f" font-size="21" font-weight="650" text-anchor="start">Stock baseline</text>
+<text x="52" y="119" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Completed before any changes</text>
+<circle cx="32" cy="158" r="5" fill="#1d4e5f"/>
+<text x="52" y="164" fill="#1d4e5f" font-size="21" font-weight="650" text-anchor="start">Stage 1 · Steps 1–5</text>
+<text x="52" y="191" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Pedal, lockup, shifts, boost, then fuel</text>
+<circle cx="32" cy="230" r="5" fill="#1d4e5f"/>
+<text x="52" y="236" fill="#1d4e5f" font-size="21" font-weight="650" text-anchor="start">Stage 2 · Step 5a</text>
+<text x="52" y="263" fill="#636059" font-size="19" font-weight="400" text-anchor="start">In the vehicle; final checks pending</text>
+<circle cx="32" cy="302" r="5" fill="#636059"/>
+<text x="52" y="308" fill="#636059" font-size="21" font-weight="650" text-anchor="start">Stage 3 · Steps 6–7</text>
+<text x="52" y="335" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Not started; needs an exhaust temp probe</text>
+</svg>

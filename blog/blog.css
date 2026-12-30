@@ -307,6 +307,7 @@ summary:focus-visible {
 
 .post-list li:first-child { border-top: 0; }
 .post-list li[hidden] { display: none; }
+.post-list--reading-order li { grid-template-columns: minmax(0, 1fr); }
 
 .post-num {
     font-family: var(--font-mono);

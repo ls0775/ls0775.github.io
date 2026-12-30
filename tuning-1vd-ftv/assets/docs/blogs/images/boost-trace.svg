@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 406" font-family="system-ui, sans-serif">
+<title>Did the boost follow the request?</title>
+<rect width="540" height="406" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">Did the boost follow the request?</text>
+<text x="24" y="70" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Intake pressure (kPa absolute) · one 9 Dec run</text>
+<path d="M65 298.0L508 298.0" stroke="#dedad0" fill="none"/>
+<text x="54" y="304.0" fill="#636059" font-size="17" font-weight="400" text-anchor="end">100</text>
+<path d="M65 233.3L508 233.3" stroke="#dedad0" fill="none"/>
+<text x="54" y="239.3" fill="#636059" font-size="17" font-weight="400" text-anchor="end">150</text>
+<path d="M65 168.7L508 168.7" stroke="#dedad0" fill="none"/>
+<text x="54" y="174.7" fill="#636059" font-size="17" font-weight="400" text-anchor="end">200</text>
+<path d="M65 104.0L508 104.0" stroke="#dedad0" fill="none"/>
+<text x="54" y="110.0" fill="#636059" font-size="17" font-weight="400" text-anchor="end">250</text>
+<text x="65.0" y="323" fill="#636059" font-size="17" font-weight="400" text-anchor="middle">-1</text>
+<text x="175.8" y="323" fill="#636059" font-size="17" font-weight="400" text-anchor="middle">0</text>
+<text x="286.5" y="323" fill="#636059" font-size="17" font-weight="400" text-anchor="middle">1</text>
+<text x="397.2" y="323" fill="#636059" font-size="17" font-weight="400" text-anchor="middle">2</text>
+<text x="508.0" y="323" fill="#636059" font-size="17" font-weight="400" text-anchor="middle">3</text>
+<text x="286" y="350" fill="#636059" font-size="18" font-weight="400" text-anchor="middle">Elapsed time (s)</text>
+<polyline points="67.2,265.0 73.9,258.5 80.5,257.0 86.0,250.4 92.7,248.4 99.3,243.9 104.9,239.8 111.5,234.2 119.3,226.1 124.8,224.6 131.4,216.3 139.2,211.8 144.7,205.0 151.4,199.6 156.9,193.6 163.6,179.0 169.1,177.1 175.8,164.4 182.4,161.7 187.9,153.0 194.6,150.8 201.2,146.6 206.8,145.8 213.4,144.9 220.0,143.3 225.6,142.9 232.2,140.1 238.9,139.5 245.5,138.4 252.2,136.8 258.8,136.8 265.5,136.8 273.2,136.8 278.7,136.8 285.4,136.0 290.9,135.2 297.6,135.2 304.2,135.0 309.8,133.6 316.4,133.3 321.9,131.9 328.6,131.9 335.2,131.9 341.9,133.6 348.5,133.6 354.1,133.6 360.7,133.9 367.3,135.2 374.0,137.6 379.5,141.7 386.2,154.7 393.9,158.6 399.5,183.9 406.1,190.4 413.9,211.5 420.5,221.7 426.0,232.6 432.7,243.9 438.2,244.9 443.8,252.0 451.5,253.2 459.3,256.9 464.8,258.5 470.3,260.2" stroke="#1d4e5f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M24 380h28" stroke="#1d4e5f" stroke-width="3"/>
+<text x="60" y="386" fill="#1d4e5f" font-size="17" font-weight="400" text-anchor="start">Measured</text>
+<polyline points="67.2,208.1 73.9,205.1 80.5,201.5 86.0,195.0 92.7,194.0 99.3,187.3 104.9,183.7 111.5,172.8 119.3,166.2 124.8,159.0 131.4,144.2 139.2,140.1 144.7,129.2 151.4,127.8 156.9,125.4 163.6,125.0 169.1,124.6 175.8,124.3 182.4,124.3 187.9,124.5 194.6,124.5 201.2,124.8 206.8,124.9 213.4,125.0 220.0,125.1 225.6,125.1 232.2,125.3 238.9,125.4 245.5,125.7 252.2,125.8 258.8,126.1 265.5,126.6 273.2,126.6 278.7,126.9 285.4,127.0 290.9,127.2 297.6,127.4 304.2,127.6 309.8,127.8 316.4,128.0 321.9,128.5 328.6,128.5 335.2,129.0 341.9,130.3 348.5,133.0 354.1,133.3 360.7,133.6 367.3,133.7 374.0,144.9 379.5,196.2 386.2,210.5 393.9,240.4 399.5,250.0 406.1,261.9 413.9,268.2 420.5,270.4 426.0,277.7 432.7,280.2 438.2,284.6 443.8,285.6 451.5,287.4 459.3,290.0 464.8,290.5 470.3,292.0" stroke="#636059" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M282 380h28" stroke="#636059" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="318" y="386" fill="#636059" font-size="17" font-weight="400" text-anchor="start">Requested</text>
+</svg>

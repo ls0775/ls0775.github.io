@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 436" font-family="system-ui, sans-serif">
+<title>What changed at the pedal?</title>
+<rect width="540" height="436" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">What changed at the pedal?</text>
+<text x="24" y="70" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Median logged fuel (mm³)</text>
+<path d="M24 104L516 104" stroke="#dedad0" fill="none"/>
+<text x="24" y="132" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">10–20% pedal · 1,400–1,800 rpm</text>
+<text x="24" y="162" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Stock: 16.8</text>
+<text x="280" y="162" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 1: 17.7</text>
+<path d="M24 183L516 183" stroke="#dedad0" fill="none"/>
+<text x="24" y="211" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">30–40% pedal · 1,400–1,800 rpm</text>
+<text x="24" y="241" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Stock: 32</text>
+<text x="280" y="241" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 1: 36.6</text>
+<path d="M24 262L516 262" stroke="#dedad0" fill="none"/>
+<text x="24" y="290" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">40–50% pedal · 1,400–1,800 rpm</text>
+<text x="24" y="320" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Stock: 36.5</text>
+<text x="280" y="320" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 1: 41.5</text>
+<path d="M24 341L516 341" stroke="#dedad0" fill="none"/>
+<text x="24" y="369" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">90–100% pedal · 3,400–4,500 rpm</text>
+<text x="24" y="399" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Stock: 63.1</text>
+<text x="280" y="399" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 1: 63.2</text>
+</svg>

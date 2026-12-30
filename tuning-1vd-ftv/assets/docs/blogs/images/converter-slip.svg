@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 278" font-family="system-ui, sans-serif">
+<title>How much did fifth gear slip?</title>
+<rect width="540" height="278" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">How much did fifth gear slip?</text>
+<text x="24" y="70" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Median slip, by converter state</text>
+<path d="M24 104L516 104" stroke="#dedad0" fill="none"/>
+<text x="24" y="132" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Partially locked</text>
+<text x="24" y="162" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Step 1: 125 rpm</text>
+<text x="280" y="162" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 2: 82 rpm</text>
+<path d="M24 183L516 183" stroke="#dedad0" fill="none"/>
+<text x="24" y="211" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Fully locked</text>
+<text x="24" y="241" fill="#636059" font-size="19" font-weight="400" text-anchor="start">Step 1: not observed</text>
+<text x="280" y="241" fill="#1d4e5f" font-size="19" font-weight="650" text-anchor="start">Step 2: 0 rpm</text>
+</svg>
