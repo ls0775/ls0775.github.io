@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Getting an MP4 Out of a Pile of JPEGs | Victoria Pass | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/victoriapass/">&larr; Victoria Pass</a>
+            <span class="topbar-meta">Entry 03</span>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <span class="meta-kicker">Entry 03</span>
+                <time class="post-date" datetime="2026-12-30">30 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/victoriapass/?tag=video-export" data-tag="video-export">video-export</a> <a href="/victoriapass/?tag=ffmpeg" data-tag="ffmpeg">ffmpeg</a> <a href="/victoriapass/?tag=browser" data-tag="browser">browser</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Getting an MP4 Out of a Pile of JPEGs</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">The viewer could already play a timelapse. I wanted to take the same range, save it, and open it somewhere else. Getting a download button to produce a file turned out to be a different problem from getting that file to play where I wanted it to.</p>
+<p dir="auto">I tried WebM first and spent time on codec selection, how the frames were drawn, and whether the browser actually downloaded the result. I tried animated GIF as a compatibility workaround. In the end I settled on MP4 and kept the encoding in the browser with FFmpeg. The capture job still only stores images; asking for a clip doesn't create a job on the server.</p>
+<p dir="auto">One of the less obvious bugs was a missing frame halfway through a clip. If I numbered the files by their original position, a failed image load left a gap in the sequence handed to FFmpeg. That could end the clip early. Now I number only the frames that load successfully. I also keep the canvas dimensions even for the encoder, check that FFmpeg actually succeeded, and clear its temporary files before the next attempt. Otherwise a previous export can make a failed one look as though it worked.</p>
+<p dir="auto">I wanted the clip to use the camera image dimensions rather than the size of the player on the page. There is still a trade-off: encoding a long range takes work on the viewer's device. But the exported file doesn't have to inherit the compromises I made to fit a timeline and controls on a phone screen.</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous</span>
+                    <a class="post-nav-title" href="/victoriapass/post-02-daylight-saving-in-the-date-picker/">02 &middot; The Daylight Saving Bug in the Date Picker</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next &rarr;</span>
+                    <a class="post-nav-title" href="/victoriapass/post-04-archiving-frames-without-losing-them/">04 &middot; Archiving Frames Without Losing Them</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
