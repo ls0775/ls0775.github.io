@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 530" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg17" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="530" rx="14" fill="url(#bg17)"/>
+  <rect x="1" y="1" width="918" height="528" rx="13" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="40" y="46" fill="#f8fafc" font-size="22" font-weight="700">Full Collapse — Phase 0 → Phase 1 → Phase 2 → Phase 4</text>
+  <text x="40" y="70" fill="#94a3b8" font-size="13">k3s cluster surface area after moving core services to RHEL 10.3 infra-01 (measured 2026-12-20)</text>
+
+  <!-- Legend -->
+  <rect x="500" y="34" width="12" height="12" rx="2" fill="#ef4444"/>
+  <text x="518" y="45" fill="#cbd5e1" font-size="11">P0</text>
+  <rect x="550" y="34" width="12" height="12" rx="2" fill="#f59e0b"/>
+  <text x="568" y="45" fill="#cbd5e1" font-size="11">P1</text>
+  <rect x="600" y="34" width="12" height="12" rx="2" fill="#38bdf8"/>
+  <text x="618" y="45" fill="#cbd5e1" font-size="11">P2</text>
+  <rect x="650" y="34" width="12" height="12" rx="2" fill="#10b981"/>
+  <text x="668" y="45" fill="#cbd5e1" font-size="11">P4 (Final)</text>
+
+  <line x1="40" y1="88" x2="880" y2="88" stroke="#334155" stroke-width="1"/>
+
+  <!-- Row 1: Webhooks 83 -> 15 -> 12 -> 0 (-100%) -->
+  <text x="40" y="130" fill="#e2e8f0" font-size="13" font-weight="600">Admission Webhooks</text>
+  <rect x="240" y="110" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="120" width="94" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="130" width="75" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="140" width="4" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="118" fill="#fca5a5" font-size="10">83</text>
+  <text x="252" y="148" fill="#6ee7b7" font-size="10" font-weight="700">0</text>
+  <rect x="802" y="118" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="133" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-100%</text>
+
+  <!-- Row 2: PVCs 12 -> 11 -> 5 -> 0 (-100%) -->
+  <text x="40" y="186" fill="#e2e8f0" font-size="13" font-weight="600">PVCs Bound</text>
+  <rect x="240" y="166" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="176" width="477" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="186" width="217" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="196" width="4" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="174" fill="#fca5a5" font-size="10">12</text>
+  <text x="252" y="204" fill="#6ee7b7" font-size="10" font-weight="700">0</text>
+  <rect x="802" y="174" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="189" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-100%</text>
+
+  <!-- Row 3: Pods 86 -> 64 -> 42 -> 10 (-88.4%) -->
+  <text x="40" y="242" fill="#e2e8f0" font-size="13" font-weight="600">Cluster Pods</text>
+  <rect x="240" y="222" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="232" width="387" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="242" width="254" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="252" width="60" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="230" fill="#fca5a5" font-size="10">86</text>
+  <text x="308" y="260" fill="#6ee7b7" font-size="10" font-weight="700">10</text>
+  <rect x="802" y="230" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="245" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-88.4%</text>
+
+  <!-- Row 4: Namespaces 30 -> 11 -> 8 -> 4 (-86.7%) -->
+  <text x="40" y="298" fill="#e2e8f0" font-size="13" font-weight="600">Namespaces</text>
+  <rect x="240" y="278" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="288" width="191" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="298" width="139" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="308" width="69" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="286" fill="#fca5a5" font-size="10">30</text>
+  <text x="317" y="316" fill="#6ee7b7" font-size="10" font-weight="700">4</text>
+  <rect x="802" y="286" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="301" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-86.7%</text>
+
+  <!-- Row 5: Helm Releases 18 -> 10 -> 6 -> 3 (-83.3%) -->
+  <text x="40" y="354" fill="#e2e8f0" font-size="13" font-weight="600">Helm Releases</text>
+  <rect x="240" y="334" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="344" width="289" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="354" width="173" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="364" width="87" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="342" fill="#fca5a5" font-size="10">18</text>
+  <text x="335" y="372" fill="#6ee7b7" font-size="10" font-weight="700">3 (k3s only)</text>
+  <rect x="802" y="342" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="357" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-83.3%</text>
+
+  <!-- Row 6: CRDs 198 -> 96 -> 68 -> 39 (-80.3%, 0 user CRDs) -->
+  <text x="40" y="410" fill="#e2e8f0" font-size="13" font-weight="600">CRDs Installed</text>
+  <rect x="240" y="390" width="520" height="8" rx="2" fill="#ef4444"/>
+  <rect x="240" y="400" width="252" height="8" rx="2" fill="#f59e0b"/>
+  <rect x="240" y="410" width="179" height="8" rx="2" fill="#38bdf8"/>
+  <rect x="240" y="420" width="102" height="8" rx="2" fill="#10b981"/>
+  <text x="768" y="398" fill="#fca5a5" font-size="10">198</text>
+  <text x="350" y="428" fill="#6ee7b7" font-size="10" font-weight="700">39 (0 user CRDs)</text>
+  <rect x="802" y="398" width="78" height="22" rx="11" fill="#064e3b"/>
+  <text x="841" y="413" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">-80.3%</text>
+
+  <!-- Footer -->
+  <rect x="40" y="458" width="840" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="460" y="478" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">k3s Live CPU: <tspan fill="#fca5a5">1,125m</tspan> → <tspan fill="#6ee7b7">430m (-61.8%)</tspan> · Live RAM: <tspan fill="#fca5a5">22.52 GiB</tspan> → <tspan fill="#6ee7b7">13.49 GiB (-9.03 GiB)</tspan> · Peak Node Mem: <tspan fill="#6ee7b7">60% → 34%</tspan></text>
+  <text x="460" y="495" text-anchor="middle" fill="#94a3b8" font-size="11">pve01 CPU temp: 72°C → 55°C (-17°C!) · pve02 CPU temp: 71°C → 65°C (-6°C) · Zero user operators remaining inside k3s</text>
+</svg>

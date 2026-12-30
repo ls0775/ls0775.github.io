@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="barBefore" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="barAfter" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="560" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="918" height="558" rx="13" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="48" fill="#f8fafc" font-size="22" font-weight="700">Homelab Simplification — Phase 1 Measured Impact</text>
+  <text x="40" y="72" fill="#94a3b8" font-size="13">Measured 2026-12-20 before and after pruning AWX, Rancher (+5 companion charts), Headlamp, Descheduler, and idle Ceph</text>
+
+  <!-- Legend -->
+  <rect x="650" y="34" width="14" height="14" rx="3" fill="url(#barBefore)"/>
+  <text x="670" y="46" fill="#cbd5e1" font-size="12">Phase 0 Baseline</text>
+  <rect x="780" y="34" width="14" height="14" rx="3" fill="url(#barAfter)"/>
+  <text x="800" y="46" fill="#cbd5e1" font-size="12">After Phase 1</text>
+
+  <line x1="40" y1="90" x2="880" y2="90" stroke="#334155" stroke-width="1"/>
+
+  <!-- Row 1: Admission Webhooks (83 -> 15, -81.9%) -->
+  <text x="40" y="130" fill="#e2e8f0" font-size="14" font-weight="600">Admission Webhooks</text>
+  <text x="40" y="148" fill="#64748b" font-size="11">Validating + Mutating hooks</text>
+  <rect x="260" y="114" width="460" height="18" rx="4" fill="#334155" opacity="0.4"/>
+  <rect x="260" y="114" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="128" fill="#fdba74" font-size="13" font-weight="600">83</text>
+  <rect x="260" y="136" width="83" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="353" y="150" fill="#6ee7b7" font-size="13" font-weight="600">15</text>
+  <rect x="800" y="122" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="138" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-81.9%</text>
+
+  <!-- Row 2: Namespaces (30 -> 11, -63.3%) -->
+  <text x="40" y="188" fill="#e2e8f0" font-size="14" font-weight="600">Namespaces</text>
+  <text x="40" y="206" fill="#64748b" font-size="11">17 Rancher + AWX + Headlamp removed</text>
+  <rect x="260" y="172" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="186" fill="#fdba74" font-size="13" font-weight="600">30</text>
+  <rect x="260" y="194" width="169" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="439" y="208" fill="#6ee7b7" font-size="13" font-weight="600">11</text>
+  <rect x="800" y="180" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="196" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-63.3%</text>
+
+  <!-- Row 3: CRDs (198 -> 96, -51.5%) -->
+  <text x="40" y="246" fill="#e2e8f0" font-size="14" font-weight="600">Custom Resource Defs</text>
+  <text x="40" y="264" fill="#64748b" font-size="11">4 native k3s/helm CRDs preserved</text>
+  <rect x="260" y="230" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="244" fill="#fdba74" font-size="13" font-weight="600">198</text>
+  <rect x="260" y="252" width="223" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="493" y="266" fill="#6ee7b7" font-size="13" font-weight="600">96</text>
+  <rect x="800" y="238" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="254" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-51.5%</text>
+
+  <!-- Row 4: Helm Releases (18 -> 10, -44.4%) -->
+  <text x="40" y="304" fill="#e2e8f0" font-size="14" font-weight="600">Helm Releases</text>
+  <text x="40" y="322" fill="#64748b" font-size="11">Includes Fleet, Turtles, webhook, headlamp</text>
+  <rect x="260" y="288" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="302" fill="#fdba74" font-size="13" font-weight="600">18</text>
+  <rect x="260" y="310" width="256" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="526" y="324" fill="#6ee7b7" font-size="13" font-weight="600">10</text>
+  <rect x="800" y="296" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="312" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-44.4%</text>
+
+  <!-- Row 5: Running Pods (86 -> 64, -25.6%) -->
+  <text x="40" y="362" fill="#e2e8f0" font-size="14" font-weight="600">Cluster Pods</text>
+  <text x="40" y="380" fill="#64748b" font-size="11">All namespaces (kubectl get pods -A)</text>
+  <rect x="260" y="346" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="360" fill="#fdba74" font-size="13" font-weight="600">86</text>
+  <rect x="260" y="368" width="342" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="612" y="382" fill="#6ee7b7" font-size="13" font-weight="600">64</text>
+  <rect x="800" y="354" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="370" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-25.6%</text>
+
+  <!-- Row 6: Live k3s Memory (22.52 -> 20.16 GiB, -10.5%) -->
+  <text x="40" y="420" fill="#e2e8f0" font-size="14" font-weight="600">Live k3s RAM (Guest)</text>
+  <text x="40" y="438" fill="#64748b" font-size="11">Sum of kubectl top nodes (6 VMs)</text>
+  <rect x="260" y="404" width="460" height="18" rx="4" fill="url(#barBefore)"/>
+  <text x="730" y="418" fill="#fdba74" font-size="13" font-weight="600">22.5 GiB</text>
+  <rect x="260" y="426" width="412" height="18" rx="4" fill="url(#barAfter)"/>
+  <text x="682" y="440" fill="#6ee7b7" font-size="13" font-weight="600">20.2 GiB</text>
+  <rect x="800" y="412" width="80" height="24" rx="12" fill="#064e3b"/>
+  <text x="840" y="428" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">-2.4 GiB</text>
+
+  <!-- Bottom Learning Callout Cards -->
+  <rect x="40" y="468" width="265" height="68" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="56" y="491" fill="#38bdf8" font-size="12" font-weight="700">Ceph Daemons Purged</text>
+  <text x="56" y="510" fill="#cbd5e1" font-size="11">3 MON + 3 MGR + 3 crash units -> 0</text>
+  <text x="56" y="525" fill="#94a3b8" font-size="11">Corosync 3/3 quorum untouched</text>
+
+  <rect x="325" y="468" width="270" height="68" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="341" y="491" fill="#fbbf24" font-size="12" font-weight="700">Why etcd Is Still 132 MB</text>
+  <text x="341" y="510" fill="#cbd5e1" font-size="11">BoltDB marks deleted pages free</text>
+  <text x="341" y="525" fill="#94a3b8" font-size="11">Shrinks only after compact + defrag</text>
+
+  <rect x="615" y="468" width="265" height="68" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="631" y="491" fill="#f472b6" font-size="12" font-weight="700">Why PVE RAM Looks Flat</text>
+  <text x="631" y="510" fill="#cbd5e1" font-size="11">pve01/pve02 still allocate 2x10 GiB</text>
+  <text x="631" y="525" fill="#94a3b8" font-size="11">Reclaimed in Phase 5 (6 VMs -> 3)</text>
+</svg>

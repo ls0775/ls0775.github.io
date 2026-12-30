@@ -33,7 +33,7 @@
 <li><strong>Argo CD</strong> ran a full GitOps control plane (controller, server, repo-server, ApplicationSet, Dex, Redis) to manage <strong>two</strong> apps: Homepage and <code class="notranslate">hello-world</code>.</li>
 </ul>
 <p dir="auto">Phase 2 broke all three loops without losing a single surviving secret, dashboard, or HTTPS endpoint.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-15-phase2-cumulative-progress.svg"><img src="./images/post-15-phase2-cumulative-progress.svg" alt="Phase 0 to Phase 2 Cumulative Progress" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-phase2-cumulative-progress.svg"><img src="/homelab/assets/docs/blogs/images/post-15-phase2-cumulative-progress.svg" alt="Phase 0 to Phase 2 Cumulative Progress" style="max-width: 100%;"></a></p>
 <h2 dir="auto">What I was trying to do</h2>
 <p dir="auto">Replace three controller-heavy subsystems with simpler, zero-daemon alternatives while keeping everything currently serving traffic alive:</p>
 <ol dir="auto">
@@ -42,7 +42,7 @@
 <li><strong>Retire Argo CD</strong> — applying plain manifests directly with <code class="notranslate">kubectl apply -f</code> (verified immediately by updating <code class="notranslate">homepage</code> ConfigMap directly after Argo CD exited).</li>
 </ol>
 <h2 dir="auto">Where it got messy</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-15-gc-and-finalizer-traps.svg"><img src="./images/post-15-gc-and-finalizer-traps.svg" alt="Two Safe-Removal Traps Avoided in Phase 2" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg"><img src="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg" alt="Two Safe-Removal Traps Avoided in Phase 2" style="max-width: 100%;"></a></p>
 <h3 dir="auto">Trap 1: <code class="notranslate">ExternalSecret</code> garbage collection (<code class="notranslate">creationPolicy: Owner</code>)</h3>
 <p dir="auto">Both surviving Secrets carried <code class="notranslate">metadata.ownerReferences</code> pointing to their <code class="notranslate">ExternalSecret</code> CR. Simply deleting the <code class="notranslate">ExternalSecret</code> resources (or ESO's CRD) would have triggered Kubernetes garbage collection and wiped <code class="notranslate">cloudflare-api-token</code> and <code class="notranslate">grafana-admin-credentials</code> from the cluster.</p>
 <p dir="auto">Stripping <code class="notranslate">/metadata/ownerReferences</code> via JSON patch <em>before</em> removing ESO turned both Secrets into standalone objects. Afterward, <code class="notranslate">.data</code> keys were verified intact (<code class="notranslate">["api-token"]</code> and <code class="notranslate">["admin-password","admin-user"]</code>).</p>

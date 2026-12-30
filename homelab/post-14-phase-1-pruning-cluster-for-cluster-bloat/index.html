@@ -28,7 +28,7 @@
                 <article class="prose">
 <p dir="auto">When I audited this repository against a simple rule — <em>use the right tool for the right job, and avoid needing a cluster just to run the cluster</em> — the result was blunt. Across six k3s VMs and three Proxmox hosts, I had zero real end-user production workloads in Kubernetes. Outside of Homepage (a bookmark page) and <code class="notranslate">hello-world</code>, everything inside <code class="notranslate">k8s/apps/</code> existed to manage, route, secure, observe, schedule, or automate the cluster itself.</p>
 <p dir="auto">This post covers <strong>Phase 0</strong> (safety net and baseline) and <strong>Phase 1</strong> (removing the heaviest self-management layers) of the move toward a split architecture: a standalone RHEL 10.3 <code class="notranslate">infra-01</code> VM running Docker Compose for Caddy, Prometheus, Grafana, and Homepage, alongside a lean 3-node k3s cluster (one VM per NUC instead of two).</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-14-phase1-architecture-cut.svg"><img src="./images/post-14-phase1-architecture-cut.svg" alt="Phase 1 Architecture Cut" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg"><img src="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg" alt="Phase 1 Architecture Cut" style="max-width: 100%;"></a></p>
 <h2 dir="auto">What I was trying to do</h2>
 <p dir="auto">Before touching a single resource, I wanted a clean <strong>Phase 0 baseline</strong> and a fast rollback path:</p>
 <ul dir="auto">
@@ -65,7 +65,7 @@
 <li><strong>Why Proxmox host RAM still shows <code class="notranslate">20Gi / 23Gi</code>:</strong> Guest memory inside k3s dropped by <strong>2.36 GiB</strong>, yet <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> still report <code class="notranslate">20Gi</code> used. KVM holds each VM's 10 GiB allocation at the hypervisor layer — the hosts won't reclaim that RAM until <strong>Phase 5</strong> collapses 6 VMs down to 3.</li>
 </ul>
 <h2 dir="auto">Where it landed</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-14-phase1-before-after.svg"><img src="./images/post-14-phase1-before-after.svg" alt="Phase 1 Before and After Metrics" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-14-phase1-before-after.svg"><img src="/homelab/assets/docs/blogs/images/post-14-phase1-before-after.svg" alt="Phase 1 Before and After Metrics" style="max-width: 100%;"></a></p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>

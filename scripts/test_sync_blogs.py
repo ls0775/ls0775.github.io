@@ -1,0 +1,79 @@
+import datetime as dt
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import patch
+
+import sync_blogs as sync
+
+
+class BlogImagesTest(unittest.TestCase):
+    def setUp(self):
+        self.series = replace(sync.SERIES_CONFIGS[0], branch="feature/diagrams")
+        self.today = dt.date(2026, 12, 30)
+        self.post = sync.Post(1, "Example", "post-01.md", self.today, "", self.series.url_prefix)
+
+    def test_localizes_relative_and_same_repo_urls_without_changing_external_links(self):
+        rendered = (
+            '<p><a href="./images/flow%20chart.svg#phase"><img alt="CPU &amp; RAM"\n'
+            ' src="https://raw.githubusercontent.com/ls0775/homelab/refs/heads/feature/diagrams/'
+            'docs/blogs/images/flow%20chart.svg#phase"></a></p>\n'
+            '<a href="https://example.com/more"><img src="../screenshots/result.png"></a>\n'
+            '<img src="https://github.com/ls0775/homelab/blob/feature/diagrams/diagrams/overview.svg">\n'
+            '<img src="https://example.com/image.png">\n'
+            '<img src="https://github.com/ls0775/homelab/blob/main/other.svg">\n'
+            '<img src="../../../outside.svg">\n'
+            '<a href="./images/not-embedded.png">Download</a>\n'
+            '<code>&lt;img src="./images/example.png"&gt;</code>'
+        )
+        actual, paths = sync._localize_images(rendered, self.series, self.post)
+        self.assertEqual(paths, {
+            "docs/blogs/images/flow chart.svg", "docs/screenshots/result.png", "diagrams/overview.svg",
+        })
+        flow_url = "/homelab/assets/docs/blogs/images/flow%20chart.svg#phase"
+        self.assertIn(f'<a href="{flow_url}"><img alt="CPU &amp; RAM" src="{flow_url}"></a>', actual)
+        self.assertIn(
+            '<a href="https://example.com/more"><img src="/homelab/assets/docs/screenshots/result.png"></a>',
+            actual,
+        )
+        self.assertIn('<img src="/homelab/assets/diagrams/overview.svg">', actual)
+        self.assertEqual(actual.splitlines()[-5:], rendered.splitlines()[-5:])
+
+    def test_sync_copies_only_published_images_once_and_removes_stale_copies(self):
+        calendar = (
+            "| 1 | [First](./post-01-first.md) | 2026-12-28 |\n"
+            "| 2 | [Second](./post-02-second.md) | 2026-12-29 |\n"
+            "| 3 | [Future](./post-03-future.md) | 2026-12-31 |\n"
+        )
+        binary = b"\x89PNG\r\n\x1a\n\x00\xff"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            series = replace(self.series, output_dir=Path(temp_dir))
+            asset_dir = series.output_dir / "assets/docs/blogs/images"
+            asset_dir.mkdir(parents=True)
+            stale = asset_dir / "unused.png"
+            stale.write_bytes(b"stale")
+            with (
+                patch.object(sync, "_resolve_series_token", return_value=("source-token", True)),
+                patch.object(sync, "_fetch_repo_file", side_effect=[calendar, "First", "Second", "Future"]),
+                patch.object(sync, "_render_markdown", return_value='<img src="images/a%20b.png">') as render,
+                patch.object(sync, "_api_request", return_value=binary) as request,
+            ):
+                sync._sync_series(series, self.today)
+
+            self.assertEqual(render.call_count, 2)
+            request.assert_called_once_with(
+                "source-token",
+                "/repos/ls0775/homelab/contents/docs/blogs/images/a%20b.png?ref=feature%2Fdiagrams",
+                raw=True,
+            )
+            self.assertEqual((asset_dir / "a b.png").read_bytes(), binary)
+            self.assertFalse(stale.exists())
+            for slug in ("post-01-first", "post-02-second"):
+                page = (series.output_dir / slug / "index.html").read_text()
+                self.assertIn('<img src="/homelab/assets/docs/blogs/images/a%20b.png">', page)
+            self.assertFalse((series.output_dir / "post-03-future").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
