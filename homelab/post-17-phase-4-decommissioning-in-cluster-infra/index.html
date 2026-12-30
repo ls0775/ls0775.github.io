@@ -28,7 +28,7 @@
                 <article class="prose">
 <p dir="auto">With <code class="notranslate">infra-01</code> running live on RHEL 10.3 and all six UniFi DNS entries flipped to <code class="notranslate">192.168.99.40</code>, Phase 4 removed the last four redundant in-cluster stacks: <strong>Homepage</strong>, <strong><code class="notranslate">kube-prometheus-stack</code></strong>, <strong><code class="notranslate">cert-manager</code></strong>, and <strong>MetalLB</strong>.</p>
 <p dir="auto">The result is a completely different Kubernetes cluster from where we started this morning: <strong>zero user operators, zero admission webhooks, zero user CRDs, zero PVCs, and just 10 running pods</strong> — while every single user-facing URL continues serving valid Let's Encrypt HTTPS from <code class="notranslate">infra-01</code>.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-17-phase4-collapse.svg"><img src="./images/post-17-phase4-collapse.svg" alt="Full Collapse — Phase 0 to Phase 4" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-17-phase4-collapse.svg"><img src="/homelab/assets/docs/blogs/images/post-17-phase4-collapse.svg" alt="Full Collapse — Phase 0 to Phase 4" style="max-width: 100%;"></a></p>
 <h2 dir="auto">What I was trying to do</h2>
 <p dir="auto">Retire the remaining in-cluster infrastructure cleanly with zero downtime:</p>
 <ol dir="auto">
@@ -37,7 +37,7 @@
 <li><strong>Uninstall Homepage, <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">cert-manager</code>, and MetalLB</strong>, leaving only k3s-bundled system components (<code class="notranslate">coredns</code>, <code class="notranslate">local-path-provisioner</code>, <code class="notranslate">metrics-server</code>, <code class="notranslate">traefik</code>).</li>
 <li><strong>Update <code class="notranslate">scripts/cluster-health-report.sh</code></strong> so it validates the actual hybrid platform (<code class="notranslate">infra-01</code> Podman Quadlets, Traefik NodePort <code class="notranslate">30854</code>, live Caddy TLS, and <code class="notranslate">infra-01</code> Alertmanager/Prometheus APIs).</li>
 </ol>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-17-caddy-to-k3s-edge.svg"><img src="./images/post-17-caddy-to-k3s-edge.svg" alt="New Traffic Flow — Zero MetalLB, Zero cert-manager" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-17-caddy-to-k3s-edge.svg"><img src="/homelab/assets/docs/blogs/images/post-17-caddy-to-k3s-edge.svg" alt="New Traffic Flow — Zero MetalLB, Zero cert-manager" style="max-width: 100%;"></a></p>
 <h2 dir="auto">Where it got messy</h2>
 <p dir="auto">Honestly, almost nothing fought back — Phases 1–3 had already stripped out the tangled parts:</p>
 <ul dir="auto">

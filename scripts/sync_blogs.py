@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync and publish blog series across homelab, OpenShiftLocal, wheretolive, linuxancestry, followthemoney, tuning-1VD-FTV, and pdfscans-cleanup."""
+"""Sync and publish the site's blog series from their source repositories."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 from collections import Counter
 from dataclasses import dataclass, replace
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ OPENSHIFTLOCAL_ROOT = SITE_ROOT / "openshiftlocal"
 WHERETOLIVE_ROOT = SITE_ROOT / "wheretolive"
 LINUXANCESTRY_ROOT = SITE_ROOT / "linuxancestry"
 FOLLOWTHEMONEY_ROOT = SITE_ROOT / "followthemoney"
+COMPANYDIRECTORS_ROOT = SITE_ROOT / "companydirectors"
 TUNING_1VD_ROOT = SITE_ROOT / "tuning-1vd-ftv"
 PDFSCANS_ROOT = SITE_ROOT / "pdfscans-cleanup"
 BLOG_ROOT = SITE_ROOT / "blog"
@@ -41,6 +43,7 @@ TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 TAGS_RE = re.compile(r"^\*\*Tags:\*\*\s*(.+?)\s*$", re.MULTILINE)
 POST_LINK_RE = re.compile(r"\(\./(post-\d{2}[^)]+)\.md\)")
 REL_DOC_LINK_RE = re.compile(r"\]\((\.\./[^)#\s]+)(#[^)\s]+)?\)")
+IMAGE_SUFFIXES = {".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 
 
 @dataclass(frozen=True)
@@ -206,6 +209,28 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         required=False,
     ),
     BlogSeries(
+        slug_id="companydirectors",
+        repo="companydirectors.ls0775.com",
+        branch=os.getenv("COMPANYDIRECTORS_REF", "master"),
+        source_blog_root="docs/blogs",
+        output_dir=COMPANYDIRECTORS_ROOT,
+        url_prefix="/companydirectors",
+        index_page_title="Company Directors Australia | ls0775",
+        post_title_suffix="Company Directors Australia | ls0775",
+        heading="Company Directors Australia",
+        intro_html=(
+            'Notes on <a href="https://companydirectors.ls0775.com/">Company Directors Australia</a>, '
+            "the public record of ASX-listed company boards, and the governance questions it raises."
+        ),
+        index_back_href="/",
+        index_back_label="Home",
+        post_back_href="/companydirectors/",
+        post_back_label="Company Directors Australia",
+        primary_token_env="COMPANYDIRECTORS_REPO_TOKEN",
+        fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
+        required=False,
+    ),
+    BlogSeries(
         slug_id="tuning",
         repo="tuning-1VD-FTV",
         branch=os.getenv("TUNING_1VD_REF", "main"),
@@ -295,6 +320,7 @@ def _api_request(
     *,
     method: str = "GET",
     payload: dict[str, Any] | None = None,
+    raw: bool = False,
 ) -> Any:
     body = None
     if payload is not None:
@@ -305,7 +331,7 @@ def _api_request(
         data=body,
         method=method,
         headers={
-            "Accept": "application/vnd.github+json",
+            "Accept": "application/vnd.github.raw+json" if raw else "application/vnd.github+json",
             "Authorization": f"Bearer {token}",
             "X-GitHub-Api-Version": "2022-11-28",
             "Content-Type": "application/json",
@@ -313,21 +339,26 @@ def _api_request(
     )
     try:
         with urllib.request.urlopen(req) as response:
-            content_type = response.headers.get("Content-Type", "")
             raw_body = response.read()
-            if "application/json" in content_type:
-                return json.loads(raw_body.decode("utf-8"))
+            if raw:
+                return raw_body
+            if "application/json" in response.headers.get("Content-Type", ""):
+                return json.loads(raw_body)
             return raw_body.decode("utf-8")
     except urllib.error.HTTPError as exc:
         details = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"GitHub API {method} {path} failed: {exc.code} {details}") from exc
 
 
-def _fetch_repo_file(token: str, repo: str, branch: str, repo_path: str) -> str:
-    result = _api_request(
-        token,
-        f"/repos/{SOURCE_OWNER}/{repo}/contents/{repo_path}?ref={branch}",
+def _repo_file_endpoint(repo: str, branch: str, repo_path: str) -> str:
+    return (
+        f"/repos/{SOURCE_OWNER}/{repo}/contents/{urllib.parse.quote(repo_path)}"
+        f"?{urllib.parse.urlencode({'ref': branch})}"
     )
+
+
+def _fetch_repo_file(token: str, repo: str, branch: str, repo_path: str) -> str:
+    result = _api_request(token, _repo_file_endpoint(repo, branch, repo_path))
     if result.get("encoding") != "base64":
         raise RuntimeError(f"Unexpected encoding for {repo}/{repo_path}: {result.get('encoding')}")
     raw = base64.b64decode(result["content"])
@@ -344,6 +375,105 @@ def _render_markdown(token: str, repo: str, markdown: str) -> str:
     if not isinstance(result, str):
         raise RuntimeError("Unexpected markdown render response from GitHub API.")
     return result
+
+
+def _repo_image_path(series: BlogSeries, post: Post, url: str) -> str | None:
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return None
+    path = urllib.parse.unquote(parts.path)
+    if parts.scheme or parts.netloc:
+        if parts.scheme not in ("https", "http", ""):
+            return None
+        repo = f"/{SOURCE_OWNER}/{series.repo}"
+        if parts.netloc.lower() == "github.com":
+            prefixes = (f"{repo}/blob/{series.branch}/", f"{repo}/raw/{series.branch}/")
+        elif parts.netloc.lower() == "raw.githubusercontent.com":
+            prefixes = (f"{repo}/{series.branch}/", f"{repo}/refs/heads/{series.branch}/")
+        else:
+            return None
+        prefix = next((prefix for prefix in prefixes if path.startswith(prefix)), None)
+        if prefix is None:
+            return None
+        path = path[len(prefix):]
+    elif path.startswith("/"):
+        path = path.lstrip("/")
+    elif path:
+        post_source = posixpath.join(series.source_blog_root, post.source_filename)
+        path = posixpath.join(posixpath.dirname(post_source), path)
+
+    path = posixpath.normpath(path)
+    if path.startswith(("../", "/")) or "\\" in path or "\0" in path:
+        return None
+    return path if Path(path).suffix.lower() in IMAGE_SUFFIXES else None
+
+
+class _ImageTagParser(HTMLParser):
+    def __init__(self, rendered: str) -> None:
+        super().__init__(convert_charrefs=False)
+        self.line_starts = [0] + [m.end() for m in re.finditer("\n", rendered)]
+        self.tags: list[tuple[int, str, str, list[tuple[str, str | None]]]] = []
+        self.feed(rendered)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("a", "img"):
+            line, column = self.getpos()
+            original = self.get_starttag_text()
+            if original is not None:
+                self.tags.append((self.line_starts[line - 1] + column, original, tag, attrs))
+
+
+def _localize_images(
+    rendered: str, series: BlogSeries, post: Post
+) -> tuple[str, set[str]]:
+    tags = _ImageTagParser(rendered).tags
+    image_paths = {
+        path
+        for _, _, tag, attrs in tags
+        if tag == "img"
+        for name, url in attrs
+        if name == "src" and url and (path := _repo_image_path(series, post, url))
+    }
+    if not image_paths:
+        return rendered, image_paths
+
+    pieces: list[str] = []
+    cursor = 0
+    for offset, original, tag, attrs in tags:
+        target = "src" if tag == "img" else "href"
+        url = dict(attrs).get(target)
+        if not url:
+            continue
+        path = _repo_image_path(series, post, url)
+        if path is None or path not in image_paths:
+            continue
+        parts = urllib.parse.urlsplit(url)
+        local = urllib.parse.urlunsplit(
+            ("", "", f"{series.url_prefix}/assets/{urllib.parse.quote(path)}", parts.query, parts.fragment)
+        )
+        pieces.append(rendered[cursor:offset])
+        attributes = "".join(
+            f" {name}" if value is None
+            else f' {name}="{html.escape(local if name == target else value, quote=True)}"'
+            for name, value in attrs
+        )
+        pieces.append(f"<{tag}{attributes}>")
+        cursor = offset + len(original)
+    pieces.append(rendered[cursor:])
+    return "".join(pieces), image_paths
+
+
+def _write_images(output_dir: Path, images: dict[str, bytes]) -> None:
+    asset_dir = output_dir / "assets"
+    for repo_path, data in images.items():
+        target = asset_dir / repo_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    for target in asset_dir.rglob("*"):
+        if target.is_file() and target.relative_to(asset_dir).as_posix() not in images:
+            target.unlink()
 
 
 def _parse_calendar(readme_markdown: str, repo: str) -> list[tuple[int, str, str, dt.date]]:
@@ -757,7 +887,7 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
             print(
                 f"[WARN] Skipping {series.repo} ({series.branch}): {exc}\n"
                 f"       Configure {series.primary_token_env} (or grant {series.repo} read access) "
-                "and ensure docs/blogs/README.md is merged to main."
+                f"and ensure docs/blogs/README.md is merged to {series.branch}."
             )
             return
         raise
@@ -802,7 +932,6 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
 
     posts.sort(key=lambda p: (p.publish_date, p.number), reverse=True)
     published_slugs = {post.slug for post in posts}
-    _clear_stale_post_dirs(series.output_dir, published_slugs)
 
     chronological = sorted(posts, key=lambda p: (p.number, p.publish_date))
     neighbors: dict[int, tuple[Post | None, Post | None]] = {}
@@ -812,15 +941,24 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
             chronological[idx + 1] if idx + 1 < len(chronological) else None,
         )
 
+    pages: dict[str, str] = {}
+    images: dict[str, bytes] = {}
     for post in posts:
         rendered = _render_markdown(token, series.repo, post.markdown)
+        rendered, image_paths = _localize_images(rendered, series, post)
+        for repo_path in sorted(image_paths - images.keys()):
+            images[repo_path] = _api_request(
+                token, _repo_file_endpoint(series.repo, series.branch, repo_path), raw=True,
+            )
         prev_post, next_post = neighbors[post.number]
-        post_dir = series.output_dir / post.slug
+        pages[post.slug] = _render_post_html(series, post, rendered, prev_post=prev_post, next_post=next_post)
+
+    _write_images(series.output_dir, images)
+    _clear_stale_post_dirs(series.output_dir, published_slugs)
+    for slug, page in pages.items():
+        post_dir = series.output_dir / slug
         post_dir.mkdir(parents=True, exist_ok=True)
-        (post_dir / "index.html").write_text(
-            _render_post_html(series, post, rendered, prev_post=prev_post, next_post=next_post),
-            encoding="utf-8",
-        )
+        (post_dir / "index.html").write_text(page, encoding="utf-8")
 
     (series.output_dir / "index.html").write_text(
         _render_index_html(series, posts),

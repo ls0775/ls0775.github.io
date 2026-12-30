@@ -28,7 +28,7 @@
                 <article class="prose">
 <p dir="auto">After Phases 1 and 2 stripped out AWX, Rancher, Headlamp, Descheduler, Ceph, Garage, Loki, Promtail, ESO, and Argo CD, the remaining problem was architectural: <strong>TLS, monitoring, alerting, and Homepage still lived inside the k3s cluster they observe and front.</strong> If k3s crashed or needed a rebuild, I lost Grafana, alerts, and valid HTTPS at the exact moment I needed them.</p>
 <p dir="auto">Phase 3 moved all of that core infrastructure onto a standalone <strong>RHEL 10.3</strong> VM (<code class="notranslate">infra-01</code>, VM <code class="notranslate">310</code>, <code class="notranslate">192.168.99.40</code>) managed by <strong>Proxmox HA</strong>, <strong>OpenTofu</strong>, <strong>Ansible</strong>, and native <strong>Podman Quadlets</strong> — with <strong>SELinux <code class="notranslate">Enforcing</code></strong> and zero Kubernetes operators or CRDs.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-16-infra01-architecture.svg"><img src="./images/post-16-infra01-architecture.svg" alt="Phase 3 Architecture — Standalone RHEL 10.3 infra-01" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-16-infra01-architecture.svg"><img src="/homelab/assets/docs/blogs/images/post-16-infra01-architecture.svg" alt="Phase 3 Architecture — Standalone RHEL 10.3 infra-01" style="max-width: 100%;"></a></p>
 <h2 dir="auto">What I was trying to do</h2>
 <ol dir="auto">
 <li><strong>Free RAM on <code class="notranslate">pve01</code> before adding a VM:</strong> Drain and gracefully shut down <code class="notranslate">k3s-agent-01</code> (VM <code class="notranslate">302</code>), cutting <code class="notranslate">pve01</code> host memory from <code class="notranslate">20 GiB / 23 GiB</code> down to <code class="notranslate">10 GiB / 23 GiB</code> immediately.</li>
@@ -57,7 +57,7 @@
 <li><code class="notranslate">https://hello.lab.ls0775.com</code> → <strong>HTTP 200</strong> (proxied cleanly from Caddy → k3s Traefik)</li>
 </ul>
 <h2 dir="auto">Where it landed</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./images/post-16-ram-comparison.svg"><img src="./images/post-16-ram-comparison.svg" alt="Measured Memory Win — k3s Stack vs RHEL 10.3 Podman Quadlets" style="max-width: 100%;"></a></p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-16-ram-comparison.svg"><img src="/homelab/assets/docs/blogs/images/post-16-ram-comparison.svg" alt="Measured Memory Win — k3s Stack vs RHEL 10.3 Podman Quadlets" style="max-width: 100%;"></a></p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
