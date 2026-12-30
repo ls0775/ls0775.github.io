@@ -68,6 +68,8 @@ class BlogSeries:
     fallback_token_envs: tuple[str, ...]
     supplemental_posts: tuple[dict[str, Any], ...] = ()
     required: bool = True
+    reading_order: bool = False
+    post_redirects: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -287,8 +289,9 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_title_suffix="1VD-FTV Tuning | ls0775",
         heading="1VD-FTV Tuning",
         intro_html=(
-            "Data-driven ECU and AB60F transmission tuning notes for a pre-DPF 1VD-FTV "
-            "LandCruiser 200 on stock hardware."
+            "A LandCruiser 200 build journal, from the stock road test to Stage 2. "
+            "Start with the baseline, then follow each step in order. "
+            "Dates follow the road-test records in Git."
         ),
         index_back_href="/",
         index_back_label="Home",
@@ -298,6 +301,13 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         fallback_token_envs=("HOMELAB_REPO_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=(),
         required=False,
+        reading_order=True,
+        post_redirects=(
+            ("post-01-building-a-data-driven-tuning-workflow-for-the-1vd-ftv", "post-01-stock-baseline"),
+            ("post-02-dialing-in-the-ab60f-lockup-and-shift-schedules", "post-03-converter-lockup"),
+            ("post-03-monitoring-egr-intake-fouling-and-no-egt-boost-limits", "post-05-boost#user-content-what-the-log-can-tell-me-about-egr-and-heat"),
+            ("post-04-testing-step-4-boost-and-why-i-held-step-5-fueling", "post-05-boost"),
+        ),
     ),
     BlogSeries(
         slug_id="pdfscans",
@@ -766,23 +776,28 @@ def _render_post_html(
 ) -> str:
     tags_html = _render_tags_html(post.tags, series.url_prefix)
     tags_block = f"\n                {tags_html}" if tags_html else ""
+    entry = f"Entry {post.number:02d}"
 
     nav_items: list[str] = []
     if prev_post is not None:
+        label = "Previous step" if series.reading_order else "Previous"
+        prefix = "" if series.reading_order else f"{prev_post.number:02d} &middot; "
         nav_items.append(
             f"""                <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="{prev_post.url}">{prev_post.number:02d} &middot; {html.escape(prev_post.title)}</a>
+                    <span class="post-nav-label">&larr; {label}</span>
+                    <a class="post-nav-title" href="{prev_post.url}">{prefix}{html.escape(prev_post.title)}</a>
                 </div>"""
         )
     else:
         nav_items.append("                <div></div>")
 
     if next_post is not None:
+        label = "Next step" if series.reading_order else "Next"
+        prefix = "" if series.reading_order else f"{next_post.number:02d} &middot; "
         nav_items.append(
             f"""                <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="{next_post.url}">{next_post.number:02d} &middot; {html.escape(next_post.title)}</a>
+                    <span class="post-nav-label">{label} &rarr;</span>
+                    <a class="post-nav-title" href="{next_post.url}">{prefix}{html.escape(next_post.title)}</a>
                 </div>"""
         )
 
@@ -794,13 +809,13 @@ def _render_post_html(
 {nav_body}
                 </nav>"""
 
+    topbar_meta = "" if series.reading_order else f'\n            <span class="topbar-meta">{entry}</span>'
+    rail_meta = "" if series.reading_order else f'\n                <span class="meta-kicker">{entry}</span>'
     content = f"""        <div class="site-topbar">
-            <a class="back-link" href="{series.post_back_href}">&larr; {series.post_back_label}</a>
-            <span class="topbar-meta">Entry {post.number:02d}</span>
+            <a class="back-link" href="{series.post_back_href}">&larr; {series.post_back_label}</a>{topbar_meta}
         </div>
         <div class="post-shell">
-            <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry {post.number:02d}</span>
+            <aside class="post-meta-rail" aria-label="Post details">{rail_meta}
                 <time class="post-date" datetime="{post.publish_date.isoformat()}">{post.date_label}</time>
                 <span class="post-readtime">{post.read_minutes} min read</span>{tags_block}
             </aside>
@@ -877,9 +892,11 @@ def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
         meta_parts = [f'<time datetime="{post.publish_date.isoformat()}">{post.date_label}</time>']
         if tags_html:
             meta_parts.append(tags_html)
+        marker = "" if series.reading_order else (
+            f'\n                    <span class="post-num" aria-hidden="true">{post.number:02d}</span>'
+        )
         item_blocks.append(
-            f"""                <li data-tags="{tags_attr}">
-                    <span class="post-num" aria-hidden="true">{post.number:02d}</span>
+            f"""                <li data-tags="{tags_attr}">{marker}
                     <div class="post-body">
                         <a class="post-title" href="{post.url}">{html.escape(post.title)}</a>
                         <div class="post-meta">{"".join(meta_parts)}</div>
@@ -889,6 +906,7 @@ def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
 
     items = "\n".join(item_blocks)
     entry_label = "entry" if len(posts) == 1 else "entries"
+    list_class = "post-list post-list--reading-order" if series.reading_order else "post-list"
     content = f"""        <div class="site-topbar">
             <a class="back-link" href="{series.index_back_href}">&larr; {series.index_back_label}</a>
             <span class="topbar-meta">{len(posts)} {entry_label}</span>
@@ -902,7 +920,7 @@ def _render_index_html(series: BlogSeries, posts: list[Post]) -> str:
 {filter_block}            </aside>
             <section class="post-list-wrap" aria-label="Posts">
                 <p class="filter-status" aria-live="polite" hidden></p>
-                <ol class="post-list">
+                <ol class="{list_class}">
 {items}
                 </ol>
             </section>
@@ -976,10 +994,12 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
                 for post in posts
             ]
 
-    posts.sort(key=lambda p: (p.publish_date, p.number), reverse=True)
     published_slugs = {post.slug for post in posts}
 
     chronological = sorted(posts, key=lambda p: (p.number, p.publish_date))
+    posts = chronological if series.reading_order else sorted(
+        posts, key=lambda p: (p.publish_date, p.number), reverse=True,
+    )
     neighbors: dict[int, tuple[Post | None, Post | None]] = {}
     for idx, p in enumerate(chronological):
         neighbors[p.number] = (
@@ -999,12 +1019,23 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
         prev_post, next_post = neighbors[post.number]
         pages[post.slug] = _render_post_html(series, post, rendered, prev_post=prev_post, next_post=next_post)
 
+    redirects = {}
+    for old, target in series.post_redirects:
+        slug, separator, fragment = target.partition("#")
+        if old not in published_slugs and slug in published_slugs:
+            redirects[old] = f"{series.url_prefix}/{slug}/{separator}{fragment}"
+
     _write_images(series.output_dir, images)
-    _clear_stale_post_dirs(series.output_dir, published_slugs)
+    _clear_stale_post_dirs(series.output_dir, published_slugs | redirects.keys())
     for slug, page in pages.items():
         post_dir = series.output_dir / slug
         post_dir.mkdir(parents=True, exist_ok=True)
         (post_dir / "index.html").write_text(page, encoding="utf-8")
+
+    for old, destination in redirects.items():
+        _write_redirect_page(
+            series.output_dir / old, series.index_page_title, series.heading, destination,
+        )
 
     (series.output_dir / "index.html").write_text(
         _render_index_html(series, posts),
@@ -1016,7 +1047,7 @@ def _sync_series(series: BlogSeries, today: dt.date) -> None:
 def _write_redirect_page(target_dir: Path, title: str, heading: str, dest_path: str) -> None:
     target_dir.mkdir(parents=True, exist_ok=True)
     _clear_stale_post_dirs(target_dir, set())
-    canonical = f"https://ls0775.github.io{dest_path}"
+    canonical = f"https://ls0775.github.io{dest_path.split('#', 1)[0]}"
     redirect_head = f"""    <meta http-equiv="refresh" content="0; url={dest_path}">
     <link rel="canonical" href="{canonical}">"""
     redirect_body = f"""        <header class="index-header">

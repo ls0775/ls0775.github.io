@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Step 1: A pedal that responds sooner | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <time class="post-date" datetime="2026-12-07">7 December 2026</time>
+                <span class="post-readtime">2 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=pedal-response" data-tag="pedal-response">pedal-response</a> <a href="/tuning-1vd-ftv/?tag=road-testing" data-tag="road-testing">road-testing</a> <a href="/tuning-1vd-ftv/?tag=stage-1" data-tag="stage-1">stage-1</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Step 1: A pedal that responds sooner</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">The first thing I wanted to change was the dead feeling at the start of the pedal. I could press farther than I expected before the vehicle answered, then get more response than I needed. This was a question about everyday driving, not whether the engine could make more at full throttle.</p>
+<h2 dir="auto">First, a warm injector check</h2>
+<p dir="auto">Before touching the pedal map, I wanted a baseline for how evenly all eight cylinders were contributing. I used VCM Scanner to record corrections at warm, settled idle. The corrections show where the engine computer is adding or subtracting fuel to balance the cylinders; they're not a bench test of the injectors. The main comparison was in Park, with a separate loaded-idle check in Drive. The procedure calls for the A/C and other loads to be off so they don't muddy the reading.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/warm-injector-check.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/warm-injector-check.svg" alt="Per-cylinder warm-idle corrections in Park for the stock baseline and Step 1. All eight were within plus or minus 2 cubic millimetres on both checks." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>Stock: 78.9 seconds at 80–81 °C coolant temperature. Step 1: 138.8 seconds at 79–81 °C. The largest absolute correction was 1.80 mm³ before and 1.53 mm³ after; the spread between the lowest and highest cylinder was 3.18 mm³ before and 2.66 mm³ after. Both passed the warm Park check. That's a health check, not evidence the pedal edit improved the injectors.</em></p>
+<h2 dir="auto">Then, the pedal map</h2>
+<p dir="auto">I changed how the engine interprets part of the pedal's travel, without raising the full-load fuel, boost or fuel-pressure targets. Think of it as changing the way the request comes in rather than changing the maximum the engine is allowed to deliver.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/pedal-response.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/pedal-response.svg" alt="Logged median fuel in three light-to-moderate pedal bands at 1,400–1,800 rpm is higher after Step 1. In the near-full-pedal band at higher engine speed it is essentially unchanged." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>These are selected logged bands, not a map of every pedal position. The near-full-pedal figures were 63.1 and 63.2 cubic millimetres in the stock and Step 1 logs.</em></p>
+<p dir="auto">At low speed it answered sooner without feeling twitchy. That was the change I could feel. The log gave me a separate check: there was more fuel in the illustrated part-pedal bands and almost no difference in the near-full-pedal band. The Step 1 road run was recorded in Power mode, so I wouldn't attribute every difference in the road samples to the pedal map alone.</p>
+<p dir="auto">I kept Step 1. The next job was a separate sensation I'd noticed at cruise: revs moving around even when the gearbox hadn't changed gear.</p>
+<h2 dir="auto">VCM Editor reference</h2>
+<p dir="auto">Three cells changed in <strong>Driver Demand Fuel → Pedal Map A</strong>. These are the values saved by VCM Editor, not the proposed values before the editor rounded them.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Table cell</th>
+<th align="right">Before (stock)</th>
+<th align="right">After (Step 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Driver Demand A – medium pedal slope</td>
+<td align="right">1.406 mm³/%</td>
+<td align="right">1.582 mm³/%</td>
+</tr>
+<tr>
+<td>Driver Demand A – high pedal offset</td>
+<td align="right">−5.391 mm³</td>
+<td align="right">4.863 mm³</td>
+</tr>
+<tr>
+<td>Driver Demand A – high pedal slope</td>
+<td align="right">1.797 mm³/%</td>
+<td align="right">1.699 mm³/%</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-01-stock-baseline/">Start here: What I wanted from a 338,000 km LandCruiser</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-03-converter-lockup/">Step 2: Less slip without changing gear</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

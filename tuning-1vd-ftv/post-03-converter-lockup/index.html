@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Step 2: Less slip without changing gear | 1VD-FTV Tuning | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/tuning-1vd-ftv/">&larr; 1VD-FTV Tuning</a>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <time class="post-date" datetime="2026-12-07">7 December 2026</time>
+                <span class="post-readtime">1 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/tuning-1vd-ftv/?tag=gearbox" data-tag="gearbox">gearbox</a> <a href="/tuning-1vd-ftv/?tag=lockup" data-tag="lockup">lockup</a> <a href="/tuning-1vd-ftv/?tag=stage-1" data-tag="stage-1">stage-1</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Step 2: Less slip without changing gear</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">Fifth gear on the dashboard doesn't mean the engine and gearbox are directly coupled. They can still be connected through a fluid coupling, the torque converter. Some slip is useful, especially when moving off. Once I'm cruising, though, I want to know whether a change in revs is the converter slipping or the gearbox actually shifting.</p>
+<p dir="auto">In the Step 1 log, the converter never fully locked in fifth over the speed range I recorded. The Step 2 change was about <em>when to lock and release the converter</em>, not <em>when to change gears</em>. In the next test, full lock appeared in fifth and in Sport fourth. When locked, median slip was zero in those samples. It felt smooth, without shudder or the engine straining at low revs.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/tuning-1vd-ftv/assets/docs/blogs/images/converter-slip.svg"><img src="/tuning-1vd-ftv/assets/docs/blogs/images/converter-slip.svg" alt="Fifth-gear median slip while partially locked fell from 125 to 82 rpm. Full lock went from zero to 10.6% of fifth-gear samples; fully locked samples had zero median slip." style="max-width: 100%;"></a></p>
+<p dir="auto"><em>These are medians within converter states, not a claim that the converter was locked all the time.</em></p>
+<p dir="auto">I accepted the revision on the road test I had. There wasn't a sixth-gear highway check in that test, so I kept that on the list rather than assuming it behaved the same way. With lockup separated from the question of which gear to use, I could move on to the shift schedule.</p>
+<h2 dir="auto">VCM Editor reference</h2>
+<p dir="auto">Selected cells from the <strong>Lock Apply/Release</strong> exports. These are <strong>transmission output-shaft rpm</strong>, not engine rpm. Apply and release tables have separate pedal breakpoints.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Table cell</th>
+<th align="right">Before (Step 1)</th>
+<th align="right">After (Step 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fifth apply, 25% pedal</td>
+<td align="right">2,450</td>
+<td align="right">2,150</td>
+</tr>
+<tr>
+<td>Fifth release, 10% pedal</td>
+<td align="right">2,300</td>
+<td align="right">1,900</td>
+</tr>
+<tr>
+<td>Sport fourth apply, 40% pedal</td>
+<td align="right">1,915</td>
+<td align="right">1,650</td>
+</tr>
+<tr>
+<td>Sixth apply, 30% pedal</td>
+<td align="right">2,650</td>
+<td align="right">2,500</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-02-pedal-response/">Step 1: A pedal that responds sooner</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/tuning-1vd-ftv/post-04-shift-schedule/">Step 3: Getting the gearbox to stop hunting</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

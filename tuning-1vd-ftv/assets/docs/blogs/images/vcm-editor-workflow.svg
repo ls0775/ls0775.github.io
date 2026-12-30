@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 287" font-family="system-ui, sans-serif">
+<title>What I use to edit and log</title>
+<rect width="540" height="287" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">What I use to edit and log</text>
+<path d="M24 71L516 71" stroke="#dedad0" fill="none"/>
+<text x="24" y="98" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">Save the stock calibration</text>
+<text x="24" y="124" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Keep the original file unchanged</text>
+<path d="M24 141L516 141" stroke="#dedad0" fill="none"/>
+<text x="24" y="168" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">Edit a revision in HP Tuners VCM Editor</text>
+<text x="24" y="194" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Use Compare against the last accepted file</text>
+<path d="M24 211L516 211" stroke="#dedad0" fill="none"/>
+<text x="24" y="238" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">Record the drive in VCM Scanner</text>
+<text x="24" y="264" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Review the log before keeping the change</text>
+</svg>

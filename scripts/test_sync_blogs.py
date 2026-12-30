@@ -75,5 +75,47 @@ class BlogImagesTest(unittest.TestCase):
             self.assertFalse((series.output_dir / "post-03-future").exists())
 
 
+class BlogReadingOrderTest(unittest.TestCase):
+    def test_ordered_series_lists_steps_and_redirects_only_to_published_posts(self):
+        today = dt.date(2026, 12, 30)
+        calendar = (
+            "| 2 | [Step 1](./post-02-pedal.md) | 2026-12-28 |\n"
+            "| 1 | [Start here](./post-01-start.md) | 2026-12-29 |\n"
+            "| 3 | [Step 2](./post-03-future.md) | 2026-12-31 |\n"
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            series = replace(
+                sync.SERIES_CONFIGS[0],
+                output_dir=Path(temp_dir),
+                reading_order=True,
+                post_redirects=(
+                    ("post-01-old-start", "post-01-start"),
+                    ("post-02-old-pedal", "post-02-pedal#detail"),
+                    ("post-03-old-future", "post-03-future"),
+                ),
+            )
+            with (
+                patch.object(sync, "_resolve_series_token", return_value=("source-token", True)),
+                patch.object(sync, "_fetch_repo_file", side_effect=[calendar, "Step 1", "Start", "Future"]),
+                patch.object(sync, "_render_markdown", return_value="<p>Article</p>"),
+            ):
+                sync._sync_series(series, today)
+
+            index = (series.output_dir / "index.html").read_text()
+            self.assertLess(index.index(">Start here<"), index.index(">Step 1<"))
+            self.assertNotIn("post-num", index)
+            start = (series.output_dir / "post-01-start/index.html").read_text()
+            self.assertIn("Next step &rarr;", start)
+            self.assertIn('href="/homelab/post-02-pedal/">Step 1</a>', start)
+            for old, destination in (
+                ("post-01-old-start", "/homelab/post-01-start/"),
+                ("post-02-old-pedal", "/homelab/post-02-pedal/#detail"),
+            ):
+                redirect = (series.output_dir / old / "index.html").read_text()
+                self.assertIn(f'content="0; url={destination}"', redirect)
+                self.assertIn(f'href="{destination}"', redirect)
+            self.assertFalse((series.output_dir / "post-03-old-future").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" font-family="system-ui, sans-serif">
+<title>How much did fifth gear slip?</title>
+<rect width="540" height="320" fill="#f6f4ef"/>
+<text x="24" y="39" fill="#1c1b18" font-size="25" font-weight="650" text-anchor="start">How much did fifth gear slip?</text>
+<text x="24" y="70" fill="#636059" font-size="18" font-weight="400" text-anchor="start">Road-log samples in fifth gear</text>
+<path d="M24 100L516 100" stroke="#dedad0" fill="none"/>
+<text x="24" y="124" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Partial lock · median slip</text>
+<text x="24" y="150" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 1</text>
+<text x="24" y="174" fill="#636059" font-size="20" font-weight="650" text-anchor="start">125 rpm</text>
+<path d="M24 185L234 185" stroke="#dedad0" fill="none"/>
+<rect x="24" y="182" width="175.0" height="6" fill="#636059"/>
+<text x="280" y="150" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 2</text>
+<text x="280" y="174" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">82 rpm</text>
+<path d="M280 185L490 185" stroke="#dedad0" fill="none"/>
+<rect x="280" y="182" width="114.8" height="6" fill="#1d4e5f"/>
+<path d="M24 195L516 195" stroke="#dedad0" fill="none"/>
+<text x="24" y="219" fill="#1c1b18" font-size="19" font-weight="600" text-anchor="start">Share of samples fully locked</text>
+<text x="24" y="245" fill="#636059" font-size="16" font-weight="400" text-anchor="start">Before · Step 1</text>
+<text x="24" y="269" fill="#636059" font-size="20" font-weight="650" text-anchor="start">0%</text>
+<path d="M24 280L234 280" stroke="#dedad0" fill="none"/>
+<text x="280" y="245" fill="#1d4e5f" font-size="16" font-weight="400" text-anchor="start">After · Step 2</text>
+<text x="280" y="269" fill="#1d4e5f" font-size="20" font-weight="650" text-anchor="start">10.6%</text>
+<path d="M280 280L490 280" stroke="#dedad0" fill="none"/>
+<rect x="280" y="277" width="148.4" height="6" fill="#1d4e5f"/>
+<text x="24" y="302" fill="#636059" font-size="17" font-weight="400" text-anchor="start">When fully locked after Step 2, median slip was 0 rpm.</text>
+</svg>
