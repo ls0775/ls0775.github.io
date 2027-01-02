@@ -1,0 +1,1028 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, Bayside OP&amp;B &#x2f; GPFS PDF reconciliation, schema, UI design, and Azure deployment docs for the Bayside Council Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetbaysidenswgovau/data-sourcing-and-reconciliation/">
+      
+      
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../data-schema/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Data Sourcing & Reconciliation - Bayside Council Budget Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-header__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bayside Council Budget Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data Sourcing & Reconciliation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-nav__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Bayside Council Budget Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-govau-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict <code>*.gov.au</code> Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-reconciliation-202627-budget-summary-opb-p45-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Reconciliation — 2026–27 Budget Summary (OP&amp;B p.45, <code>$'000</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-rates-yield-assessments-reconciliation-opb-p5556-gpfs-p75" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Rates Yield &amp; Assessments Reconciliation (OP&amp;B p.55–56 &amp; GPFS p.75)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-service-groups-fte-reconciliation-opb-p19-p48" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Service Groups &amp; FTE Reconciliation (OP&amp;B p.19 &amp; p.48)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-automated-ingestion-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Automated Ingestion (<code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-govau-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict <code>*.gov.au</code> Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-reconciliation-202627-budget-summary-opb-p45-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Reconciliation — 2026–27 Budget Summary (OP&amp;B p.45, <code>$'000</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-rates-yield-assessments-reconciliation-opb-p5556-gpfs-p75" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Rates Yield &amp; Assessments Reconciliation (OP&amp;B p.55–56 &amp; GPFS p.75)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-service-groups-fte-reconciliation-opb-p19-p48" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Service Groups &amp; FTE Reconciliation (OP&amp;B p.19 &amp; p.48)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-automated-ingestion-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Automated Ingestion (<code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="data-sourcing-reconciliation-specification-bayside-council-nsw">Data Sourcing &amp; Reconciliation Specification — Bayside Council (NSW)<a class="headerlink" href="#data-sourcing-reconciliation-specification-bayside-council-nsw" title="Permanent link">&para;</a></h1>
+<h2 id="1-authoritative-source-hierarchy-strict-govau-policy">1. Authoritative Source Hierarchy (Strict <code>*.gov.au</code> Policy)<a class="headerlink" href="#1-authoritative-source-hierarchy-strict-govau-policy" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Tier 1 — Adopted 2026–27 Operational Plan &amp; Budget (67 pp., June 2026):</strong></li>
+<li><code>https://www.bayside.nsw.gov.au/sites/default/files/2026-06/Operational%20Plan%20%26%20Budget%202026-27%20-%20Adopted.pdf</code></li>
+<li>Primary source for all 2026–27 budget figures, 2025–26 Revised Budget comparison, IPART rate peg (<code>3.9%</code>), assumptions, LGNSW cost shifting (<code>~$23M</code>), <code>859</code> FTE by service group, 10-year <code>$82M</code> infrastructure funding gap, <em>10 Bold Moves</em>, ward capital projects, Rating Structure, DWM charges, and Stormwater Levy.</li>
+<li><strong>Tier 2 — Audited 2025–26 General Purpose Financial Statements &amp; Special Schedules (82 pp., 29 Oct 2026):</strong></li>
+<li><code>https://www.bayside.nsw.gov.au/sites/default/files/2026-11/General%20Purpose%20Financial%20Statements%20for%20the%20year%20ending%2030%20June%202026.pdf</code></li>
+<li>Authoritative source for <code>2024–25</code> &amp; <code>2025–26</code> audited actuals, Notes B2-1–B3-4 revenue/expense breakdowns, Note C1-3 cash &amp; reserve restrictions (<code>$555.960M</code>), debt-free balance sheet (<code>$0</code> borrowings), liquidity ratios (<code>4.58x</code> UCR, <code>8.7</code> months cash), audited permissible income (<code>$121,160k</code>), and Special Schedule Infrastructure Report (<code>90.30%</code> renewals, <code>1.83%</code> backlog, <code>101.56%</code> asset maintenance).</li>
+<li><strong>Tier 3 — Official NSW / Commonwealth Agencies (<code>*.gov.au</code> only):</strong></li>
+<li>IPART (<code>https://www.ipart.nsw.gov.au/</code>): Rate peg determination (<code>3.9%</code> for 2026–27) &amp; SRV guidelines.</li>
+<li>NSW Office of Local Government (<code>https://www.olg.nsw.gov.au/</code>): Performance ratio benchmarks &amp; Code of Accounting Practice.</li>
+<li>NSW Legislation (<code>https://legislation.nsw.gov.au/</code>): Local Government Act 1993 (<code>s.496</code>, <code>s.504</code>, <code>s.508(2)</code>, <code>s.508A</code>, <code>s.356</code>).</li>
+<li>ABS (<code>https://www.abs.gov.au/</code>): Bayside LGA demographic context.</li>
+<li><strong>Prohibited Sources / Issuu Avoidance:</strong></li>
+<li>Bayside Council's Corporate Planning webpage links several current documents (Community Strategic Plan, Delivery Program, LTFP 2026–2036, Fees &amp; Charges) to <code>issuu.com</code> flipbook viewers. <strong><code>issuu.com</code> is NEVER cited or scraped.</strong> All citations strictly use direct <code>https://www.bayside.nsw.gov.au/sites/default/files/...</code> or <code>https://*.gov.au/...</code> URLs.</li>
+<li>Because no direct <code>bayside.nsw.gov.au</code> PDF URL for LTFP 2026–2036 is publicly indexed, <code>2027–28</code> to <code>2035–36</code> projections are transparently computed from the OP&amp;B p.46 published escalation assumptions and explicitly tagged <code>linear-model</code>.</li>
+</ol>
+<hr />
+<h2 id="2-verified-reconciliation-202627-budget-summary-opb-p45-000">2. Verified Reconciliation — 2026–27 Budget Summary (OP&amp;B p.45, <code>$'000</code>)<a class="headerlink" href="#2-verified-reconciliation-202627-budget-summary-opb-p45-000" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Line Item</th>
+<th style="text-align: right;">2025–26 Revised Budget</th>
+<th style="text-align: right;">2026–27 Adopted Budget</th>
+<th style="text-align: right;">Delta ($'000)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Rates and annual charges</td>
+<td style="text-align: right;">160,409</td>
+<td style="text-align: right;">167,335</td>
+<td style="text-align: right;">+6,926</td>
+</tr>
+<tr>
+<td style="text-align: left;">User fees and charges</td>
+<td style="text-align: right;">17,180</td>
+<td style="text-align: right;">19,388</td>
+<td style="text-align: right;">+2,208</td>
+</tr>
+<tr>
+<td style="text-align: left;">Other revenue</td>
+<td style="text-align: right;">17,564</td>
+<td style="text-align: right;">17,122</td>
+<td style="text-align: right;">−442</td>
+</tr>
+<tr>
+<td style="text-align: left;">Operating grants and contributions</td>
+<td style="text-align: right;">12,260</td>
+<td style="text-align: right;">12,361</td>
+<td style="text-align: right;">+101</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interest and investment revenue</td>
+<td style="text-align: right;">21,703</td>
+<td style="text-align: right;">23,710</td>
+<td style="text-align: right;">+2,007</td>
+</tr>
+<tr>
+<td style="text-align: left;">Other income (rent)</td>
+<td style="text-align: right;">5,335</td>
+<td style="text-align: right;">5,077</td>
+<td style="text-align: right;">−258</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Operating Income (excl. capital grants)</strong></td>
+<td style="text-align: right;"><strong>234,451</strong></td>
+<td style="text-align: right;"><strong>244,993</strong></td>
+<td style="text-align: right;"><strong>+10,542</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Capital grants and contributions</td>
+<td style="text-align: right;">22,521</td>
+<td style="text-align: right;">21,383</td>
+<td style="text-align: right;">−1,138</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Income from Continuing Operations</strong></td>
+<td style="text-align: right;"><strong>256,972</strong></td>
+<td style="text-align: right;"><strong>266,376</strong></td>
+<td style="text-align: right;"><strong>+9,404</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Employee benefits and on-costs</td>
+<td style="text-align: right;">98,006</td>
+<td style="text-align: right;">100,843</td>
+<td style="text-align: right;">+2,837</td>
+</tr>
+<tr>
+<td style="text-align: left;">Materials and services</td>
+<td style="text-align: right;">92,278</td>
+<td style="text-align: right;">95,704</td>
+<td style="text-align: right;">+3,426</td>
+</tr>
+<tr>
+<td style="text-align: left;">Other expenses</td>
+<td style="text-align: right;">4,933</td>
+<td style="text-align: right;">5,049</td>
+<td style="text-align: right;">+116</td>
+</tr>
+<tr>
+<td style="text-align: left;">Depreciation, amortisation and impairment</td>
+<td style="text-align: right;">36,104</td>
+<td style="text-align: right;">38,546</td>
+<td style="text-align: right;">+2,442</td>
+</tr>
+<tr>
+<td style="text-align: left;">Borrowing costs</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−7</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Expenses from Continuing Operations</strong></td>
+<td style="text-align: right;"><strong>231,328</strong></td>
+<td style="text-align: right;"><strong>240,142</strong></td>
+<td style="text-align: right;"><strong>+8,814</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Operating Result (incl. capital grants)</td>
+<td style="text-align: right;">+25,644</td>
+<td style="text-align: right;">+26,234</td>
+<td style="text-align: right;">+590</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Net Operating Result before Capital Grants</strong></td>
+<td style="text-align: right;"><strong>+3,123</strong></td>
+<td style="text-align: right;"><strong>+4,851</strong></td>
+<td style="text-align: right;"><strong>+1,728</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Net reserve movements — from/(to)</td>
+<td style="text-align: right;">+24,469</td>
+<td style="text-align: right;">+51,322</td>
+<td style="text-align: right;">+26,853</td>
+</tr>
+<tr>
+<td style="text-align: left;">Capital expenditure (income-to-cash budget)</td>
+<td style="text-align: right;">−88,833</td>
+<td style="text-align: right;">−119,222</td>
+<td style="text-align: right;">−30,389</td>
+</tr>
+<tr>
+<td style="text-align: left;">Non-cash items added back</td>
+<td style="text-align: right;">+38,902</td>
+<td style="text-align: right;">+41,718</td>
+<td style="text-align: right;">+2,816</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cash Budget Result</strong></td>
+<td style="text-align: right;"><strong>+52</strong></td>
+<td style="text-align: right;"><strong>+52</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Capital Program Schedule Reconciliation Note:</strong> OP&amp;B p.45 reports budgeted Capital Expenditure of <strong><code>$119.222M</code></strong>, while the p.49 Capital Projects Program funding breakdown chart totals <strong><code>$123.276M</code></strong> (<code>~$123M</code>). The <code>$4.054M</code> difference reflects scheduled funding allocations / project program allowances outside the p.45 net capital expenditure line (e.g., carry-overs and reserve-funded project staging). The simulator anchors strictly to p.45 <strong><code>$119.222M</code></strong> so the Cash Budget reconciles to <code>+$52k</code>, and documents the p.49 figure transparently in the Sources Drawer.</p>
+</blockquote>
+<hr />
+<h2 id="3-rates-yield-assessments-reconciliation-opb-p5556-gpfs-p75">3. Rates Yield &amp; Assessments Reconciliation (OP&amp;B p.55–56 &amp; GPFS p.75)<a class="headerlink" href="#3-rates-yield-assessments-reconciliation-opb-p5556-gpfs-p75" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Category</th>
+<th style="text-align: right;">Assessments</th>
+<th style="text-align: right;">Rate Yield ($'000)</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Residential (Minimum + Ad Valorem)</td>
+<td style="text-align: right;">69,397</td>
+<td style="text-align: right;">72,978</td>
+<td style="text-align: left;">50,966 min ($962.61) + 18,431 ad valorem (~70% ordinary mix)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Business &amp; Subcategories (incl. Port Botany &amp; Mall)</td>
+<td style="text-align: right;">4,957</td>
+<td style="text-align: right;">31,491</td>
+<td style="text-align: left;">Ordinary, Industrial, Port Botany, Mall (~30% ordinary mix)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Farmland</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">5 properties</td>
+</tr>
+<tr>
+<td style="text-align: left;">Infrastructure Levy (former Rockdale SRV)</td>
+<td style="text-align: right;">48,134</td>
+<td style="text-align: right;">15,170</td>
+<td style="text-align: left;">In perpetuity (<code>~$15.2M/yr</code> for asset renewal)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Community Safety Levy (former Rockdale SRV)</td>
+<td style="text-align: right;">48,134</td>
+<td style="text-align: right;">595</td>
+<td style="text-align: left;">Safer City program (CCTV, graffiti, audits)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Local Area Rates (commercial districts)</td>
+<td style="text-align: right;">883</td>
+<td style="text-align: right;">917</td>
+<td style="text-align: left;">10 commercial centres incl. Mascot, Rockdale, Brighton Le Sands</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Rate Yield (OP&amp;B p.56)</strong></td>
+<td style="text-align: right;"><strong>74,359</strong></td>
+<td style="text-align: right;"><strong>121,160</strong></td>
+<td style="text-align: left;"><strong>Exact match to GPFS p.75 Audited Permissible Income (<code>$121,160k</code>)</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Difference between OP&amp;B p.45 Rates &amp; Annual Charges (<code>$167,335k</code>) and Rate Yield (<code>$121,160k</code>) is <code>$46,175k</code>, comprising Domestic Waste Management (<code>~$45M</code> across ~69k residential properties at <code>$662.06/yr</code>), Stormwater Management Levy (<code>~$1.4M</code>), s.611 charges, less net pensioner rebates/subsidies.</em></p>
+<hr />
+<h2 id="4-service-groups-fte-reconciliation-opb-p19-p48">4. Service Groups &amp; FTE Reconciliation (OP&amp;B p.19 &amp; p.48)<a class="headerlink" href="#4-service-groups-fte-reconciliation-opb-p19-p48" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Service Group</th>
+<th style="text-align: right;">Share per $100</th>
+<th style="text-align: right;">Implied Gross OpEx ($M)</th>
+<th style="text-align: right;">Net Cost ($'000)</th>
+<th style="text-align: right;">Staff (FTE)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Infrastructure</td>
+<td style="text-align: right;">$25</td>
+<td style="text-align: right;">$60.036M</td>
+<td style="text-align: right;">22,957</td>
+<td style="text-align: right;">116</td>
+</tr>
+<tr>
+<td style="text-align: left;">Environment &amp; Waste</td>
+<td style="text-align: right;">$19</td>
+<td style="text-align: right;">$45.627M</td>
+<td style="text-align: right;">5,083</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr>
+<td style="text-align: left;">Corporate Services</td>
+<td style="text-align: right;">$15</td>
+<td style="text-align: right;">$36.021M</td>
+<td style="text-align: right;">19,778</td>
+<td style="text-align: right;">132</td>
+</tr>
+<tr>
+<td style="text-align: left;">Community</td>
+<td style="text-align: right;">$13</td>
+<td style="text-align: right;">$31.218M</td>
+<td style="text-align: right;">17,556</td>
+<td style="text-align: right;">225</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parks &amp; Open Space</td>
+<td style="text-align: right;">$9</td>
+<td style="text-align: right;">$21.613M</td>
+<td style="text-align: right;">21,115</td>
+<td style="text-align: right;">132</td>
+</tr>
+<tr>
+<td style="text-align: left;">Depot Support</td>
+<td style="text-align: right;">$5</td>
+<td style="text-align: right;">$12.007M</td>
+<td style="text-align: right;">2,592</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td style="text-align: left;">Planning &amp; Development</td>
+<td style="text-align: right;">$4</td>
+<td style="text-align: right;">$9.606M</td>
+<td style="text-align: right;">6,987</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr>
+<td style="text-align: left;">Regulations &amp; Compliance</td>
+<td style="text-align: right;">$4</td>
+<td style="text-align: right;">$9.606M</td>
+<td style="text-align: right;">829</td>
+<td style="text-align: right;">62</td>
+</tr>
+<tr>
+<td style="text-align: left;">Executive Management &amp; Governance</td>
+<td style="text-align: right;">$3</td>
+<td style="text-align: right;">$7.204M</td>
+<td style="text-align: right;">7,915</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td style="text-align: left;">Statutory Payments &amp; Insurance</td>
+<td style="text-align: right;">$3</td>
+<td style="text-align: right;">$7.204M</td>
+<td style="text-align: right;">6,562</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>$100</strong></td>
+<td style="text-align: right;"><strong>$240.142M</strong></td>
+<td style="text-align: right;"><strong>111,374</strong></td>
+<td style="text-align: right;"><strong>859</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-automated-ingestion-scriptsextract_budget_datapy">5. Automated Ingestion (<code>scripts/extract_budget_data.py</code>)<a class="headerlink" href="#5-automated-ingestion-scriptsextract_budget_datapy" title="Permanent link">&para;</a></h2>
+<p>Run via <code>bun run data:extract</code> (<code>uv run python scripts/extract_budget_data.py</code>). Downloads both PDFs (cached under <code>.cache/</code>, override with <code>--refresh</code>), extracts tables via <code>pypdf</code>, writes all 5 JSON files under <code>src/data/2026-27-budget/</code>, and prints a strict pass/fail reconciliation report checking every identity above.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../data-schema/" class="md-footer__link md-footer__link--next" aria-label="Next: Data Schema">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Data Schema
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1070 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, MYEFO reconciliation, schema, UI design, and Azure deployment docs for the Australian Federal Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetgovau.ls0775.com/data-sourcing-and-reconciliation/">
+      
+      
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../data-schema/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Data Sourcing & Reconciliation - Budget Gov AU Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Budget Gov AU Documentation" class="md-header__button md-logo" aria-label="Budget Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Budget Gov AU Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data Sourcing & Reconciliation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="green" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Budget Gov AU Documentation" class="md-nav__button md-logo" aria-label="Budget Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Budget Gov AU Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-headline-baselines-202627-myefo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Headline Baselines (2026–27 MYEFO)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-category-to-source-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Category-to-Source Mapping
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Category-to-Source Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-revenue-categories-12-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Revenue Categories (12 Groups)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spending-categories-11-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Spending Categories (11 Groups)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-headline-baselines-202627-myefo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Headline Baselines (2026–27 MYEFO)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-category-to-source-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Category-to-Source Mapping
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Category-to-Source Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-revenue-categories-12-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Revenue Categories (12 Groups)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spending-categories-11-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Spending Categories (11 Groups)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="data-sourcing-reconciliation-specification">Data Sourcing &amp; Reconciliation Specification<a class="headerlink" href="#data-sourcing-reconciliation-specification" title="Permanent link">&para;</a></h1>
+<h2 id="1-authoritative-source-hierarchy-strict-policy">1. Authoritative Source Hierarchy (Strict Policy)<a class="headerlink" href="#1-authoritative-source-hierarchy-strict-policy" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Tier 1 — 2026–27 MYEFO (released 11 December 2026):</strong> <code>https://budget.gov.au/content/myefo/index.htm</code> — primary source for all macroeconomic aggregates, forward estimates (<code>2026–27</code>–<code>2029–30</code>), cash receipts by tax head, expenses by function/subfunction, debt, and tax expenditures.</li>
+<li><strong>Tier 2 — 2026–27 Federal Budget (delivered 12 May 2026):</strong> <code>https://budget.gov.au/content/bp1/index.htm</code> — fallback <strong>only</strong> where MYEFO does not publish a sub-program split (e.g., individual programs within Social Security &amp; Welfare or Health from Budget Paper No. 1, Statement 6).</li>
+<li><strong>Tier 3 — Official Australian Government Agencies (<code>*.gov.au</code> only):</strong> Used <strong>only</strong> for statutory unit rates, income thresholds, or operational volumes not published in <code>budget.gov.au</code> tables (e.g., ATO tax scales/excise rates, Services Australia payment rates, NDIA active participants, Dept of Health MBS/PBS schedules, APSC workforce headcount, PBO fiscal ready reckoners).</li>
+<li><strong>Prohibited Sources:</strong> No commercial sites, media articles, Wikipedia, or fabricated/guessed figures. Any first-order linear sensitivity assumption not directly published as a Treasury/PBO ready reckoner must be mathematically derived from the verified <code>2026–27</code> baseline (e.g., <code>baseline / statutoryRate</code>) and explicitly tagged <code>linear-model</code>.</li>
+</ol>
+<hr />
+<h2 id="2-verified-headline-baselines-202627-myefo">2. Verified Headline Baselines (2026–27 MYEFO)<a class="headerlink" href="#2-verified-headline-baselines-202627-myefo" title="Permanent link">&para;</a></h2>
+<p>Extracted directly from <code>https://budget.gov.au/content/myefo/download/03_Part_3.docx</code> (<strong>Table 3.1</strong>, <strong>Table 3.9</strong>, <strong>Table 3.10</strong>) and <code>myefo-2026-27-chart-data-additional-data-part-2.xlsx</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">2026–27</th>
+<th style="text-align: right;">2027–28</th>
+<th style="text-align: right;">2028–29</th>
+<th style="text-align: right;">2029–30</th>
+<th style="text-align: left;">Official Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Underlying Cash Balance ($b)</strong></td>
+<td style="text-align: right;"><strong>−25.1</strong></td>
+<td style="text-align: right;">−34.2</td>
+<td style="text-align: right;">−46.6</td>
+<td style="text-align: right;">−29.8</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Underlying Cash Balance (% GDP)</td>
+<td style="text-align: right;">−0.8%</td>
+<td style="text-align: right;">−1.1%</td>
+<td style="text-align: right;">−1.4%</td>
+<td style="text-align: right;">−0.9%</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Receipts ($b, cash)</strong></td>
+<td style="text-align: right;"><strong>806.9</strong></td>
+<td style="text-align: right;">820.9</td>
+<td style="text-align: right;">840.3</td>
+<td style="text-align: right;">891.9</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Taxation Receipts ($b)</td>
+<td style="text-align: right;">743.9</td>
+<td style="text-align: right;">753.5</td>
+<td style="text-align: right;">773.4</td>
+<td style="text-align: right;">820.4</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Non-Taxation Receipts ($b)</td>
+<td style="text-align: right;">63.0</td>
+<td style="text-align: right;">67.4</td>
+<td style="text-align: right;">66.9</td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Payments ($b, cash)</strong></td>
+<td style="text-align: right;"><strong>832.0</strong></td>
+<td style="text-align: right;">855.1</td>
+<td style="text-align: right;">887.0</td>
+<td style="text-align: right;">921.7</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Nominal GDP ($m)</strong></td>
+<td style="text-align: right;"><strong>3,089,000</strong></td>
+<td style="text-align: right;">3,175,000</td>
+<td style="text-align: right;">3,325,000</td>
+<td style="text-align: right;">3,500,000</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 2 Additional Data XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gross Debt ($b / % GDP)</td>
+<td style="text-align: right;">1,026.0 (33.2%)</td>
+<td style="text-align: right;">1,115.0 (35.1%)</td>
+<td style="text-align: right;">1,208.0 (36.3%)</td>
+<td style="text-align: right;">1,268.0 (36.2%)</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1 / 3.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Net Debt ($b / % GDP)</td>
+<td style="text-align: right;">584.5 (18.9%)</td>
+<td style="text-align: right;">646.1 (20.4%)</td>
+<td style="text-align: right;">716.8 (21.6%)</td>
+<td style="text-align: right;">766.7 (21.9%)</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1 / 3.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Total Interest Payments ($b, cash)</td>
+<td style="text-align: right;">30.9</td>
+<td style="text-align: right;">36.0</td>
+<td style="text-align: right;">39.1</td>
+<td style="text-align: right;">44.1</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Net Interest Payments ($b, cash)</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: right;">25.8</td>
+<td style="text-align: right;">28.6</td>
+<td style="text-align: right;">32.7</td>
+<td style="text-align: left;">2026–27 MYEFO, Part 3, Table 3.1 / 3.9</td>
+</tr>
+<tr>
+<td style="text-align: left;">Total Accrual Expenses ($m)</td>
+<td style="text-align: right;">841,826</td>
+<td style="text-align: right;">869,337</td>
+<td style="text-align: right;">899,554</td>
+<td style="text-align: right;">934,209</td>
+<td style="text-align: left;">2026–27 MYEFO, Appendix B, Table B.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Public Debt Interest ($m, accrual)</td>
+<td style="text-align: right;">32,765</td>
+<td style="text-align: right;">37,672</td>
+<td style="text-align: right;">43,353</td>
+<td style="text-align: right;">49,167</td>
+<td style="text-align: left;">2026–27 MYEFO, Appendix B, Table B.1</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-category-to-source-mapping">3. Category-to-Source Mapping<a class="headerlink" href="#3-category-to-source-mapping" title="Permanent link">&para;</a></h2>
+<h3 id="31-revenue-categories-12-groups">3.1 Revenue Categories (12 Groups)<a class="headerlink" href="#31-revenue-categories-12-groups" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Simulator Group</th>
+<th style="text-align: right;">2026–27 Baseline ($m)</th>
+<th style="text-align: left;">Primary Official Source</th>
+<th style="text-align: left;">Unit-Rate / Elasticity Source (<code>*.gov.au</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Personal income tax &amp; Medicare levy</strong></td>
+<td style="text-align: right;"><code>387,100</code> (<code>$387.1B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Total individuals and other withholding tax</em>)</td>
+<td style="text-align: left;">Legislated 2026–27 rates (<code>15%</code>, <code>30%</code>, <code>37%</code>, <code>45%</code>; <code>2%</code> Medicare levy) from <code>ato.gov.au</code>; bracket sensitivities from <code>pbo.gov.au</code> / <code>ato.gov.au</code> Taxation Statistics</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>Company tax</strong></td>
+<td style="text-align: right;"><code>150,700</code> (<code>$150.7B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Company tax</em>)</td>
+<td style="text-align: left;"><code>30%</code> general / <code>25%</code> base-rate entity (<code>ato.gov.au</code>); small company lower-rate expenditure <code>$3,800m</code> (MYEFO Table D.1, Code B61)</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>GST</strong></td>
+<td style="text-align: right;"><code>101,863</code> (<code>$101.9B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Goods and services tax</em>)</td>
+<td style="text-align: left;"><code>10%</code> statutory rate (<code>ato.gov.au</code>); base expansion anchored to MYEFO Table D.1 GST exemptions: Food (<code>H25</code>: <code>$9,900m</code>) + Health (<code>H17</code>: <code>$6,750m</code>) + Education (<code>H14</code>: <code>$4,450m</code>) = <code>$21.1B</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Superannuation taxes</strong></td>
+<td style="text-align: right;"><code>38,660</code> (<code>$38.7B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Superannuation fund taxes</em>)</td>
+<td style="text-align: left;"><code>15%</code> earnings &amp; concessional contributions rates (<code>ato.gov.au</code>); MYEFO Table D.1 Codes <code>C2</code> (<code>$29,450m</code>) &amp; <code>C4</code> (<code>$25,950m</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Capital gains tax</strong></td>
+<td style="text-align: right;"><code>36,800</code> (<code>$36.8B</code>, memo)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Memorandum: Capital gains tax</em>)</td>
+<td style="text-align: left;">Discount <code>50%</code> (note: BP1 Statement 4 details 1 Jul 2027 transition); MYEFO Table D.1 Codes <code>E15</code> (<code>$21,790m</code> discount), <code>E7</code> (<code>$28,000m</code>) &amp; <code>E8</code> (<code>$32,000m</code>) main residence exemptions</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong>Negative gearing</strong></td>
+<td style="text-align: right;">Tax exp. (<code>Rental deductions</code>)</td>
+<td style="text-align: left;">MYEFO Appendix D, Table D.1 (<em>Rental deductions</em>: <code>$29,200m</code> gross deductions in 2025–26) &amp; BP1 Statement 4</td>
+<td style="text-align: left;">Net negative-gearing revenue impact cross-checked against BP1 Statement 4 / <code>pbo.gov.au</code> costing</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong>Fuel excise</strong></td>
+<td style="text-align: right;"><code>26,720</code> (<code>$26.7B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Petrol</em> <code>$7,100m</code> + <em>Diesel</em> <code>$18,160m</code> + <em>Other fuel</em> <code>$1,460m</code>)</td>
+<td style="text-align: left;"><code>53.7¢/L</code> standard petrol/diesel excise rate effective 3 Aug 2026 (<code>ato.gov.au</code>); proportional sensitivity <code>26.72 / 53.7</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;"><strong>Tobacco &amp; alcohol excise</strong></td>
+<td style="text-align: right;"><code>11,570</code> (<code>$11.6B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Tobacco</em> <code>$3,560m</code>; <em>Beer</em> <code>$2,730m</code> + <em>Spirits</em> <code>$3,360m</code> + <em>Other alcohol</em> <code>$1,920m</code> = <code>$8,010m</code>)</td>
+<td style="text-align: left;">Tobacco <code>$1.55274/stick</code> effective 1 Sep 2026 (<code>ato.gov.au</code>, Tariff 5.1); alcohol proportional to <code>$8.01B</code> baseline (<code>ato.gov.au</code> excise schedule)</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;"><strong>Resource &amp; mining taxes</strong></td>
+<td style="text-align: right;"><code>2,150</code> (<code>$2.2B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Petroleum resource rent tax</em>)</td>
+<td style="text-align: left;">PRRT nominal <code>40%</code> (<code>ato.gov.au</code>); new mineral levy &amp; LNG export levy start at <code>$0</code> (Australia LNG export volumes verified via <code>industry.gov.au</code> <em>Resources and Energy Quarterly</em>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><strong>Fringe benefits tax</strong></td>
+<td style="text-align: right;"><code>5,470</code> (<code>$5.5B</code>)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Fringe benefits tax</em>)</td>
+<td style="text-align: left;"><code>47%</code> statutory rate (<code>ato.gov.au</code>); exemptions anchored to MYEFO Table D.1 FBT items (<code>D15</code> <code>$3,150m</code>, <code>D11</code> <code>$1,900m</code>, <code>D33</code> EVs <code>$1,350m</code>, <code>D21</code> <code>$1,300m</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: left;"><strong>New taxes</strong></td>
+<td style="text-align: right;"><code>0</code> (<code>$0</code>)</td>
+<td style="text-align: left;">Not currently levied (MYEFO Table 3.6 <code>$0</code>)</td>
+<td style="text-align: left;">Hypothetical baselines (<code>$0</code>); tax bases anchored to <code>abs.gov.au</code> (national land value / household wealth), <code>dcceew.gov.au</code> (national GHG emissions), and <code>pbo.gov.au</code> ready reckoners where published; explicitly tagged <code>linear-model</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">12</td>
+<td style="text-align: left;"><strong>Other taxes</strong></td>
+<td style="text-align: right;"><code>9,640</code> (<code>$9.6B</code> adj.)</td>
+<td style="text-align: left;">MYEFO Part 3, Table 3.6 (<em>Total customs duty</em> <code>$7,450m</code>, <em>LCT</em> <code>$1,060m</code>, <em>WET</em> <code>$1,130m</code>; plus memo of Major Bank Levy <code>$2,080m</code>, Visa charges <code>$6,142m</code>)</td>
+<td style="text-align: left;">LCT <code>33%</code>, WET <code>29%</code> (<code>ato.gov.au</code>), proportional to Table 3.6 baselines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-spending-categories-11-groups">3.2 Spending Categories (11 Groups)<a class="headerlink" href="#32-spending-categories-11-groups" title="Permanent link">&para;</a></h3>
+<p>Where MYEFO Appendix B, Table B.1 publishes the exact function/subfunction, Table B.1 is authoritative. Where individual sub-programs inside Social Security &amp; Welfare or Health are required, <strong>2026–27 Budget Paper No. 1, Statement 6</strong> (Tables <code>6.1.3</code>, <code>6.4</code>–<code>6.17</code>, <code>6.8.1</code>, <code>6.8.2</code>, <code>6.9.1</code>–<code>6.9.3</code>, <code>A.6.1</code>) is used as the documented Tier 2 fallback:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Simulator Group</th>
+<th style="text-align: left;">Primary Official Source</th>
+<th style="text-align: left;">Tier 2 / Tier 3 Verification Sources (<code>*.gov.au</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Age pension</strong></td>
+<td style="text-align: left;">BP1 Statement 6, <strong>Table 6.9.1</strong> (<em>Assistance to the aged</em>) &amp; <strong>Table 6.1.3</strong> (reconciled within MYEFO Table B.1 <em>Social security and welfare</em> <code>$309,904m</code>)</td>
+<td style="text-align: left;">Max single rate <code>$1,237.70/fn</code>, age <code>67</code>, assets cutout (<code>servicesaustralia.gov.au</code>, 20 Sep 2026)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>Welfare, family &amp; childcare</strong></td>
+<td style="text-align: left;">BP1 Statement 6, <strong>Table 6.9</strong>, <strong>Table 6.9.2</strong>, <strong>Table 6.9.3</strong> (JobSeeker, DSP, FTB-A/B, Child Care Subsidy)</td>
+<td style="text-align: left;">JobSeeker <code>$824.90/fn</code>, DSP <code>$1,237.70/fn</code>, FTB-A/B rates (<code>servicesaustralia.gov.au</code>, 20 Sep 2026)</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>Health &amp; Medicare</strong></td>
+<td style="text-align: left;">MYEFO Table B.1 (<em>Health</em> <code>$138,536m</code>) + BP1 Statement 6, <strong>Table 6.8</strong>, <strong>Table 6.8.1</strong> (MBS), <strong>Table 6.8.2</strong> (PBS), <strong>Table 6.1.3</strong> (NHFP Public Hospitals)</td>
+<td style="text-align: left;">MBS Item 23 rebate <code>$45.05</code> (1 Jul 2026), GP bulk-billing rate (<code>health.gov.au</code>), PBS general co-payment <code>$25.00</code> (1 Jan 2026, <code>health.gov.au</code>/<code>pbs.gov.au</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>NDIS</strong></td>
+<td style="text-align: left;">BP1 Statement 6, <strong>Table 6.9.2</strong> &amp; <strong>Table 6.1.3</strong> (<em>National Disability Insurance Scheme</em>, Commonwealth contribution) + MYEFO Part 3 Box 3.2 updates</td>
+<td style="text-align: left;">Active participants (<code>782,013</code> as at 30 Jun 2026 / latest Q1 2026–27) &amp; avg annualised payment (<code>$67,500</code>) from <code>ndis.gov.au</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Aged care</strong></td>
+<td style="text-align: left;">BP1 Statement 6, <strong>Table 6.9.1</strong> (<em>Aged care services</em> — in-home care / Support at Home &amp; residential care)</td>
+<td style="text-align: left;">Program mix &amp; client counts from <code>health.gov.au</code> / BP1 Statement 6</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong>Education</strong></td>
+<td style="text-align: left;">MYEFO Table B.1 (<em>Education</em> <code>$57,104m</code>) + BP1 Statement 6, <strong>Table 6.7</strong> (Schools, Higher Education, Research)</td>
+<td style="text-align: left;">Student counts from <code>abs.gov.au</code> <em>Schools, Australia</em> &amp; <code>education.gov.au</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong>Defence</strong></td>
+<td style="text-align: left;">MYEFO Table B.1 (<em>Defence</em> <code>$53,555m</code>, plus total Defence funding <code>% GDP</code> check via BP1 Statement 6 <strong>Table 6.5</strong>)</td>
+<td style="text-align: left;">Exact <code>% of GDP</code> derived from <code>MYEFO Defence / MYEFO Nominal GDP ($3,089B)</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;"><strong>Infrastructure</strong></td>
+<td style="text-align: left;">MYEFO Table B.1 (<em>Transport and communication</em> <code>$15,517m</code>) + BP1 Statement 6, <strong>Table 6.15</strong> (Road &amp; rail vs other transport/communications)</td>
+<td style="text-align: left;">Official MYEFO Table B.1 + BP1 Table 6.15</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;"><strong>Public service</strong></td>
+<td style="text-align: left;">MYEFO Part 7 (<em>Operating Statement — Employee expenses</em>) &amp; BP1 Statement 6 <strong>Table 6.4</strong></td>
+<td style="text-align: left;">APS headcount <code>196,322</code> as at 30 Jun 2026 (<code>apsc.gov.au</code> APSED)</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><strong>Climate &amp; clean energy</strong></td>
+<td style="text-align: left;">MYEFO Table B.1 (<em>Fuel and energy</em> <code>$19,194m</code>) + BP1 Statement 6, <strong>Table 6.12</strong> &amp; <strong>Table 6.10</strong> (Environment/CIS)</td>
+<td style="text-align: left;">Official MYEFO Table B.1 + BP1 Table 6.12</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: left;"><strong>Other spending</strong></td>
+<td style="text-align: left;"><strong>Non-adjustable:</strong> MYEFO Table 3.9 (<em>Total interest payments</em> <code>$30.9B</code> cash) / Table B.1 (<em>Public debt interest</em> <code>$32,765m</code> accrual). <strong>Adjustable:</strong> MYEFO Table B.1 (<em>Foreign affairs &amp; economic aid</em> <code>$8,658m</code>, <em>Housing &amp; community amenities</em> <code>$10,679m</code>, <em>Agriculture</em> <code>$5,026m</code>, <em>Immigration</em> <code>$4,176m</code>, <em>Recreation &amp; culture</em> <code>$6,421m</code>) + BP1 Statement 6 (<em>Veterans' Affairs</em>, <em>Indigenous programs</em>)</td>
+<td style="text-align: left;">Official MYEFO Table B.1 + BP1 Statement 6</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy">4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)<a class="headerlink" href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" title="Permanent link">&para;</a></h2>
+<p>Python data tooling is managed exclusively via <code>uv</code> (<code>pyproject.toml</code> + <code>uv.lock</code>, pinned in <code>mise.toml</code>), linted/formatted with <code>ruff</code> (<code>uv run ruff check</code>, <code>uv run ruff format --check</code>), type-checked with <code>ty</code> (<code>uv run ty check</code>), and executed via <code>uv run python scripts/extract_budget_data.py</code>.</p>
+<p>During Milestone M2, <code>scripts/extract_budget_data.py</code> will:
+1. Download the official DOCX/XLSX/CSV files directly from <code>https://budget.gov.au/content/myefo/download/</code> and <code>https://budget.gov.au/content/bp1/download/</code>.
+2. Parse tables deterministically (XML table cells for DOCX/XLSX, RFC 4180 CSV parser for Statement 5 CSVs).
+3. Emit normalized JSON into <code>src/data/2026-27-myefo/</code> alongside exact <code>sourceId</code> citations.
+4. Print a full <strong>Reconciliation Report</strong> verifying:
+   - Table 3.6 sum = <code>$806,889m</code> (matches Table 3.1 <code>$806.9B</code>).
+   - Table B.1 sum = <code>$841,826m</code> (matches Table 3.10 <code>$841.8B</code>).
+   - Table 3.1 UCB (<code>−$25.1B</code>) = Receipts (<code>$806.9B</code>) − Payments (<code>$832.0B</code>).
+   - Every <code>% of GDP</code> figure matches <code>value / 3,089.0B</code> within <code>±0.1pp</code> rounding.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../data-schema/" class="md-footer__link md-footer__link--next" aria-label="Next: Data Schema">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Data Schema
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

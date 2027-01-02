@@ -1,0 +1,907 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, Bayside OP&amp;B &#x2f; GPFS PDF reconciliation, schema, UI design, and Azure deployment docs for the Bayside Council Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetbaysidenswgovau/ui-features/">
+      
+      
+      
+      
+        <link rel="prev" href="../data-schema/">
+      
+      
+        <link rel="next" href="../azure-deployment/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>UI & Features - Bayside Council Budget Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-header__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bayside Council Budget Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              UI & Features
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-nav__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Bayside Council Budget Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-sourcing-and-reconciliation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-tokens-visual-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design Tokens &amp; Visual Identity
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-core-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Core Components
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Core Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-sticky-fiscal-ledger-stickydashboardtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-collapsible-interactive-visualisations-budgetchartstsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.2 Collapsible Interactive Visualisations (<code>BudgetCharts.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-two-column-lever-workspace-levercolumntsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-local-government-fiscal-archetypes-analysismodaltsx-sharecardcanvasts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.4 Local Government Fiscal Archetypes (<code>AnalysisModal.tsx</code> + <code>shareCardCanvas.ts</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-sources-reconciliation-drawer-sourcesdrawertsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-accessibility-responsive-floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Accessibility &amp; Responsive Floor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-tokens-visual-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design Tokens &amp; Visual Identity
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-core-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Core Components
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Core Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-sticky-fiscal-ledger-stickydashboardtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-collapsible-interactive-visualisations-budgetchartstsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.2 Collapsible Interactive Visualisations (<code>BudgetCharts.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-two-column-lever-workspace-levercolumntsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-local-government-fiscal-archetypes-analysismodaltsx-sharecardcanvasts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.4 Local Government Fiscal Archetypes (<code>AnalysisModal.tsx</code> + <code>shareCardCanvas.ts</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-sources-reconciliation-drawer-sourcesdrawertsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-accessibility-responsive-floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Accessibility &amp; Responsive Floor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="ui-visual-design-interactive-features-specification-bayside-council-budget-simulator">UI, Visual Design &amp; Interactive Features Specification — Bayside Council Budget Simulator<a class="headerlink" href="#ui-visual-design-interactive-features-specification-bayside-council-budget-simulator" title="Permanent link">&para;</a></h1>
+<p>Third sibling in the Australian budget simulator trilogy, sharing the disciplined tabular ledger layout and accessibility standards of <code>budgetgovau.ls0775.com</code> and <code>budgetnswgovau</code> while anchored in its own civic palette: <strong>Botany Bay Coastal Deep Teal</strong> and <strong>Warm Coastal Sand</strong>.</p>
+<hr />
+<h2 id="1-design-tokens-visual-identity">1. Design Tokens &amp; Visual Identity<a class="headerlink" href="#1-design-tokens-visual-identity" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Token</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Light Mode</th>
+<th style="text-align: left;">Dark Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--surface-canvas</code></td>
+<td style="text-align: left;">Page background (coastal archival paper / deep bay slate)</td>
+<td style="text-align: left;"><code>#F6F8F8</code></td>
+<td style="text-align: left;"><code>#0D1518</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--surface-panel</code></td>
+<td style="text-align: left;">Primary interactive ledger &amp; accordion surfaces</td>
+<td style="text-align: left;"><code>#FFFFFF</code></td>
+<td style="text-align: left;"><code>#142026</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--ink-primary</code></td>
+<td style="text-align: left;">Deep coastal ink</td>
+<td style="text-align: left;"><code>#0E2329</code></td>
+<td style="text-align: left;"><code>#EBF3F5</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--ink-muted</code></td>
+<td style="text-align: left;">Supporting labels, units, axis text</td>
+<td style="text-align: left;"><code>#49626A</code></td>
+<td style="text-align: left;"><code>#91ABB3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--brand-bayside</code></td>
+<td style="text-align: left;">Botany Bay Coastal Deep Teal (top bar, active slider, CTA)</td>
+<td style="text-align: left;"><code>#0B5563</code></td>
+<td style="text-align: left;"><code>#38BDF8</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-sand</code></td>
+<td style="text-align: left;">Warm Coastal Sand (focus rings, equilibrium marker, active tab)</td>
+<td style="text-align: left;"><code>#9A6518</code></td>
+<td style="text-align: left;"><code>#F5B942</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Semantic Fiscal Signals (reserved strictly for numerical direction):</strong>
+- <strong>Surplus / Benchmark Met:</strong> <code>#157347</code> (light) / <code>#4ADE80</code> (dark)
+- <strong>Deficit / Benchmark Breach / SRV Warning:</strong> <code>#B91C1C</code> (light) / <code>#F87171</code> (dark)
+- <strong>Structural Rules:</strong> <code>#D3DEE2</code> (light) / <code>#24363E</code> (dark)</p>
+<p><strong>Typography (Self-Hosted via <code>@fontsource</code>, Zero External CDNs):</strong>
+- Display &amp; Hero Figures: <code>Source Serif 4</code> (<code>600</code>, <code>700</code>)
+- UI, Sliders, Tables &amp; Prose: <code>Public Sans</code> (<code>400</code>, <code>500</code>, <code>600</code>, <code>700</code>) with <code>tabular-nums</code> on every numeric value.</p>
+<hr />
+<h2 id="2-core-components">2. Core Components<a class="headerlink" href="#2-core-components" title="Permanent link">&para;</a></h2>
+<h3 id="21-sticky-fiscal-ledger-stickydashboardtsx">2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)<a class="headerlink" href="#21-sticky-fiscal-ledger-stickydashboardtsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Primary Headline:</strong> <code>Net operating result before capital grants (2026–27)</code> — <strong><code>+$4.9M</code></strong> baseline (<code>+$4,851k</code>), <strong>Grade <code>B+</code></strong>.</li>
+<li><strong>Gauge:</strong> Span <code>−$30M</code> to <code>+$25M</code> (<code>$55M</code> span), break-even <code>$0M</code> marker accurately at <strong><code>54.55%</code></strong>.</li>
+<li><strong>Grade Rubric (Bayside <code>$245M</code> operating scale):</strong></li>
+<li><code>A+</code> (<code>&gt;= +$12.0M</code>), <code>A</code> (<code>&gt;= +$7.0M</code>), <code>B+</code> (<code>&gt;= +$2.0M</code>), <code>B</code> (<code>&gt;= $0.0M</code>), <code>C</code> (<code>&gt;= −$5.0M</code>), <code>D</code> (<code>&gt;= −$12.0M</code>), <code>F</code> (<code>&lt; −$12.0M</code>).</li>
+<li><strong>Live OLG Benchmark Strip:</strong></li>
+<li><strong>Operating perf.:</strong> <code>+2.0%</code> (<code>&gt; 0%</code> benchmark)</li>
+<li><strong>Own source rev.:</strong> <code>87.3%</code> (<code>&gt; 60%</code> benchmark)</li>
+<li><strong>Asset renewals:</strong> <code>90.3%</code> (<code>&gt;= 100%</code> benchmark — amber/red flag at baseline!)</li>
+<li><strong>Available cash / Debt:</strong> <code>$118.0M</code> / <code>$0.0M</code> (shows new TCorp debt dynamically if cash falls below <code>$25M</code> floor)</li>
+<li><strong>Household &amp; Governance Row:</strong></li>
+<li><strong>Avg household impact:</strong> <code>+$0/yr</code> (live residential rates + DWM bin fee delta)</li>
+<li>Dynamic <strong>IPART SRV required</strong> pill whenever Ordinary Rates exceed the <code>3.9%</code> rate peg.</li>
+</ul>
+<h3 id="22-collapsible-interactive-visualisations-budgetchartstsx">2.2 Collapsible Interactive Visualisations (<code>BudgetCharts.tsx</code>)<a class="headerlink" href="#22-collapsible-interactive-visualisations-budgetchartstsx" title="Permanent link">&para;</a></h3>
+<p>Three focused Recharts tabs (open by default on desktop <code>&gt;= 768px</code>):
+1. <strong>Multi-Year Trajectory:</strong> Toggle between <strong>4-Year Delivery Program (<code>2026–27</code>–<code>2029–30</code>)</strong> and <strong>10-Year LTFP (<code>2026–2036</code>)</strong>, anchored with <strong>2024–25 &amp; 2025–26 Audited Actuals</strong> and optional <code>2025–26 Revised Budget</code> reference marker.
+2. <strong>Revenue &amp; Service Composition:</strong> Side-by-side Baseline vs Simulated horizontal bar charts across 10 Revenue and 10 Operating Service Groups (<code>$M</code>).
+3. <strong>Cash Reserves, Debt &amp; OLG Renewals:</strong> Displays the <code>$556M</code> Cash &amp; Investment restriction breakdown (<code>$438M</code> external, <code>$106.8M</code> internal, <code>$11.2M</code> unrestricted), live simulated Available Cash vs Borrowings, and Infrastructure Renewals Ratio vs the <code>100%</code> OLG benchmark.</p>
+<h3 id="23-two-column-lever-workspace-levercolumntsx">2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)<a class="headerlink" href="#23-two-column-lever-workspace-levercolumntsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Left Column (10 Revenue Categories):</strong> Ordinary Rates (Residential/Business with <strong>IPART 3.9% peg &amp; SRV detector</strong>), Former Rockdale Infrastructure &amp; Safety Levies (<code>Abolish/Restore</code> toggle on Infrastructure Levy), Domestic Waste Management (<strong>s.504 externally restricted / cost-recovery-only</strong> + <code>Abolish/Restore</code> on Temporary <code>$10</code> Fuel Surcharge), Stormwater &amp; Local Area Rates, Leisure &amp; Aquatic Fees (Botany / Angelo Anestis / Golf), Childcare &amp; Community Facility Fees, Planning / DA &amp; Regulatory Fees, Fines / Ex-Gratia &amp; Property Rentals, Interest &amp; Investment Returns, External Grants &amp; Developer Contributions (locked context + optional external grant shock slider).</li>
+<li><strong>Right Column (10 Spending &amp; Capital Categories):</strong> Infrastructure &amp; Roads Maintenance, Environment &amp; Waste Operations, Parks, Beaches &amp; Open Space, Community Services &amp; Libraries, Planning &amp; Development, Regulations, Compliance &amp; Rangers, Corporate, Governance &amp; Depot Support, Council Workforce &amp; Wages (<strong>coupled <code>859</code> FTE × NSW Award wage growth %</strong>, zero double-counting), Fixed Statutory &amp; Non-Cash Commitments (locked Depreciation <code>$38.5M</code>, locked NSW ESL <code>$3.6M</code>, dynamic Borrowing Costs), Capital Works Program (<strong>Asset Renewals</strong> vs <strong>10 Bold Moves New/Upgrade</strong> with dual Cash/Borrowings + Renewals Ratio readouts).</li>
+</ul>
+<h3 id="24-local-government-fiscal-archetypes-analysismodaltsx-sharecardcanvasts">2.4 Local Government Fiscal Archetypes (<code>AnalysisModal.tsx</code> + <code>shareCardCanvas.ts</code>)<a class="headerlink" href="#24-local-government-fiscal-archetypes-analysismodaltsx-sharecardcanvasts" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Deterministic Euclidean-distance matcher over <strong>10 non-partisan Council Fiscal Archetypes</strong>:</li>
+<li><em>The Rate-Peg Purist</em></li>
+<li><em>The Asset Renewal Custodian</em></li>
+<li><em>The Bold-Moves Builder</em></li>
+<li><em>The User-Pays Pragmatist</em></li>
+<li><em>The Back-to-Basics Steward</em></li>
+<li><em>The SRV Reformer</em></li>
+<li><em>The Community Services Champion</em></li>
+<li><em>The Reserve Builder</em></li>
+<li><em>The Cost-Shift Fighter</em></li>
+<li><em>The Balanced Custodian</em></li>
+<li>Tailored Bayside <strong>Economic, Community, and Governance Strengths &amp; Risks</strong> citing real metrics (IPART SRV risk, <code>$82M</code> 10-year renewal gap, <code>90.3%</code> renewals ratio, Botany Aquatic Centre / Arncliffe Hub, DWM s.504 compliance, <code>$23M</code> LGNSW cost shifting, household impact <code>$/yr</code>).</li>
+<li>Downloads <code>1080×1080</code> PNG share card: <code>bayside-budget-2026-27.png</code>.</li>
+</ul>
+<h3 id="25-sources-reconciliation-drawer-sourcesdrawertsx">2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)<a class="headerlink" href="#25-sources-reconciliation-drawer-sourcesdrawertsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Filterable <code>*.gov.au</code> citation ledger (zero <code>issuu.com</code> links).</li>
+<li>Income Statement → Operating Result before Capital Grants → Cash Budget (<code>+$52k</code>) reconciliation table.</li>
+<li>Cash Restrictions table (<code>$555.960M</code> breakdown from GPFS Note C1-3).</li>
+<li>OP&amp;B p.45 <code>$119.222M</code> vs p.49 <code>$123M</code> capital program reconciliation note.</li>
+</ul>
+<hr />
+<h2 id="3-accessibility-responsive-floor">3. Accessibility &amp; Responsive Floor<a class="headerlink" href="#3-accessibility-responsive-floor" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Semantic landmarks, <code>aria-expanded</code> accordions, <code>Escape</code>-dismissible modals/drawers, WCAG AA contrast in light &amp; dark modes, <code>prefers-reduced-motion: reduce</code>, zero horizontal overflow at <code>390×844</code>, <code>768×1024</code>, <code>1024×768</code>, and <code>1440×900</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../data-schema/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Data Schema">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Data Schema
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../azure-deployment/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure Deployment">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Azure Deployment
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

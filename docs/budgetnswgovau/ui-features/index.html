@@ -1,0 +1,1061 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, NSW Treasury open-data reconciliation, schema, UI design, and Azure deployment docs for the NSW State Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetnswgovau/ui-features/">
+      
+      
+      
+      
+        <link rel="prev" href="../data-schema/">
+      
+      
+        <link rel="next" href="../azure-deployment/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>UI & Features - Budget NSW Gov AU Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Budget NSW Gov AU Documentation" class="md-header__button md-logo" aria-label="Budget NSW Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Budget NSW Gov AU Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              UI & Features
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Budget NSW Gov AU Documentation" class="md-nav__button md-logo" aria-label="Budget NSW Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Budget NSW Gov AU Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-sourcing-and-reconciliation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-direction-token-system-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design Direction (Token System &amp; Layout)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Design Direction (Token System &amp; Layout)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-subject-matter-visual-vernacular" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.1 Subject Matter &amp; Visual Vernacular
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-color-palette-core-6-named-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.2 Color Palette (Core 6 Named Tokens)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-typography-self-hosted-via-fontsource-zero-external-cdn" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.3 Typography (Self-Hosted via <code>@fontsource</code>, Zero External CDN)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-layout-alignment-wireframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.4 Layout &amp; Alignment Wireframe
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-functional-component-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Functional Component Specifications
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Functional Component Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-sticky-fiscal-ledger-stickydashboardtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-interactive-visualizations-panel-budgetchartstsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.2 Interactive Visualizations Panel (<code>BudgetCharts.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-two-column-lever-workspace-levercolumntsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-deterministic-results-nsw-premier-profile-modal-analysismodaltsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.4 Deterministic Results &amp; NSW Premier Profile Modal (<code>AnalysisModal.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-sources-reconciliation-drawer-sourcesdrawertsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-accessibility-responsive-floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Accessibility &amp; Responsive Floor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-direction-token-system-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design Direction (Token System &amp; Layout)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Design Direction (Token System &amp; Layout)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-subject-matter-visual-vernacular" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.1 Subject Matter &amp; Visual Vernacular
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-color-palette-core-6-named-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.2 Color Palette (Core 6 Named Tokens)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-typography-self-hosted-via-fontsource-zero-external-cdn" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.3 Typography (Self-Hosted via <code>@fontsource</code>, Zero External CDN)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-layout-alignment-wireframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.4 Layout &amp; Alignment Wireframe
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-functional-component-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Functional Component Specifications
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Functional Component Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-sticky-fiscal-ledger-stickydashboardtsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-interactive-visualizations-panel-budgetchartstsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.2 Interactive Visualizations Panel (<code>BudgetCharts.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-two-column-lever-workspace-levercolumntsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-deterministic-results-nsw-premier-profile-modal-analysismodaltsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.4 Deterministic Results &amp; NSW Premier Profile Modal (<code>AnalysisModal.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-sources-reconciliation-drawer-sourcesdrawertsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-accessibility-responsive-floor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Accessibility &amp; Responsive Floor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="ui-visual-design-interactive-features-specification-nsw-budget-simulator">UI, Visual Design &amp; Interactive Features Specification — NSW Budget Simulator<a class="headerlink" href="#ui-visual-design-interactive-features-specification-nsw-budget-simulator" title="Permanent link">&para;</a></h1>
+<p>Built as a true architectural sibling to <code>budgetgovau.ls0775.com</code> while grounded unmistakably in the civic vernacular of <strong>NSW Parliament (Macquarie Street) &amp; NSW Treasury</strong>, following a disciplined editorial ledger aesthetic with zero SaaS clutter.</p>
+<hr />
+<h2 id="1-design-direction-token-system-layout">1. Design Direction (Token System &amp; Layout)<a class="headerlink" href="#1-design-direction-token-system-layout" title="Permanent link">&para;</a></h2>
+<h3 id="11-subject-matter-visual-vernacular">1.1 Subject Matter &amp; Visual Vernacular<a class="headerlink" href="#11-subject-matter-visual-vernacular" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Subject:</strong> Interactive NSW Government Budget simulator anchored to the <strong>2026–27 NSW Budget</strong> (<code>23 June 2026</code>).</li>
+<li><strong>Visual Vernacular:</strong> <strong>NSW Government Harbour Deep Navy</strong> paired with <strong>Macquarie Street Sandstone</strong> and the crisp tabular precision of <strong>NSW Treasury Budget Papers</strong> — immediately distinguishable from the federal simulator's House of Representatives Eucalyptus Green while sharing the same restrained ledger discipline.</li>
+<li><strong>Spend Boldness in One Place:</strong> The <strong>Sticky Fiscal Ledger Header</strong> (deep NSW Harbour Navy top band with oversized live Net Operating Balance, precision zero-aligned Balance Gauge, and live Gross Debt/GSP indicator) is the single commanding visual focal point.</li>
+</ul>
+<h3 id="12-color-palette-core-6-named-tokens">1.2 Color Palette (Core 6 Named Tokens)<a class="headerlink" href="#12-color-palette-core-6-named-tokens" title="Permanent link">&para;</a></h3>
+<p>Light mode is the default presentation (cool civic paper), with an optional user-selected dark mode toggle shifting to deep harbour-slate ink.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Token</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Light Mode</th>
+<th style="text-align: left;">Dark Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--surface-canvas</code></td>
+<td style="text-align: left;">Page background (cool archival paper / deep harbour slate)</td>
+<td style="text-align: left;"><code>#F5F7FA</code></td>
+<td style="text-align: left;"><code>#0E131B</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--surface-panel</code></td>
+<td style="text-align: left;">Primary interactive ledger &amp; accordion surfaces</td>
+<td style="text-align: left;"><code>#FFFFFF</code></td>
+<td style="text-align: left;"><code>#151C28</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--ink-primary</code></td>
+<td style="text-align: left;">Macquarie Navy-Slate primary copy &amp; headings</td>
+<td style="text-align: left;"><code>#0D1E33</code></td>
+<td style="text-align: left;"><code>#ECF1F8</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--ink-muted</code></td>
+<td style="text-align: left;">Supporting descriptions, units, axis labels</td>
+<td style="text-align: left;"><code>#4B5E75</code></td>
+<td style="text-align: left;"><code>#94A6BD</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--brand-nsw</code></td>
+<td style="text-align: left;">NSW Government Harbour Deep Navy (focal band, active slider, primary CTA)</td>
+<td style="text-align: left;"><code>#002664</code></td>
+<td style="text-align: left;"><code>#5B8DEF</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-sandstone</code></td>
+<td style="text-align: left;">Macquarie Sandstone Ochre (focus rings, equilibrium marker, active tab rule)</td>
+<td style="text-align: left;"><code>#9E6B1E</code></td>
+<td style="text-align: left;"><code>#E0A64A</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Semantic Fiscal Signals (reserved strictly for numerical direction, never decorative accents):</strong>
+- <strong>Surplus / Fiscal Improvement:</strong> <code>#157347</code> (light) / <code>#4ADE80</code> (dark)
+- <strong>Deficit / Fiscal Cost:</strong> <code>#B91C1C</code> (light) / <code>#F87171</code> (dark)
+- <strong>Structural Rule Lines:</strong> <code>#D5DEE9</code> (light) / <code>#253245</code> (dark)</p>
+<p><em>(Note: Avoiding red/Waratah as the brand/accent token keeps fiscal deficit red 100% unambiguous across charts, badges, and sliders.)</em></p>
+<h3 id="13-typography-self-hosted-via-fontsource-zero-external-cdn">1.3 Typography (Self-Hosted via <code>@fontsource</code>, Zero External CDN)<a class="headerlink" href="#13-typography-self-hosted-via-fontsource-zero-external-cdn" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Display &amp; Headline Figures:</strong> <code>Source Serif 4</code> (<code>600</code>–<code>700</code>) — page title, live hero Net Operating Balance (<code>−$2.3B</code>), and NSW Premier match headings.</li>
+<li><strong>UI, Sliders, Data Tables &amp; Copy:</strong> <code>Public Sans</code> (<code>400</code>, <code>500</code>, <code>600</code>, <code>700</code>) with <code>font-variant-numeric: tabular-nums</code> on every dollar amount, percentage, and slider readout.</li>
+<li><strong>Type Rules:</strong> Sentence case everywhere (no <code>ALL-CAPS</code> tracked eyebrows, no middle-dot metadata strings, no <code>→</code> arrows on buttons); prose constrained to <code>&lt; 75ch</code>.</li>
+</ul>
+<h3 id="14-layout-alignment-wireframe">1.4 Layout &amp; Alignment Wireframe<a class="headerlink" href="#14-layout-alignment-wireframe" title="Permanent link">&para;</a></h3>
+<p>Left-aligned layout with right-aligned numeric columns; max container width <code>1160px</code>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>+-----------------------------------------------------------------------------+
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>| [NSW Navy Top Bar]  Can you balance the NSW budget?       [Sources] [Theme] |
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>+-----------------------------------------------------------------------------+
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>| STICKY FISCAL LEDGER (Commanding Focal Point)                               |
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>|  Budget result — Net operating balance (2026–27)             [ C ]          |
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>|  −$2.3B   Operating deficit — find $2.3B to reach balance    Grade          |
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>|  [============================|--------------------]                        |
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>|  −$15B                   Break even ($0)          +$10B                     |
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>|  Revenue: $130.7B (13.8% GSP) | Expenses: $133.0B (14.0% GSP) | Gross debt: $193.8B (20.5% GSP) |
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>|  Revenue raised: +$0.0B | Spending saved: +$0.0B | Capex Δ: $0.0B | Net op. Δ: +$0.0B |
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>+-----------------------------------------------------------------------------+
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>| [Visualisations: Forward estimates (2026–27 to 2029–30) | Composition | Debt] [v] |
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>|  +----------------------------------+  +----------------------------------+ |
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>|  | 4-Year Operating Balance         |  | Revenue &amp; Spending Composition   | |
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>|  | (2026–27 Budget vs You vs HYR)   |  | (11 Revenue vs 11 Spending)      | |
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>|  +----------------------------------+  +----------------------------------+ |
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>+-----------------------------------------------------------------------------+
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>|  [Expand all]  [Collapse all]                                               |
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>|  REVENUE LEVERS (11 categories)      |  SPENDING &amp; CAPEX LEVERS (11 cats)   |
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>|  ----------------------------------  |  ----------------------------------  |
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>|  Payroll tax            $14.9B [v]   |  Health &amp; hospitals    $36.3B  [v]   |
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>|  Transfer duty [Abolish]$12.6B [v]   |  Education &amp; TAFE      $26.2B  [v]   |
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>|  Land tax &amp; property     $9.0B [&gt;]   |  Transport operations  $17.5B  [&gt;]   |
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>|  ...                                 |  Public workforce (coupled)    [&gt;]   |
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>|  Commonwealth grants    $52.8B [&gt;]   |  Debt interest &amp; capex $16.0B  [&gt;]   |
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>+-----------------------------------------------------------------------------+
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>| [Analyse my budget]   [Copy summary]   [Reset all]   [View data sources]    |
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>+-----------------------------------------------------------------------------+
+</span></code></pre></div>
+<hr />
+<h2 id="2-functional-component-specifications">2. Functional Component Specifications<a class="headerlink" href="#2-functional-component-specifications" title="Permanent link">&para;</a></h2>
+<h3 id="21-sticky-fiscal-ledger-stickydashboardtsx">2.1 Sticky Fiscal Ledger (<code>StickyDashboard.tsx</code>)<a class="headerlink" href="#21-sticky-fiscal-ledger-stickydashboardtsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Hero Balance &amp; Grade:</strong></li>
+<li>Large <code>Source Serif 4</code> headline <strong>Net Operating Balance</strong> (<code>−$2.3B</code> baseline) with dynamic plain-English prompt (<em>"Operating deficit — find $2.3B more to reach balance"</em> / <em>"Operating surplus — NSW's operating budget is in the black"</em>).</li>
+<li>Circular <strong>Budget Grade Badge</strong> (<code>56px</code>), calibrated to NSW's <code>$131B</code> budget scale:<ul>
+<li><code>A+</code> (<code>&gt;= +$4.0B</code>): <em>"Outstanding surplus — strong capacity to pay down state debt"</em></li>
+<li><code>A</code> (<code>&gt;= +$1.5B</code>): <em>"Strong surplus — comfortably above break-even"</em></li>
+<li><code>B+</code> (<code>&gt;= $0.0B</code>): <em>"Modest surplus — operating budget in the black"</em></li>
+<li><code>B</code> (<code>&gt;= −$1.5B</code>): <em>"Near balance — small, manageable operating deficit"</em></li>
+<li><code>C</code> (<code>&gt;= −$3.5B</code>): <em>"Notable deficit — operating gap requiring repair"</em> <em>(2026–27 NSW Budget baseline <code>−$2.3B</code> starts at <strong>C</strong>)</em></li>
+<li><code>D</code> (<code>&gt;= −$7.0B</code>): <em>"Large deficit — rising borrowing and interest pressure"</em></li>
+<li><code>F</code> (<code>&lt; −$7.0B</code>): <em>"Severe deficit — urgent fiscal consolidation required"</em></li>
+</ul>
+</li>
+<li><strong>True-Scale Balance Progress Gauge:</strong></li>
+<li>Span <code>−$15B</code> to <code>+$10B</code> (<code>$25B</code> total span).</li>
+<li><strong>Accurate Break-Even Marker:</strong> Positioned at <code>((0 - (-15)) / 25) * 100 = 60.0%</code>.</li>
+<li><strong>Compact Metrics Strip:</strong></li>
+<li>Primary row: <strong>Total revenue</strong> (<code>$130.7B</code>, <code>13.8% of GSP</code>), <strong>Total expenses</strong> (<code>$133.0B</code>, <code>14.0% of GSP</code>), <strong>Gross debt</strong> (<code>$193.8B</code>, <code>20.5% of GSP</code> — live updates with operating balance &amp; capital deltas, with a clear status cue when simulated Gross Debt reaches <code>≤ 20.0%</code> of GSP), and <strong>Net lending/(borrowing)</strong> (<code>−$12.3B</code> baseline, live updates).</li>
+<li>Secondary row: <strong>Revenue raised</strong>, <strong>Spending saved</strong>, <strong>Capital program delta</strong>, <strong>Net operating change</strong> (<code>tabular-nums</code>).</li>
+</ul>
+<h3 id="22-interactive-visualizations-panel-budgetchartstsx">2.2 Interactive Visualizations Panel (<code>BudgetCharts.tsx</code>)<a class="headerlink" href="#22-interactive-visualizations-panel-budgetchartstsx" title="Permanent link">&para;</a></h3>
+<p>Collapsible panel with three focused tabs (open by default on desktop <code>&gt;= 768px</code>):
+1. <strong>4-Year Forward Estimates (<code>2026–27</code> to <code>2029–30</code>):</strong>
+   - Recharts line/area chart comparing <strong>Official 2026–27 NSW Budget</strong> (<code>−$2.3B</code>, <code>+$1.1B</code>, <code>+$1.8B</code>, <code>+$1.9B</code>) vs <strong>Your simulated operating balance</strong> (scaled by official NSW Treasury nominal GSP growth), with an optional checkbox overlay for the <strong>2025–26 Half-Yearly Review</strong> (<code>−$1.1B</code>, <code>+$1.3B</code>, <code>+$1.2B</code>).
+2. <strong>Revenue &amp; Spending Composition:</strong>
+   - Side-by-side Recharts horizontal bar charts showing <strong>Baseline vs Simulated</strong> totals for the 11 revenue categories and 11 operating spending categories.
+3. <strong>Gross Debt &amp; Capital Trajectory (<code>2026–27</code> to <code>2029–30</code>):</strong>
+   - Recharts chart tracking <strong>Official Gross Debt (<code>$193.8B</code> → <code>$219.4B</code>, ~<code>20.5%</code> GSP)</strong> vs <strong>Simulated Gross Debt</strong> (highlighting NSW Treasury's core fiscal target of stabilising gross debt around <code>20%</code> of GSP!).</p>
+<h3 id="23-two-column-lever-workspace-levercolumntsx">2.3 Two-Column Lever Workspace (<code>LeverColumn.tsx</code>)<a class="headerlink" href="#23-two-column-lever-workspace-levercolumntsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Left Column:</strong> Revenue levers (<strong>11 collapsible categories</strong>).</li>
+<li><strong>Right Column:</strong> Spending &amp; Capital levers (<strong>11 collapsible categories</strong>).</li>
+<li><strong>Global Controls:</strong> <code>Expand all</code> / <code>Collapse all</code> buttons above the columns.</li>
+<li><strong>Special Interactive Mechanics:</strong></li>
+<li><strong>Abolish / Restore Buttons:</strong> Available on major structural reform taxes — <strong>Transfer duty (stamp duty)</strong> and <strong>Emergency Services Levy (ESL)</strong> — allowing users to model NSW's headline tax-reform trade-offs (e.g., abolishing stamp duty and funding it via broad-based land tax).</li>
+<li><strong>Coupled NSW Public Sector Workforce Card:</strong> Inside <code>Public sector workforce &amp; wages</code>, adjusting <code>GG FTE headcount</code> or <code>Annual wage growth %</code> jointly recalculates total payroll impact above/below the <code>$60.5B</code> (<code>3.5%</code> baseline growth) trajectory.</li>
+<li><strong>Non-Adjustable Read-Only Rows:</strong><ul>
+<li><strong>Interest Expense</strong> (<code>$9.0B/yr</code>, <code>$8,950m</code>) locked inside <code>General public services, debt interest &amp; infrastructure</code>.</li>
+<li><strong>Commonwealth Grants</strong> (<code>$52.8B/yr</code> breakdown: GST <code>$28.7B</code>, National Agreements <code>$16.0B</code>, Federation Funding <code>$6.9B</code>) displayed as read-only context items inside <code>Commonwealth grants</code>, paired with an included optional <strong>"GST relativity / Federal deal scenario"</strong> slider (<code>−$3.0B</code> to <code>+$3.0B</code>, clearly badged as an external Commonwealth scenario rather than a unilateral NSW tax lever).</li>
+</ul>
+</li>
+<li><strong>Capital Expenditure Bridge:</strong> Inside <code>General public services, debt interest &amp; infrastructure</code>, adjusting the <code>$21.9B/yr</code> GG Infrastructure Program displays a dual readout on every capital slider row (<code>−$X.XB debt / +$0.XXB op. interest/yr</code>) so users immediately see both its dollar-for-dollar <strong>Net Lending / Gross Debt impact</strong> and its first-order <strong>Operating Interest impact</strong>.</li>
+</ul>
+<h3 id="24-deterministic-results-nsw-premier-profile-modal-analysismodaltsx">2.4 Deterministic Results &amp; NSW Premier Profile Modal (<code>AnalysisModal.tsx</code>)<a class="headerlink" href="#24-deterministic-results-nsw-premier-profile-modal-analysismodaltsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>100% Client-Side Engine (<code>src/engine/premierAnalyzer.ts</code>):</strong></li>
+<li>Displays Grade Circle, final Net Operating Balance, Simulated Gross Debt (% GSP), and <strong>1 of 12 historical NSW Premiers</strong> (<em>Jack Lang, Robert Askin, Neville Wran, Nick Greiner, Bob Carr, Morris Iemma, Kristina Keneally, Barry O'Farrell, Mike Baird, Gladys Berejiklian, Dominic Perrottet, Chris Minns</em>) matched via Euclidean distance over a 6-axis NSW fiscal vector (<code>consolidation</code>, <code>taxRise</code>, <code>spendCut</code>, <code>taxReform</code>, <code>serviceInvest</code>, <code>infrastructurePush</code>).</li>
+<li>Generates <strong>policy-specific Economic, Social, and Political Strengths &amp; Risks</strong> grounded in NSW policy debates (housing affordability/stamp duty, regional vs Sydney infrastructure, essential worker wages, pokies reform, coal royalties, AAA credit rating / debt ratio).</li>
+<li><strong>Shareable 1080×1080 PNG Card (<code>shareCardCanvas.ts</code>):</strong></li>
+<li>Downloads <code>nsw-budget-2026-27.png</code> (or shares via <code>navigator.share</code>), styled in the NSW Harbour Navy + Sandstone ledger aesthetic with Grade, Net Operating Balance, Gross Debt % GSP, matched NSW Premier, and <code>2026–27 NSW Budget (nsw.gov.au)</code> citation footer.</li>
+</ul>
+<h3 id="25-sources-reconciliation-drawer-sourcesdrawertsx">2.5 Sources &amp; Reconciliation Drawer (<code>SourcesDrawer.tsx</code>)<a class="headerlink" href="#25-sources-reconciliation-drawer-sourcesdrawertsx" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Slide-over drawer showing:</li>
+<li>Release metadata (<strong>2026–27 NSW Budget — 23 June 2026</strong>, <strong>2025–26 Half-Yearly Review comparison</strong>, and Tier 3 <code>*.nsw.gov.au</code> / <code>*.gov.au</code> agencies).</li>
+<li>Filterable citation ledger linking every aggregate, category, and statutory parameter to its exact <code>https://*.gov.au/...</code> URL, Budget Paper, table number, and accounting basis.</li>
+<li>Reconciliation table verifying Operating Statement totals (<code>$130,687m</code> revenue / <code>$133,032m</code> expenses / <code>−$2,345m</code> result), COFOG functional sums (<code>$133,032m</code>), and the <strong>Operating Balance (<code>−$2.3B</code>) → Net Lending (<code>−$12.3B</code>) → Cash Deficit (<code>−$14.3B</code>)</strong> capital bridge.</li>
+</ul>
+<hr />
+<h2 id="3-accessibility-responsive-floor">3. Accessibility &amp; Responsive Floor<a class="headerlink" href="#3-accessibility-responsive-floor" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Semantic landmarks (<code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code>), <code>&lt;button aria-expanded&gt;</code> accordions, <code>Escape</code>-dismissible modals/drawers, WCAG AA contrast in both light and dark modes, <code>tabular-nums</code>, <code>prefers-reduced-motion: reduce</code>, zero horizontal overflow across Mobile (<code>390×844</code>), Tablet Portrait (<code>768×1024</code>), Tablet Landscape (<code>1024×768</code>), and Desktop (<code>1440×900</code>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../data-schema/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Data Schema">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Data Schema
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../azure-deployment/" class="md-footer__link md-footer__link--next" aria-label="Next: Azure Deployment">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Azure Deployment
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

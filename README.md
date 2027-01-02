@@ -59,5 +59,22 @@ Set repository secrets on `ls0775/ls0775.github.io` with `Contents: Read-only` a
 - `VICTORIAPASS_REPO_TOKEN` — optional read-only override for `ls0775/victoriapass.ls0775.com`; the scheduled sync uses the shared `HOMELAB_REPO_TOKEN` when unset
 - `BUDGETGOVAU_REPO_TOKEN` — optional read-only override for `ls0775/budgetgovau.ls0775.com`; the scheduled sync uses the shared `HOMELAB_REPO_TOKEN` when unset
 - `BUDGETNSWGOVAU_REPO_TOKEN` — optional read-only override for `ls0775/budgetnswgovau`; the scheduled sync uses the shared `HOMELAB_REPO_TOKEN` when unset
+- `BUDGETBAYSIDE_REPO_TOKEN` — optional read-only override for `ls0775/budgetbaysidenswgovau`; the scheduled sync uses the shared `HOMELAB_REPO_TOKEN` when unset
 - `TUNING_1VD_REPO_TOKEN` — dedicated PAT with read access to `ls0775/tuning-1VD-FTV` (optional if `HOMELAB_REPO_TOKEN` covers it)
 - `PDFSCANS_REPO_TOKEN` — dedicated PAT with read access to `ls0775/pdfscans-cleanup` (optional if `HOMELAB_REPO_TOKEN` covers it)
+
+## Zensical Documentation Pipeline (`docs/`)
+
+Technical specification sites are pulled from source repositories' single-source-of-truth `specs/` directories via `scripts/sync_docs.py` and `.github/workflows/sync-docs.yml` (built with [Zensical](https://github.com/zensical/zensical)) and published under `/docs/<repo-name>/`:
+
+1. `ls0775/budgetgovau.ls0775.com` -> `/docs/budgetgovau.ls0775.com/`
+2. `ls0775/budgetnswgovau` -> `/docs/budgetnswgovau/`
+3. `ls0775/budgetbaysidenswgovau` -> `/docs/budgetbaysidenswgovau/`
+
+Local preview/build:
+
+```bash
+uv run --with zensical python scripts/sync_docs.py --local-root ..
+```
+
+`.github/workflows/sync-docs.yml` runs on `repository_dispatch` (`sync-docs`), `workflow_dispatch`, and daily at `40 0 * * *`, replacing only `docs/<repo-name>/` and `docs/index.html` with a `git pull --rebase` step so it coexists safely with `sync-blogs.yml`. A root `.nojekyll` file ensures GitHub Pages serves all Zensical static assets unmodified.

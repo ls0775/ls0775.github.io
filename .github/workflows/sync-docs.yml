@@ -1,0 +1,68 @@
+name: Sync Zensical docs
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sync-docs]
+  schedule:
+    - cron: "40 0 * * *"
+
+concurrency:
+  group: sync-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log trigger context
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_REPO: ${{ github.event.client_payload.repo }}
+          DISPATCH_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          echo "Triggered by: ${EVENT_NAME}"
+          if [ -n "$DISPATCH_REPO" ]; then
+            echo "Source dispatch: ${DISPATCH_REPO}@${DISPATCH_SHA}"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Zensical
+        run: uv pip install --system "zensical>=0.1.8"
+
+      - name: Build and sync documentation sites
+        env:
+          HOMELAB_REPO_TOKEN: ${{ secrets.HOMELAB_REPO_TOKEN }}
+          BUDGETGOVAU_REPO_TOKEN: ${{ secrets.BUDGETGOVAU_REPO_TOKEN }}
+          BUDGETNSWGOVAU_REPO_TOKEN: ${{ secrets.BUDGETNSWGOVAU_REPO_TOKEN }}
+          BUDGETBAYSIDE_REPO_TOKEN: ${{ secrets.BUDGETBAYSIDE_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.HOMELAB_REPO_TOKEN }}
+        run: python3 scripts/sync_docs.py
+
+      - name: Commit updates
+        run: |
+          if git diff --quiet -- .nojekyll docs && [ -z "$(git ls-files --others --exclude-standard .nojekyll docs)" ]; then
+            echo "No documentation changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll docs
+          git commit -m "Sync Zensical documentation sites"
+          git pull --rebase origin main
+          git push

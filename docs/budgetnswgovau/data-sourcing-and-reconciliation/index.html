@@ -1,0 +1,1132 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, NSW Treasury open-data reconciliation, schema, UI design, and Azure deployment docs for the NSW State Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetnswgovau/data-sourcing-and-reconciliation/">
+      
+      
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../data-schema/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Data Sourcing & Reconciliation - Budget NSW Gov AU Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Budget NSW Gov AU Documentation" class="md-header__button md-logo" aria-label="Budget NSW Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Budget NSW Gov AU Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data Sourcing & Reconciliation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Budget NSW Gov AU Documentation" class="md-nav__button md-logo" aria-label="Budget NSW Gov AU Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Budget NSW Gov AU Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-headline-baselines-202627-nsw-budget-general-government-sector" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Headline Baselines (2026–27 NSW Budget — General Government Sector)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-category-to-source-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Category-to-Source Mapping
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Category-to-Source Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-revenue-categories-11-groups-total-130687m" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Revenue Categories (11 Groups — Total <code>$130,687m</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spending-capital-categories-11-groups-reconciling-to-133032m-operating-21876m-gg-capital" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Spending &amp; Capital Categories (11 Groups — Reconciling to <code>$133,032m</code> Operating + <code>$21,876m</code> GG Capital)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-authoritative-source-hierarchy-strict-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Authoritative Source Hierarchy (Strict Policy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-verified-headline-baselines-202627-nsw-budget-general-government-sector" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Verified Headline Baselines (2026–27 NSW Budget — General Government Sector)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-category-to-source-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Category-to-Source Mapping
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Category-to-Source Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-revenue-categories-11-groups-total-130687m" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Revenue Categories (11 Groups — Total <code>$130,687m</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spending-capital-categories-11-groups-reconciling-to-133032m-operating-21876m-gg-capital" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Spending &amp; Capital Categories (11 Groups — Reconciling to <code>$133,032m</code> Operating + <code>$21,876m</code> GG Capital)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="data-sourcing-reconciliation-specification-nsw-government-budget">Data Sourcing &amp; Reconciliation Specification — NSW Government Budget<a class="headerlink" href="#data-sourcing-reconciliation-specification-nsw-government-budget" title="Permanent link">&para;</a></h1>
+<h2 id="1-authoritative-source-hierarchy-strict-policy">1. Authoritative Source Hierarchy (Strict Policy)<a class="headerlink" href="#1-authoritative-source-hierarchy-strict-policy" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Tier 1 — 2026–27 NSW Budget (delivered 23 June 2026):</strong> <code>https://www.nsw.gov.au/business-and-economy/nsw-budget/2026-27-budget-papers</code> — primary source for all General Government Sector aggregates, forward estimates (<code>2026–27</code>–<code>2029–30</code>), taxation revenue by head, Commonwealth grants, royalties, COFOG expenses by function, capital expenditure, debt, Nominal GSP, and Appendix C tax expenditures/concessions.</li>
+<li>Machine-readable OOXML downloads (all verified live on <code>nsw.gov.au</code>):<ul>
+<li><code>2026-27-budget-budgeted-financial-statements.xlsx</code> (GG, PNFC, NFPS Operating, Balance Sheet, Cashflow)</li>
+<li><code>nsw-budget-2026-27-open-data-economic-data.xlsx</code> (Table 2.1 economic &amp; WPI forecasts)</li>
+<li><code>nsw-budget-2026-27-open-data-historical-fiscal-indicators.xlsx</code> (Appendix D historical &amp; forward GSP, Debt, Net Lending)</li>
+<li><code>2026-27-budget-paper-no.01-budget-statement.docx</code> (Full BP1 text and 164 tables)</li>
+<li><code>2026-27-budget-paper-no.03-infrastructure-statement.docx</code> (Capital program details, Tier 1 supplement)</li>
+</ul>
+</li>
+<li><strong>Tier 2 — 2025–26 Half-Yearly Review Comparison Series:</strong> Embedded directly in BP1 Table 3.1 (variation from 2025–26 Budget &amp; 2025–26 HYR) for the optional Forward Estimates overlay. <em>(Note: As at December 2026, the 2026–27 NSW Half-Yearly Review is slated for early 2027; when released, it becomes a drop-in new <code>src/data/2026-27-hyr/</code> dataset.)</em></li>
+<li><strong>Tier 3 — Official NSW &amp; Australian Government Agencies (<code>*.nsw.gov.au</code> / <code>*.gov.au</code> only):</strong> Used <strong>only</strong> for statutory tax rates, thresholds, or operational volumes absent from BP1 (e.g., Revenue NSW payroll/land/stamp duty/gambling schedules, NSW Resources coal royalty rates, NSW Public Service Commission Workforce Profile FTE headcount, Transport for NSW Opal patronage/fares, ABS).</li>
+<li><strong>Prohibited Sources:</strong> No commercial sites, media articles, think tanks, Wikipedia, or guessed figures. Any first-order linear sensitivity not published directly by NSW Treasury / NSW Parliamentary Budget Office (<code>pbo.nsw.gov.au</code>) must be mathematically derived from the verified <code>2026–27</code> baseline (e.g., <code>baseline / statutoryRate</code>) and explicitly tagged <code>linear-model</code>.</li>
+</ol>
+<hr />
+<h2 id="2-verified-headline-baselines-202627-nsw-budget-general-government-sector">2. Verified Headline Baselines (2026–27 NSW Budget — General Government Sector)<a class="headerlink" href="#2-verified-headline-baselines-202627-nsw-budget-general-government-sector" title="Permanent link">&para;</a></h2>
+<p>Extracted directly from <code>2026-27-budget-budgeted-financial-statements.xlsx</code> and <code>2026-27-budget-paper-no.01-budget-statement.docx</code> (Table 1.2, Table 3.1, Table D.1, Table D.2):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">2026–27</th>
+<th style="text-align: right;">2027–28</th>
+<th style="text-align: right;">2028–29</th>
+<th style="text-align: right;">2029–30</th>
+<th style="text-align: left;">Official Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Budget Result — Net Operating Balance ($m)</strong></td>
+<td style="text-align: right;"><strong>−2,345</strong></td>
+<td style="text-align: right;"><strong>+1,110</strong></td>
+<td style="text-align: right;"><strong>+1,760</strong></td>
+<td style="text-align: right;"><strong>+1,879</strong></td>
+<td style="text-align: left;">BP1 Table 1.2 / GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">Budget Result (% GSP)</td>
+<td style="text-align: right;">−0.2%</td>
+<td style="text-align: right;">+0.1%</td>
+<td style="text-align: right;">+0.2%</td>
+<td style="text-align: right;">+0.2%</td>
+<td style="text-align: left;">BP1 Table 1.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Revenue from Transactions ($m)</strong></td>
+<td style="text-align: right;"><strong>130,687</strong></td>
+<td style="text-align: right;">135,609</td>
+<td style="text-align: right;">141,225</td>
+<td style="text-align: right;">146,122</td>
+<td style="text-align: left;">GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Taxation ($m)</td>
+<td style="text-align: right;">52,149</td>
+<td style="text-align: right;">55,592</td>
+<td style="text-align: right;">58,619</td>
+<td style="text-align: right;">60,700</td>
+<td style="text-align: left;">GG Operating Statement XLSX / BP1 Ch. 4</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Grants incl. GST ($m)</td>
+<td style="text-align: right;">52,822</td>
+<td style="text-align: right;">53,325</td>
+<td style="text-align: right;">55,909</td>
+<td style="text-align: right;">58,303</td>
+<td style="text-align: left;">GG Operating Statement XLSX / BP1 Ch. 4</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Sale of Goods &amp; Services ($m)</td>
+<td style="text-align: right;">11,676</td>
+<td style="text-align: right;">11,996</td>
+<td style="text-align: right;">12,831</td>
+<td style="text-align: right;">12,770</td>
+<td style="text-align: left;">GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Dividends, Distributions &amp; Interest ($m)</td>
+<td style="text-align: right;">6,710</td>
+<td style="text-align: right;">6,972</td>
+<td style="text-align: right;">6,700</td>
+<td style="text-align: right;">7,022</td>
+<td style="text-align: left;">GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Royalties, Fines &amp; Regulatory Fees ($m)</td>
+<td style="text-align: right;">7,330</td>
+<td style="text-align: right;">7,723</td>
+<td style="text-align: right;">7,167</td>
+<td style="text-align: right;">7,328</td>
+<td style="text-align: left;">GG Operating Statement XLSX (Royalties <code>$3,432m</code> + Fines/Other <code>$3,898m</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total Expenses from Transactions ($m)</strong></td>
+<td style="text-align: right;"><strong>133,032</strong></td>
+<td style="text-align: right;">134,498</td>
+<td style="text-align: right;">139,465</td>
+<td style="text-align: right;">144,243</td>
+<td style="text-align: left;">GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Employee &amp; Superannuation ($m)</td>
+<td style="text-align: right;">60,540</td>
+<td style="text-align: right;">61,078</td>
+<td style="text-align: right;">64,350</td>
+<td style="text-align: right;">66,831</td>
+<td style="text-align: left;">GG Operating Statement XLSX (<code>$53,352m</code> + <code>$7,187m</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">— Interest Expense ($m, non-adjustable)</td>
+<td style="text-align: right;">8,950</td>
+<td style="text-align: right;">9,606</td>
+<td style="text-align: right;">10,164</td>
+<td style="text-align: right;">11,027</td>
+<td style="text-align: left;">GG Operating Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Nominal Gross State Product — GSP ($b)</strong></td>
+<td style="text-align: right;"><strong>947.3</strong></td>
+<td style="text-align: right;">981.8</td>
+<td style="text-align: right;">1,025.2</td>
+<td style="text-align: right;">1,069.3</td>
+<td style="text-align: left;">BP1 Appendix D Table D.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GG Capital Expenditure ($m)</strong></td>
+<td style="text-align: right;"><strong>21,876</strong></td>
+<td style="text-align: right;">21,342</td>
+<td style="text-align: right;">21,037</td>
+<td style="text-align: right;">20,590</td>
+<td style="text-align: left;">BP1 Table 1.2 (<code>2.3%</code> GSP in 2026–27)</td>
+</tr>
+<tr>
+<td style="text-align: left;">NFPS Capital Expenditure ($m)</td>
+<td style="text-align: right;">30,171</td>
+<td style="text-align: right;">30,049</td>
+<td style="text-align: right;">29,019</td>
+<td style="text-align: right;">27,503</td>
+<td style="text-align: left;">BP1 Table 1.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Net Lending / (Borrowing) ($b)</strong></td>
+<td style="text-align: right;"><strong>−12.3</strong></td>
+<td style="text-align: right;">−7.9</td>
+<td style="text-align: right;">−3.3</td>
+<td style="text-align: right;">−5.4</td>
+<td style="text-align: left;">BP1 Appendix D Table D.2 (<code>−1.3%</code> GSP)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cash Surplus / (Deficit) ($m)</strong></td>
+<td style="text-align: right;"><strong>−14,302</strong></td>
+<td style="text-align: right;">−8,317</td>
+<td style="text-align: right;">−6,640</td>
+<td style="text-align: right;">−7,880</td>
+<td style="text-align: left;">GG Cashflow Statement XLSX</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GG Gross Debt ($b / % GSP)</strong></td>
+<td style="text-align: right;"><strong>193.8 (20.5%)</strong></td>
+<td style="text-align: right;">202.9 (20.7%)</td>
+<td style="text-align: right;">210.0 (20.5%)</td>
+<td style="text-align: right;">219.4 (20.5%)</td>
+<td style="text-align: left;">BP1 Table 1.2 / Table D.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GG Net Debt ($b / % GSP)</strong></td>
+<td style="text-align: right;"><strong>129.3 (13.7%)</strong></td>
+<td style="text-align: right;">135.7 (13.8%)</td>
+<td style="text-align: right;">139.5 (13.6%)</td>
+<td style="text-align: right;">144.8 (13.5%)</td>
+<td style="text-align: left;">BP1 Appendix D Table D.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Comparison: 2025–26 HYR Budget Result ($m)</em></td>
+<td style="text-align: right;"><em>−1,126</em></td>
+<td style="text-align: right;"><em>+1,348</em></td>
+<td style="text-align: right;"><em>+1,155</em></td>
+<td style="text-align: right;"><em>n.a.</em></td>
+<td style="text-align: left;">BP1 Table 3.1</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-category-to-source-mapping">3. Category-to-Source Mapping<a class="headerlink" href="#3-category-to-source-mapping" title="Permanent link">&para;</a></h2>
+<h3 id="31-revenue-categories-11-groups-total-130687m">3.1 Revenue Categories (11 Groups — Total <code>$130,687m</code>)<a class="headerlink" href="#31-revenue-categories-11-groups-total-130687m" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Simulator Group</th>
+<th style="text-align: right;">2026–27 Baseline ($m)</th>
+<th style="text-align: left;">Primary Official Source (BP1)</th>
+<th style="text-align: left;">Statutory Rate / Elasticity Source (<code>*.nsw.gov.au</code> / <code>*.gov.au</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Payroll tax</strong></td>
+<td style="text-align: right;"><code>14,945</code> (<code>$14.9B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 Taxation Table (<em>Payroll tax</em>)</td>
+<td style="text-align: left;"><code>5.45%</code> statutory rate, <code>$1.2m</code> threshold (<code>revenue.nsw.gov.au</code>); exemptions from BP1 Table C.8 (charities <code>$1,206m</code>, schools <code>$532m</code>, councils <code>$365m</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>Transfer duty (stamp duty)</strong></td>
+<td style="text-align: right;"><code>12,598</code> (<code>$12.6B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 Taxation Table (<em>Stamp duties — Transfer duty</em>)</td>
+<td style="text-align: left;">Marginal duty scale (<code>revenue.nsw.gov.au</code>), <strong>Abolish</strong> toggle for stamp-duty-to-land-tax reform; First Home Buyers Assistance Scheme <code>$600m</code> (BP1 Table C.3 #6)</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>Land tax &amp; property tax</strong></td>
+<td style="text-align: right;"><code>8,982</code> (<code>$9.0B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 Taxation Table (<em>Land tax</em> <code>$8,969m</code> + <em>Property tax</em> <code>$13m</code>)</td>
+<td style="text-align: left;"><code>1.6%</code> general (<code>&gt;$1,075k</code>) &amp; <code>2.0%</code> premium (<code>&gt;$6,571k</code>) (<code>revenue.nsw.gov.au</code>); primary production exemption <code>$3,171m</code> (Table C.3 #1), charitable <code>$717m</code> (#5), plus optional hypothetical broad-based land tax (<code>$0</code> baseline, <code>linear-model</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Motor vehicle taxes &amp; road charges</strong></td>
+<td style="text-align: right;"><code>4,577</code> (<code>$4.6B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 (<em>Weight tax</em> <code>$3,248m</code>, <em>MV stamp duty</em> <code>$1,198m</code>, <em>Transfer/other</em> <code>$131m</code>; EV <em>Road user charge</em> starts 2027–28)</td>
+<td style="text-align: left;">Rego weight tax scale (<code>nsw.gov.au</code>/<code>revenue.nsw.gov.au</code>); 2026–27 <code>$100</code> rego discount <code>$435m</code> (Table C.10) &amp; pensioner exemption <code>$453m</code> (Table C.3 #9); optional Sydney congestion charge (<code>$0</code> baseline, <code>linear-model</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Gambling &amp; betting taxes</strong></td>
+<td style="text-align: right;"><code>4,087</code> (<code>$4.1B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 (<em>Hotel pokies</em> <code>$1,769m</code>, <em>Club pokies</em> <code>$1,155m</code>, <em>Lotteries</em> <code>$601m</code>, <em>POCT</em> <code>$313m</code>, <em>Casino</em> <code>$167m</code>, <em>Wagering/other</em> <code>$82m</code>)</td>
+<td style="text-align: left;">Club gaming machine tax concession <code>$1,160m</code> (BP1 Table C.3 #3); POCT <code>15%</code> statutory rate (<code>revenue.nsw.gov.au</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong>Insurance &amp; emergency services levies</strong></td>
+<td style="text-align: right;"><code>3,636</code> (<code>$3.6B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 (<em>Insurance duty</em> <code>$1,860m</code> + <em>ESL insurer</em> <code>$1,512m</code> + <em>ESL council</em> <code>$264m</code>)</td>
+<td style="text-align: left;">General insurance duty <code>9%</code> / <code>5%</code> Type B (<code>revenue.nsw.gov.au</code>), workers comp exemption <code>$610m</code> (Table C.3 #7); <strong>Abolish ESL</strong> toggle paired with broad property-based emergency services levy (<code>linear-model</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong>Coal &amp; mineral royalties</strong></td>
+<td style="text-align: right;"><code>3,432</code> (<code>$3.4B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 (<em>Royalties</em>)</td>
+<td style="text-align: left;">Statutory ad valorem coal royalty rates effective 1 Jul 2024: Open-cut <code>10.8%</code>, Underground <code>9.8%</code>, Deep <code>8.8%</code> (<code>nsw.gov.au</code> / NSW Resources); proportional revenue sensitivity</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;"><strong>Waste, parking &amp; other levies</strong></td>
+<td style="text-align: right;"><code>2,724</code> (<code>$2.7B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 (<em>Waste &amp; environment</em> <code>$998m</code>, <em>Health insurance levy</em> <code>$276m</code>, <em>Parking space levy</em> <code>$131m</code>, <em>Passenger services</em> <code>$100m</code>, <em>Guarantee fee/other</em> <code>$1,219m</code> — exact split extracted from Table 4.x)</td>
+<td style="text-align: left;">Statutory levy schedules (<code>epa.nsw.gov.au</code>, <code>revenue.nsw.gov.au</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;"><strong>Public transport fares, fees &amp; fines</strong></td>
+<td style="text-align: right;"><code>15,574</code> (<code>$15.6B</code>)</td>
+<td style="text-align: left;">GG Operating Statement (<em>Sale of goods &amp; services</em> <code>$11,676m</code> + <em>Fines, regulatory fees &amp; other</em> <code>$3,898m</code>)</td>
+<td style="text-align: left;">Opal farebox revenue &amp; public transport concessions <code>$317m</code> (BP1 Table C.17), speed/mobile camera fines (<code>revenue.nsw.gov.au</code>, <code>transport.nsw.gov.au</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><strong>State-owned corporations &amp; investments</strong></td>
+<td style="text-align: right;"><code>6,710</code> (<code>$6.7B</code>)</td>
+<td style="text-align: left;">GG Operating Statement (<em>SOC dividends &amp; tax equivalents</em> <code>$1,046m</code> + <em>Other dividends &amp; distributions</em> <code>$5,018m</code> + <em>Interest</em> <code>$646m</code>)</td>
+<td style="text-align: left;">BP1 Chapter 7 (Government Businesses: Sydney Water, Essential Energy, Forestry, Ports) &amp; TCorp/NGF distributions</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: left;"><strong>Commonwealth grants (GST &amp; agreements)</strong></td>
+<td style="text-align: right;"><code>52,822</code> (<code>$52.8B</code>)</td>
+<td style="text-align: left;">BP1 Chapter 4 Grants Table (<em>GST</em> <code>$28,723m</code>, <em>National Agreements</em> <code>$15,983m</code>, <em>Federation Funding</em> <code>$6,876m</code>, <em>Other</em> <code>$1,242m</code>)</td>
+<td style="text-align: left;"><strong>Read-only / Locked context items</strong> for the <code>$52.8B</code> breakdown (cannot be unilaterally legislated by NSW Parliament), <strong>plus</strong> an included optional <strong>"GST relativity / Federal deal scenario"</strong> stress-test slider (<code>−$3.0B</code> to <code>+$3.0B</code>, <code>$0.5B</code> steps, baseline <code>$0</code>, clearly labelled as an external Commonwealth scenario citing BP1 Box 4.1 / Table E.3)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-spending-capital-categories-11-groups-reconciling-to-133032m-operating-21876m-gg-capital">3.2 Spending &amp; Capital Categories (11 Groups — Reconciling to <code>$133,032m</code> Operating + <code>$21,876m</code> GG Capital)<a class="headerlink" href="#32-spending-capital-categories-11-groups-reconciling-to-133032m-operating-21876m-gg-capital" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Simulator Group</th>
+<th style="text-align: right;">2026–27 Operating Baseline ($m)</th>
+<th style="text-align: left;">Primary Official Source (BP1 Table A.5 COFOG)</th>
+<th style="text-align: left;">Key Levers &amp; Tier 3 Sources (<code>*.nsw.gov.au</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Health &amp; public hospitals</strong></td>
+<td style="text-align: right;"><code>36,320</code> (<code>$36.3B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Health</em>)</td>
+<td style="text-align: left;">Hospital &amp; LHD operating funding, elective/ED capacity, concessional ambulance (<code>$356m</code>) &amp; hospital parking (<code>$32m</code>, BP1 Table C.16)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>Education &amp; TAFE</strong></td>
+<td style="text-align: right;"><code>26,240</code> (<code>$26.2B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Education</em>)</td>
+<td style="text-align: left;">Public school funding, TAFE / Smart &amp; Skilled fee-free places (<code>$137m</code>, Table C.15), School Student Transport Scheme (<code>$643m</code>), non-govt school grants</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>Transport &amp; roads operations</strong></td>
+<td style="text-align: right;"><code>17,475</code> (<code>$17.5B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Transport</em>)</td>
+<td style="text-align: left;">Sydney Trains/Metro/Bus/Ferry operating subsidies, road maintenance, toll relief &amp; public transport concessions (<code>$995m</code>, Table C.13)</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Public order, police &amp; justice</strong></td>
+<td style="text-align: right;"><code>12,904</code> (<code>$12.9B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Public Order and Safety</em>)</td>
+<td style="text-align: left;">NSW Police Force operating funding, Courts &amp; Legal Aid, Corrective Services, Fire/RFS/SES</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Social protection &amp; NDIS contribution</strong></td>
+<td style="text-align: right;"><code>11,171</code> (<code>$11.2B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Social Protection</em>)</td>
+<td style="text-align: left;">NSW fixed NDIS contribution (locked info item), child protection &amp; out-of-home care, targeted cost-of-living rebates</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong>Public sector workforce &amp; wages</strong> <em>(Coupled Policy Delta)</em></td>
+<td style="text-align: right;"><em>Memo: <code>$60.5B</code> across portfolios</em> (<code>$0</code> baseline delta)</td>
+<td style="text-align: left;">GG Operating Statement (<em>Employee</em> <code>$53,352m</code> + <em>Super</em> <code>$7,187m</code>) + BP1 Table 2.1 (<code>3.5%</code> WPI)</td>
+<td style="text-align: left;"><strong>Coupled multiplicative model</strong> (GG FTE headcount × wage growth <code>%</code> vs <code>3.5%</code> baseline), anchored to NSW PSC <em>Workforce Profile Report</em> (<code>psc.nsw.gov.au</code>); models whole-of-government wages cap / staffing efficiency cleanly with zero double-counting against baseline portfolio totals</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong>Economic affairs, energy &amp; regions</strong></td>
+<td style="text-align: right;"><code>5,688</code> (<code>$5.7B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Economic Affairs</em>)</td>
+<td style="text-align: left;">Energy transition &amp; consumer rebates, regional development grants, primary industries &amp; biosecurity</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;"><strong>Housing &amp; community amenities</strong></td>
+<td style="text-align: right;"><code>3,415</code> (<code>$3.4B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Housing and Community Amenities</em>)</td>
+<td style="text-align: left;">Homes NSW social &amp; affordable housing operating funding, homelessness services, planning &amp; housing concessions (<code>$591m</code>, Table C.13)</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;"><strong>Environment &amp; national parks</strong></td>
+<td style="text-align: right;"><code>2,208</code> (<code>$2.2B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Environmental Protection</em>)</td>
+<td style="text-align: left;">National Parks &amp; Wildlife Service, Net Zero / climate programs, EPA &amp; biodiversity</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><strong>Recreation, culture &amp; venues</strong></td>
+<td style="text-align: right;"><code>1,592</code> (<code>$1.6B</code>)</td>
+<td style="text-align: left;">BP1 Table A.5 (<em>Recreation, Culture and Religion</em>)</td>
+<td style="text-align: left;">Museums, Art Gallery, Sydney Opera House, Taronga Zoo, stadiums &amp; major events funding</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: left;"><strong>General public services, debt interest &amp; infrastructure</strong></td>
+<td style="text-align: right;"><code>16,018</code> (<code>$16.0B</code>) operating + <strong><code>21,876</code> (<code>$21.9B</code>) GG Capex</strong></td>
+<td style="text-align: left;">BP1 Table A.5 (<em>General Public Services</em> <code>$16,018m</code>) + GG Operating Statement (<em>Interest</em> <code>$8,950m</code>) + BP1 Table A.6 (<em>Purchases of Non-Financial Assets</em> <code>$21,876m</code>)</td>
+<td style="text-align: left;"><strong>Non-adjustable locked row:</strong> Interest Expense (<code>$9.0B/yr</code>). <strong>Adjustable:</strong> Central administration / consultants (<code>$7.1B</code> non-interest GPS) + <strong>Capital / Infrastructure Program</strong> levers (Transport <code>$11.2B</code>, Health <code>$2.9B</code>, Education <code>$2.8B</code>, Other <code>$5.0B</code> — directly shifts Net Lending &amp; Gross Debt, plus annualised interest impact on Operating Balance)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy">4. Automated Ingestion &amp; Reconciliation Checks (<code>uv run</code> + <code>scripts/extract_budget_data.py</code>)<a class="headerlink" href="#4-automated-ingestion-reconciliation-checks-uv-run-scriptsextract_budget_datapy" title="Permanent link">&para;</a></h2>
+<p>Python data tooling is managed exclusively via <code>uv</code> (<code>pyproject.toml</code> + <code>uv.lock</code>, pinned in <code>mise.toml</code>), linted/formatted with <code>ruff</code>, type-checked with <code>ty</code>, and executed via <code>uv run python scripts/extract_budget_data.py</code> with <strong>zero third-party runtime dependencies</strong> (Python stdlib <code>zipfile</code>, <code>xml.etree.ElementTree</code>, <code>urllib.request</code>).</p>
+<p>During Milestone M2, <code>scripts/extract_budget_data.py</code> will:
+1. Download the official OOXML files directly from <code>https://www.nsw.gov.au/sites/default/files/noindex/2026-06/</code> and <code>/2026-07/</code>.
+2. Parse XLSX sheets (<code>GG Operating Statement</code>, <code>GG Balance Sheet</code>, <code>GG Cashflow Statement</code>, <code>Table 2.1</code>, <code>Table D.1</code>–<code>D.4</code>) and BP1 DOCX tables deterministically.
+3. Emit normalized JSON into <code>src/data/2026-27-budget/</code> alongside exact <code>sourceId</code> citations.
+4. Print a full <strong>Reconciliation Report</strong> verifying:
+   - GG Operating Statement: Revenue (<code>$130,687m</code>) − Expenses (<code>$133,032m</code>) = Budget Result (<code>−$2,345m</code>) for <code>2026–27</code>, and exact parity across <code>2027–28</code>–<code>2029–30</code>.
+   - Taxation sub-table sum = <code>$52,149m</code> (matches GG Operating Statement Taxation exactly).
+   - Grants sub-table sum = <code>$52,822m</code> (matches GG Operating Statement Grants exactly).
+   - COFOG Expenses by Function sum = <code>$133,032m</code> (matches GG Operating Statement Total Expenses exactly).
+   - COFOG Purchases of Non-Financial Assets sum = <code>$21,876m</code> (matches BP1 Table 1.2 GG Capital Expenditure exactly).
+   - Every <code>% of GSP</code> figure matches <code>value / 947.3B</code> within <code>±0.1pp</code> rounding.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../data-schema/" class="md-footer__link md-footer__link--next" aria-label="Next: Data Schema">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Data Schema
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,908 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Specifications, Bayside OP&amp;B &#x2f; GPFS PDF reconciliation, schema, UI design, and Azure deployment docs for the Bayside Council Budget Simulator.">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/budgetbaysidenswgovau/architecture/">
+      
+      
+      
+      
+        <link rel="prev" href="./..">
+      
+      
+        <link rel="next" href="../data-sourcing-and-reconciliation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Architecture - Bayside Council Budget Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-header__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bayside Council Budget Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Bayside Council Budget Documentation" class="md-nav__button md-logo" aria-label="Bayside Council Budget Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Bayside Council Budget Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Overview
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-high-level-layer-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. High-Level Layer Architecture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-technology-stack-toolchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Technology Stack &amp; Toolchain
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-nsw-local-government-three-ledger-accounting-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. NSW Local Government Three-Ledger Accounting Model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. NSW Local Government Three-Ledger Accounting Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-ledger-1-operating-result-before-capital-grants-contributions-primary-headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.1 Ledger 1 — Operating Result <em>before</em> Capital Grants &amp; Contributions (Primary Headline)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-ledger-2-capital-works-asset-renewals-10-bold-moves" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.2 Ledger 2 — Capital Works, Asset Renewals &amp; <em>10 Bold Moves</em>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-ledger-3-cash-reserves-external-restrictions-dynamic-borrowings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.3 Ledger 3 — Cash Reserves, External Restrictions &amp; Dynamic Borrowings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-statutory-nsw-local-government-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4 Statutory NSW Local Government Rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-multi-year-trajectory-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Multi-Year Trajectory Model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-sourcing-and-reconciliation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Sourcing & Reconciliation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui-features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UI & Features
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../azure-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Azure Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Overview
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-high-level-layer-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. High-Level Layer Architecture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-technology-stack-toolchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Technology Stack &amp; Toolchain
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-nsw-local-government-three-ledger-accounting-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. NSW Local Government Three-Ledger Accounting Model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. NSW Local Government Three-Ledger Accounting Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-ledger-1-operating-result-before-capital-grants-contributions-primary-headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.1 Ledger 1 — Operating Result <em>before</em> Capital Grants &amp; Contributions (Primary Headline)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-ledger-2-capital-works-asset-renewals-10-bold-moves" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.2 Ledger 2 — Capital Works, Asset Renewals &amp; <em>10 Bold Moves</em>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-ledger-3-cash-reserves-external-restrictions-dynamic-borrowings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.3 Ledger 3 — Cash Reserves, External Restrictions &amp; Dynamic Borrowings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-statutory-nsw-local-government-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4 Statutory NSW Local Government Rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-multi-year-trajectory-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Multi-Year Trajectory Model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="architecture-specification-bayside-council-nsw-budget-simulator">Architecture Specification — Bayside Council (NSW) Budget Simulator<a class="headerlink" href="#architecture-specification-bayside-council-nsw-budget-simulator" title="Permanent link">&para;</a></h1>
+<h2 id="1-overview">1. Overview<a class="headerlink" href="#1-overview" title="Permanent link">&para;</a></h2>
+<p>This application completes the Australian government budget simulator trilogy alongside <code>budgetgovau.ls0775.com</code> (Federal) and <code>budgetnswgovau</code> (NSW State) by modelling <strong>Bayside Council (NSW)</strong> — Local Government. It is anchored directly to Bayside Council's official <strong>Adopted 2026–27 Operational Plan &amp; Budget</strong> (June 2026) and <strong>Audited 2025–26 General Purpose Financial Statements (GPFS) &amp; Special Schedules</strong> (29 October 2026), published directly on <code>bayside.nsw.gov.au</code>.</p>
+<p>The application is engineered as a <strong>pure static Single-Page Application (SPA)</strong> hosted on <strong>Microsoft Azure Static Web Apps (SWA)</strong> with zero backend dependencies.</p>
+<hr />
+<h2 id="2-high-level-layer-architecture">2. High-Level Layer Architecture<a class="headerlink" href="#2-high-level-layer-architecture" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    subgraph Data["1. Decoupled Versioned Data Layer (src/data/)"]
+        JSON["src/data/2026-27-budget/*.json\n(Aggregates, 10-Yr LTFP, Revenue, Service Groups, Capital, Cash Reserves, Levers, Sources)"]
+        SCHEMA["src/data/schema.ts\n(Strict TypeScript Contracts)"]
+        SELECTOR["src/data/index.ts\n(Active Dataset Registry)"]
+        JSON --&gt; SELECTOR
+        SCHEMA --&gt; SELECTOR
+    end
+
+    subgraph Engine["2. Pure Fiscal Calculation Engine (src/engine/)"]
+        CALC["calculator.ts\n(Lever Delta, IPART SRV Detection, DWM s.504 Ring-Fence, Coupled Workforce, Reserves/Borrowings Bridge, OLG Ratios)"]
+        GRADE["grading.ts\n(Bayside $245M-Calibrated A+ to F Rubric &amp; OLG Benchmark Constants)"]
+        ANALYZER["archetypeAnalyzer.ts\n(Deterministic 10 Local Government Fiscal Archetypes &amp; Trade-off Engine)"]
+    end
+
+    subgraph UI["3. Presentation &amp; Visualization Layer (src/components/)"]
+        DASH["StickyDashboard\n(Net Operating Result before Capital Grants, Grade, Gauge, OLG Ratio Pills, Household Impact)"]
+        LEVERS["LeverColumns\n(10 Revenue + 10 Service/Capital Accordions)"]
+        CHARTS["BudgetCharts\n(4-Yr Delivery Program / 10-Yr LTFP + Composition + Cash/Debt/Renewals)"]
+        SOURCES["SourcesDrawer\n(Exact bayside.nsw.gov.au PDF Page &amp; Table Citations + Reconciliation)"]
+        MODAL["AnalysisModal + ShareCard\n(Council Archetype Match, Strengths/Risks, 1080x1080 Canvas PNG)"]
+    end
+
+    subgraph Scripts["Build-Time Ingestion &amp; Verification"]
+        PY["scripts/extract_budget_data.py\n(uv run + pypdf — Extracts official bayside.nsw.gov.au PDFs)"]
+        TEST["bun test Reconciliation Suite\n(Verifies OP&amp;B p.45, Rates Yield p.55-56, GPFS Cash &amp; OLG Ratios)"]
+    end
+
+    PY --&gt; JSON
+    JSON --&gt; TEST
+    SELECTOR --&gt; Engine
+    Engine --&gt; UI</code></pre>
+<hr />
+<h2 id="3-technology-stack-toolchain">3. Technology Stack &amp; Toolchain<a class="headerlink" href="#3-technology-stack-toolchain" title="Permanent link">&para;</a></h2>
+<p>Identical runtime and quality toolchain to <code>budgetgovau.ls0775.com</code> and <code>budgetnswgovau</code>:</p>
+<ul>
+<li><strong>Pinned via <code>mise.toml</code>:</strong> <code>bun = "1.5.0"</code>, <code>uv = "0.14.0"</code>, <code>python = "3.12.16"</code>.</li>
+<li><strong>JS/TS:</strong> Bun exclusively (<code>bun install</code>, <code>bun run</code>, <code>Bun.build</code> + <code>bun-plugin-tailwind</code>, <code>bun test</code>). No npm, yarn, pnpm, or Vite.</li>
+<li><strong>UI:</strong> React 19 + TypeScript 5 + Tailwind CSS v4 + Recharts + <code>@tabler/icons-react</code>.</li>
+<li><strong>Typography:</strong> Self-hosted <code>@fontsource/source-serif-4</code> (600, 700) + <code>@fontsource/public-sans</code> (400, 500, 600, 700). Zero external CDNs; strict CSP <code>'self'</code>.</li>
+<li><strong>Python Data Tooling:</strong> <code>uv</code> (<code>pyproject.toml</code> + <code>uv.lock</code>) with <code>pypdf&gt;=5.0.0</code>, linted/formatted with <code>ruff</code>, type-checked with <code>ty</code>.</li>
+<li><strong>E2E Verification:</strong> Playwright via <code>bun test e2e/</code>.</li>
+</ul>
+<hr />
+<h2 id="4-nsw-local-government-three-ledger-accounting-model">4. NSW Local Government Three-Ledger Accounting Model<a class="headerlink" href="#4-nsw-local-government-three-ledger-accounting-model" title="Permanent link">&para;</a></h2>
+<p>Unlike Federal (Underlying Cash Balance) or NSW State (General Government Net Operating Balance + Debt/GSP), NSW Local Government accounting under the <strong>Integrated Planning &amp; Reporting (IP&amp;R)</strong> framework and <strong>Office of Local Government (OLG) Code of Accounting Practice</strong> centres on three distinct ledgers, all reported in <strong>$M</strong> (with <code>$'000</code> reconciliation precision):</p>
+<h3 id="41-ledger-1-operating-result-before-capital-grants-contributions-primary-headline">4.1 Ledger 1 — Operating Result <em>before</em> Capital Grants &amp; Contributions (Primary Headline)<a class="headerlink" href="#41-ledger-1-operating-result-before-capital-grants-contributions-primary-headline" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Excludes volatile/one-off capital grants, developer contributions (<code>s7.11</code> / <code>s7.12</code> / <code>s7.4</code> VPAs), and non-cash asset dedications (e.g., M6 Active Transport Corridor).</li>
+<li><strong>2026–27 Baseline (OP&amp;B p.45):</strong></li>
+<li>Operating Income (excl. capital grants): <strong><code>$244.993M</code></strong> (<code>$244,993k</code>)</li>
+<li>Total Operating Expenses (incl. <code>$38.546M</code> depreciation): <strong><code>$240.142M</code></strong> (<code>$240,142k</code>)</li>
+<li><strong>Net Operating Result before Capital Grants:</strong> <strong><code>+$4.851M</code></strong> (<code>+$4,851k</code>, <strong>Operating Performance Ratio <code>+1.98%</code></strong>, meeting OLG benchmark <code>&gt; 0%</code>).</li>
+<li>Operating Result <em>incl.</em> <code>$21.383M</code> capital grants: <code>+$26.234M</code>.</li>
+</ul>
+<h3 id="42-ledger-2-capital-works-asset-renewals-10-bold-moves">4.2 Ledger 2 — Capital Works, Asset Renewals &amp; <em>10 Bold Moves</em><a class="headerlink" href="#42-ledger-2-capital-works-asset-renewals-10-bold-moves" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>2026–27 Budgeted Capital Expenditure (OP&amp;B p.45):</strong> <strong><code>$119.222M</code></strong> (Note: p.49 Capital Projects Program schedule totals <code>$122.9M</code>/<code>$123M</code> including carry-overs and project contingencies — documented explicitly in the Sources Drawer).</li>
+<li>Split between:</li>
+<li><strong>Asset Renewals</strong> (roads, footpaths, drainage, parks, buildings): directly drives the live <strong>Buildings &amp; Infrastructure Renewals Ratio</strong> (2025–26 audited actual <strong><code>90.30%</code></strong>, below the OLG <code>&gt; 100%</code> benchmark, against a 10-year <code>~$82M</code> infrastructure funding gap).</li>
+<li><strong>New / Upgrade Projects (<em>10 Bold Moves</em>):</strong> Botany Aquatic Centre Redevelopment, Arncliffe Central Community Hub, Boulevarde Car Park, Depena Reserve Café, Active Transport Corridors.</li>
+</ul>
+<h3 id="43-ledger-3-cash-reserves-external-restrictions-dynamic-borrowings">4.3 Ledger 3 — Cash Reserves, External Restrictions &amp; Dynamic Borrowings<a class="headerlink" href="#43-ledger-3-cash-reserves-external-restrictions-dynamic-borrowings" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>As at 30 June 2026 (GPFS p.6 &amp; Note C1-3):</strong></li>
+<li>Total Cash &amp; Investments: <strong><code>$555.960M</code></strong></li>
+<li>Externally Restricted: <strong><code>$438.006M</code></strong> (Developer Contributions <code>$343.524M</code>, Infrastructure Levy <code>$40.223M</code>, Domestic Waste Management <code>$19.475M</code>, Local Area Funds <code>$14.811M</code>, Stormwater <code>$8.738M</code>, etc. — <strong>legally ring-fenced</strong>)</li>
+<li>Internally Allocated: <strong><code>$106.799M</code></strong> (Strategic Priorities <code>$34.009M</code>, Infrastructure Maintenance <code>$27.307M</code>, etc.)</li>
+<li>Unrestricted: <strong><code>$11.155M</code></strong></li>
+<li><strong>Available Cash (non-externally-restricted):</strong> <strong><code>$117.954M</code></strong> (<code>8.7 months</code> of general fund expenses).</li>
+<li><strong>External Borrowings:</strong> <strong><code>$0.000M</code></strong> (debt-free!).</li>
+<li><strong>Dynamic Cash/Borrowing Feedback:</strong> Operating deltas, net reserve transfers (<code>$51.322M</code> budgeted draw), and capital works deltas update Available Cash in real time. If Available Cash falls below the prudent <strong><code>$25.0M</code> working-capital floor</strong>, the engine models new TCorp external borrowings at <strong><code>5.5%</code></strong> p.a. interest, feeding the interest cost directly back into Borrowing Costs and the Operating Result.</li>
+</ul>
+<h3 id="44-statutory-nsw-local-government-rules">4.4 Statutory NSW Local Government Rules<a class="headerlink" href="#44-statutory-nsw-local-government-rules" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>IPART Rate Peg (<code>3.9%</code> for 2026–27):</strong> Adjusting Ordinary Rates above the <code>3.9%</code> peg triggers an explicit <strong>Requires IPART Special Rate Variation (SRV)</strong> badge and consultation warning, plus live average residential household impact (<code>$/yr</code>).</li>
+<li><strong>Domestic Waste Management (DWM) — Local Government Act s.504:</strong> Externally restricted <strong>cost-recovery-only</strong> service. Changes to DWM charges or the Temporary Fuel Surcharge (<code>$10/yr</code>) update the DWM reserve and household bin charge (<code>$662.06/yr</code> baseline) without illegally cross-subsidising general fund services.</li>
+<li><strong>Coupled Workforce Model:</strong> <code>859</code> FTE × NSW Local Government (State) Award wage growth <code>%</code> (<code>3.5%</code> baseline assumption vs <code>3.0%</code> actual FY2025–26 Award increase) over <code>$100.843M</code> employee benefits &amp; on-costs, zero double-counting against baseline service group totals.</li>
+<li><strong>Non-Adjustable Locked Rows:</strong> Depreciation &amp; Amortisation (<code>$38.546M</code>), NSW Emergency Services Levy (<code>$3.598M</code> actual / statutory contribution), and external grants/developer contributions (<code>$12.361M</code> operating, <code>$21.383M</code> capital).</li>
+</ul>
+<hr />
+<h2 id="5-multi-year-trajectory-model">5. Multi-Year Trajectory Model<a class="headerlink" href="#5-multi-year-trajectory-model" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Historical Audited Actuals:</strong> <code>2024–25</code> (<code>+$5.442M</code> before capital grants) and <code>2025–26</code> (<code>+$13.070M</code> before capital grants), plus <code>2025–26 Revised Budget</code> (<code>+$3.123M</code>).</li>
+<li><strong>Base Year:</strong> <code>2026–27</code> (<code>+$4.851M</code>, exact OP&amp;B p.45).</li>
+<li><strong>4-Year Delivery Program (<code>2026–27</code>–<code>2029–30</code>) &amp; 10-Year LTFP (<code>2026–27</code>–<code>2035–36</code>):</strong> Projected using official OP&amp;B p.46 escalation parameters (rates <code>+3.9%</code>, user fees/other income <code>+4.0%</code>, operational expenditure <code>+3.0%</code>, transparently tagged <code>linear-model</code> because Bayside's LTFP 2026–2036 is published only behind an Issuu viewer with no direct <code>bayside.nsw.gov.au</code> PDF found).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../data-sourcing-and-reconciliation/" class="md-footer__link md-footer__link--next" aria-label="Next: Data Sourcing &amp; Reconciliation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Data Sourcing & Reconciliation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>
