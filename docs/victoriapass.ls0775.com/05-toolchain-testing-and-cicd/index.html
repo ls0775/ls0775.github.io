@@ -1,0 +1,904 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Normative system specifications for the Victoria Pass traffic camera timelapse app (victoriapass.ls0775.com).">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/victoriapass.ls0775.com/05-toolchain-testing-and-cicd/">
+      
+      
+      
+      
+        <link rel="prev" href="../04-frontend-and-export-specification/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>05 — Toolchain, Testing & CI/CD - Victoria Pass Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Victoria Pass Documentation" class="md-header__button md-logo" aria-label="Victoria Pass Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Victoria Pass Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              05 — Toolchain, Testing & CI/CD
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Victoria Pass Documentation" class="md-nav__button md-logo" aria-label="Victoria Pass Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Victoria Pass Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  01 — System Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-storage-and-data-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  02 — Storage & Data Contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-scraper-specification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  03 — Scraper Specification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-frontend-and-export-specification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  04 — Frontend & MP4 Export
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  05 — Toolchain, Testing & CI/CD
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  05 — Toolchain, Testing & CI/CD
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#standardized-toolchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Standardized Toolchain
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standard-commands-makefile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Standard Commands (<code>Makefile</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-coverage-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Test Coverage Baseline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cicd-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CI/CD Workflows
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CI&#x2f;CD Workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsciyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/ci.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsazure-static-web-appsyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/azure-static-web-apps.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsscraperyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/scraper.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-azure-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manual Azure Operations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#standardized-toolchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Standardized Toolchain
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standard-commands-makefile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Standard Commands (<code>Makefile</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-coverage-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Test Coverage Baseline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cicd-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CI/CD Workflows
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CI&#x2f;CD Workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsciyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/ci.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsazure-static-web-appsyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/azure-static-web-apps.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#githubworkflowsscraperyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>.github/workflows/scraper.yml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-azure-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manual Azure Operations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="05-toolchain-testing-cicd">05 — Toolchain, Testing &amp; CI/CD<a class="headerlink" href="#05-toolchain-testing-cicd" title="Permanent link">&para;</a></h1>
+<h2 id="standardized-toolchain">Standardized Toolchain<a class="headerlink" href="#standardized-toolchain" title="Permanent link">&para;</a></h2>
+<p>All runtimes are pinned and isolated from OS binaries:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tooling</th>
+<th>Pin / Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local runtime manager</td>
+<td><code>mise</code></td>
+<td><code>mise.toml</code>: <code>bun = "1.5"</code>, <code>python = "3.12"</code>, <code>uv = "latest"</code></td>
+</tr>
+<tr>
+<td>Python package/env manager</td>
+<td><code>uv</code> (Astral)</td>
+<td><code>scraper/.python-version</code> (<code>3.12</code>), <code>scraper/uv.lock</code></td>
+</tr>
+<tr>
+<td>Python linter &amp; formatter</td>
+<td><code>ruff</code> (Astral)</td>
+<td><code>scraper/pyproject.toml</code> (<code>E, F, I, UP, B, SIM</code>, line length 100, py312)</td>
+</tr>
+<tr>
+<td>Python typechecker</td>
+<td><code>ty</code> (Astral)</td>
+<td><code>ty&gt;=1.5</code>, <code>[tool.ty.environment] python-version = "3.12"</code> (<code>uv run --frozen ty check .</code>)</td>
+</tr>
+<tr>
+<td>Python tests</td>
+<td><code>pytest</code></td>
+<td><code>scraper/test_scraper.py</code> (25 tests)</td>
+</tr>
+<tr>
+<td>JS/TS runtime &amp; pkg manager</td>
+<td><code>bun</code></td>
+<td><code>mise.toml</code> (<code>bun = "1.5"</code>), <code>frontend/bun.lock</code> (<code>bun --bun</code> scripts avoid Node fallback)</td>
+</tr>
+<tr>
+<td>TS linter &amp; formatter</td>
+<td>Biome</td>
+<td><code>frontend/biome.json</code> (<code>recommended</code>, <code>noExplicitAny: error</code>, <code>noConsole: error</code> except <code>warn</code>/<code>error</code>, schema <code>2.6.12</code>)</td>
+</tr>
+<tr>
+<td>TS typechecker</td>
+<td>TypeScript</td>
+<td><code>tsc --noEmit</code> (<code>strict</code>, <code>noUnusedLocals</code>, <code>noUnusedParameters</code>, <code>verbatimModuleSyntax</code>, <code>erasableSyntaxOnly</code>)</td>
+</tr>
+<tr>
+<td>TS unit tests</td>
+<td>Vitest</td>
+<td><code>bun run test</code> (explicitly invokes Vitest rather than <code>bun:test</code>)</td>
+</tr>
+<tr>
+<td>Bundler</td>
+<td>Vite</td>
+<td><code>bun run build</code> (<code>tsc &amp;&amp; vite build</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="standard-commands-makefile">Standard Commands (<code>Makefile</code>)<a class="headerlink" href="#standard-commands-makefile" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make setup</code></td>
+<td><code>mise install</code>, <code>cd frontend &amp;&amp; bun install --frozen-lockfile</code>, <code>cd scraper &amp;&amp; uv sync --frozen</code></td>
+</tr>
+<tr>
+<td><code>make check</code></td>
+<td>Runs <code>check-frontend</code> and <code>check-scraper</code></td>
+</tr>
+<tr>
+<td><code>make check-frontend</code></td>
+<td><code>cd frontend &amp;&amp; bun run check</code> (<code>lint</code> → <code>typecheck</code> → <code>test</code> → <code>build</code>)</td>
+</tr>
+<tr>
+<td><code>make check-scraper</code></td>
+<td><code>cd scraper &amp;&amp; uv run --frozen ruff check . &amp;&amp; uv run --frozen ruff format --check . &amp;&amp; uv run --frozen ty check . &amp;&amp; uv run --frozen pytest</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="test-coverage-baseline">Test Coverage Baseline<a class="headerlink" href="#test-coverage-baseline" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Frontend (5 files, 31 tests):</strong></li>
+<li><code>api.test.ts</code> (6): preset/custom filtering, archive loading/dedup/404 tolerance, 6-day overlap buffer, <code>getIndexData</code> caching, non-overlapping <code>startPolling</code>.</li>
+<li><code>exporter.test.ts</code> (4): contiguous numbering on missing middle frame, odd-dimension clamping (<code>801×601 → 800×600</code>), nonzero FFmpeg exit code rejection, <code>finally</code> VFS cleanup across exports.</li>
+<li><code>player.test.ts</code> (11): navigation/clamping, speed limits, list-shrink auto-pause, rewind on <code>play()</code> from last frame, single-frame guard, seek timer reset.</li>
+<li><code>range-loader.test.ts</code> (3): out-of-order delayed archive discarding, post-await mid-fetch scrub preservation, closed historical custom range poll skip.</li>
+<li><code>time.test.ts</code> (7): AEDT/AEST conversions, spring-forward gap clamping, fall-back <code>'earlier'</code>/<code>'later'</code> disambiguation, invalid input rejection, formatting.</li>
+<li><strong>Scraper (1 file, 25 tests):</strong></li>
+<li><code>test_scraper.py</code>: GeoJSON resolution/fallback, <code>last_camera_url</code> persistence, validator–URL clearing, HTTP 304/ETag/SHA-256 dedup, orange/red/scaled banner detection &amp; hash preservation, normalization &amp; even dimensions, strict read error propagation, copy/daily/hot index failure recovery, concurrent ETag conflict retries, and Azure SDK logger silencing.</li>
+</ul>
+<h2 id="cicd-workflows">CI/CD Workflows<a class="headerlink" href="#cicd-workflows" title="Permanent link">&para;</a></h2>
+<h3 id="githubworkflowsciyml"><code>.github/workflows/ci.yml</code><a class="headerlink" href="#githubworkflowsciyml" title="Permanent link">&para;</a></h3>
+<p>Runs on every <code>push</code> and <code>pull_request</code> to <code>main</code>:
+- <strong><code>frontend</code> job:</strong> <code>oven-sh/setup-bun@v2</code> (<code>bun-version: '1.5'</code>), <code>bun install --frozen-lockfile</code>, <code>bun run check</code>.
+- <strong><code>scraper</code> job:</strong> <code>astral-sh/setup-uv@v5</code>, <code>uv sync --frozen</code>, <code>ruff check .</code>, <code>ruff format --check .</code>, <code>ty check .</code>, <code>pytest</code>.</p>
+<h3 id="githubworkflowsazure-static-web-appsyml"><code>.github/workflows/azure-static-web-apps.yml</code><a class="headerlink" href="#githubworkflowsazure-static-web-appsyml" title="Permanent link">&para;</a></h3>
+<p>Runs on <code>push</code> and <code>pull_request</code> (<code>opened</code>, <code>synchronize</code>, <code>reopened</code>, <code>closed</code>) to <code>main</code> scoped to <code>frontend/**</code>, <code>staticwebapp.config.json</code>, and the workflow file:
+- Uses <code>oven-sh/setup-bun@v2</code> (<code>bun-version: '1.5'</code>).
+- Runs <code>bun install --frozen-lockfile</code>, <code>bun run lint</code>, <code>bun run typecheck</code>, <code>bun run test</code>, and <code>bun run build</code> (with <code>VITE_BLOB_BASE_URL</code>).
+- Stages <strong>only</strong> <code>frontend/dist/*</code> and <code>staticwebapp.config.json</code> into a clean root (preserving <code>.git</code>) so non-frontend repository files are never uploaded.
+- <strong>SWA deploy constraint:</strong> Keep <code>action: 'upload'</code> with <strong>no</strong> <code>skip_app_build</code>, <code>skip_api_build</code>, or <code>is_static_export</code> flags (they break pre-built asset detection).
+- <code>close_pull_request_job</code> tears down PR preview environments via <code>action: 'close'</code> when a PR closes.</p>
+<h3 id="githubworkflowsscraperyml"><code>.github/workflows/scraper.yml</code><a class="headerlink" href="#githubworkflowsscraperyml" title="Permanent link">&para;</a></h3>
+<p>Runs daily on schedule (<code>0 2 * * *</code>, 12:00 midday AEST / 02:00 UTC) and supports manual runs via <code>workflow_dispatch</code>:
+- Uses <code>astral-sh/setup-uv@v5</code> with <code>scraper/uv.lock</code> caching and <code>uv sync --frozen --no-dev</code>.
+- Executes <code>uv run --frozen --no-dev python scraper.py</code> with <code>AZURE_STORAGE_CONNECTION_STRING</code> from GitHub Secrets and <code>CONTAINER_NAME: timelapse</code>.
+- Uses <code>concurrency</code> (<code>group: victoria-pass-scraper</code>, <code>cancel-in-progress: false</code>) and <code>timeout-minutes: 5</code> to prevent overlapping runs.</p>
+<h2 id="manual-azure-operations">Manual Azure Operations<a class="headerlink" href="#manual-azure-operations" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Validate Bicep template locally (DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 if libicu is absent)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>az<span class="w"> </span>bicep<span class="w"> </span>build<span class="w"> </span>--file<span class="w"> </span>infra/main.bicep<span class="w"> </span>--stdout<span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Deploy infrastructure (Storage Account, CORS, lifecycle policy)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>az<span class="w"> </span>deployment<span class="w"> </span>group<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--resource-group<span class="w"> </span>RG-victoriapass.ls0775.com<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--template-file<span class="w"> </span>infra/main.bicep<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--parameters<span class="w"> </span>@infra/params.json
+</span></code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../04-frontend-and-export-specification/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 04 — Frontend &amp; MP4 Export">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                04 — Frontend & MP4 Export
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

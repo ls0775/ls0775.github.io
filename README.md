@@ -70,6 +70,11 @@ Technical specification sites are pulled from source repositories' single-source
 1. `ls0775/budgetgovau.ls0775.com` -> `/docs/budgetgovau.ls0775.com/`
 2. `ls0775/budgetnswgovau` -> `/docs/budgetnswgovau/`
 3. `ls0775/budgetbaysidenswgovau` -> `/docs/budgetbaysidenswgovau/`
+4. `ls0775/wheretolive.ls0775.com` -> `/docs/wheretolive.ls0775.com/`
+5. `ls0775/linuxancestry.ls0775.com` (`master`) -> `/docs/linuxancestry.ls0775.com/`
+6. `ls0775/followthemoney.ls0775.com` -> `/docs/followthemoney.ls0775.com/`
+7. `ls0775/companydirectors.ls0775.com` (`master`) -> `/docs/companydirectors.ls0775.com/`
+8. `ls0775/victoriapass.ls0775.com` -> `/docs/victoriapass.ls0775.com/`
 
 Local preview/build:
 

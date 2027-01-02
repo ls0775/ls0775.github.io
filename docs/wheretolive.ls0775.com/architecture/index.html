@@ -1,0 +1,710 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Architecture, product requirements, and dev container documentation for Where to Live (wheretolive.ls0775.com).">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/wheretolive.ls0775.com/architecture/">
+      
+      
+      
+      
+        <link rel="prev" href="./..">
+      
+      
+        <link rel="next" href="../prd/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Architecture - Where to Live Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Where to Live Documentation" class="md-header__button md-logo" aria-label="Where to Live Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Where to Live Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="green" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Where to Live Documentation" class="md-nav__button md-logo" aria-label="Where to Live Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Where to Live Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#hosting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hosting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spatial-intersection-data_managerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Spatial intersection (<code>data_manager.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-pipelines-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data pipelines (<code>local/</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frontend-appsrcapptsx-appsrcmaplegendtsx-appsrcaboutpagetsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Frontend (<code>app/src/App.tsx</code>, <code>app/src/MapLegend.tsx</code> &amp; <code>app/src/AboutPage.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Product Requirements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev-container/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dev Container
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#hosting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hosting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spatial-intersection-data_managerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Spatial intersection (<code>data_manager.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-pipelines-local" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Data pipelines (<code>local/</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frontend-appsrcapptsx-appsrcmaplegendtsx-appsrcaboutpagetsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Frontend (<code>app/src/App.tsx</code>, <code>app/src/MapLegend.tsx</code> &amp; <code>app/src/AboutPage.tsx</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>Short version: binary WKB spatial engine on the server, static CDN suburb polygons + thin MapLibre client in the browser.</p>
+<h2 id="hosting">Hosting<a class="headerlink" href="#hosting" title="Permanent link">&para;</a></h2>
+<p>Azure Static Web Apps, Free tier. The built <code>app/</code> folder is served from the CDN and <code>api/</code> is deployed as managed Python Functions (3.11, v4 programming model). GitHub Actions runs lint, dependency audits, <code>vite build</code>, and <code>pytest</code> before deploying on push to <code>main</code>.</p>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<p>Each route is a folder under <code>api/</code> with a <code>function.json</code> and an <code>__init__.py</code> thin wrapper. All spatial and caching logic lives in <code>api/data_manager.py</code>.</p>
+<ul>
+<li><code>POST</code> &amp; <code>GET /api/intersect</code> – accepts <code>{ criteria: [{type, tiers?, radius}], max_house_price, states: ["NSW","ACT","VIC","QLD"] }</code> (query params on <code>GET</code> for the Debug Query URL). Returns <code>{ intersection, points, matched_suburb_ids, candidate_suburb_ids, heatmap }</code>.</li>
+<li><code>GET /api/heatmap?states=NSW,ACT,VIC,QLD</code> – hospital features filtered to the requested states.</li>
+<li><code>GET /api/health</code> – liveness check; <code>?warmup=1</code> preloads the WKB <code>STRtree</code>, state masks, and default POI geometries.</li>
+</ul>
+<h3 id="spatial-intersection-data_managerpy">Spatial intersection (<code>data_manager.py</code>)<a class="headerlink" href="#spatial-intersection-data_managerpy" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Cross-border facility buffering:</strong> Matching facilities are buffered across <strong>all four East Coast states</strong> (<code>NSW</code>, <code>ACT</code>, <code>VIC</code>, <code>QLD</code>) regardless of which state pills are toggled, so cross-border hubs (Gold Coast Airport <code>OOL</code> → Tweed Heads, Canberra → Queanbeyan, Albury ↔ Wodonga) always contribute.</li>
+<li><strong>Latitude-corrected buffers without <code>pyproj</code>:</strong> Each point is buffered vertically by <code>radius_km / 111.132°</code> and scaled horizontally by <code>(111.132 / 111.320) / cos(radians(lat))</code> via <code>shapely.affinity.scale</code>, keeping kilometer radii accurate within ~0.2% from Cairns (<code>16.9°S</code>) to Melbourne (<code>37.8°S</code>) with zero <code>PROJ</code>/<code>pyproj</code> cold-start overhead.</li>
+<li><strong>Boolean overlay:</strong> Criteria sharing a <code>type</code> are OR-ed (<code>unary_union</code>), then distinct types are AND-ed (<code>intersection</code>, smallest area first).</li>
+<li><strong>State &amp; budget clipping:</strong> The envelope is clipped to the precomputed union mask of the selected <code>states</code>, queried against the <code>10,855</code>-locality <code>shapely.STRtree</code> loaded from <code>api/data_cache/suburbs_wkb.npz</code> (~88 ms cold load), and clipped to affordable + unpriced (<code>N/A</code> park/forest) localities. Adjacent simplified suburb seams are healed via a tiny <code>±0.0012°</code> morphological closing before final <code>0.005°</code> polygon simplification.</li>
+<li><strong>Lightweight suburb IDs &amp; disjoint heatmap bands:</strong> <code>/api/intersect</code> returns <code>matched_suburb_ids</code> and <code>candidate_suburb_ids</code> (<code>SAL_CODE</code> strings) plus non-overlapping, land-clipped <code>heatmap</code> opportunity bands (<code>matched_count</code> / <code>total_count</code>) so rendered colours match the map legend without translucent stacking distortion.</li>
+</ol>
+<h2 id="data-pipelines-local">Data pipelines (<code>local/</code>)<a class="headerlink" href="#data-pipelines-local" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>local/build_east_coast_suburbs.py</code> – fetches ABS ASGS 2021 <code>SAL</code>, <code>SA2</code>, and <code>STE</code> boundaries across <code>NSW</code>, <code>ACT</code>, <code>VIC</code>, and <code>QLD</code>, joins NSW Valuer General, Valuer-General Victoria, and ABS <code>HOUSES_3</code> established house transfer medians (gated by Census <code>C21_G02_SAL</code> residential housing presence so parks/forests remain <code>N/A</code>), and emits <code>api/data_cache/suburbs_wkb.npz</code>, <code>app/public/suburbs.geojson</code>, and <code>api/data_cache/suburb_prices.csv</code>.</li>
+<li><code>local/build_east_coast_boundaries.py</code> – builds static CDN administrative boundary overlays and single-point mainland label anchors from ABS ASGS 2021 (<code>app/public/states.geojson</code>, <code>state-labels.geojson</code>, <code>lgas.geojson</code> covering 297 NSW/VIC/QLD LGAs + ACT <code>SA3</code> districts, and <code>lga-labels.geojson</code>).</li>
+<li><code>local/build_east_coast_pois.py</code> – builds unified 4-state <code>hospital.geojson</code> (AIHW MyHospitals National Peer Groups), <code>airport.geojson</code> (Geoscience Australia Major Aviation Terminals + BITRE RPT schedules), <code>train.geojson</code> (GA operational rail + Metro &amp; dedicated light-rail corridors, excluding Melbourne street trams), and <code>uni.geojson</code> (TEQSA university campuses).</li>
+<li><code>local/refresh_retail_cache.py</code> – builds 4-state <code>supermarket.geojson</code> (ALDI), <code>bunnings.geojson</code>, and <code>chemist_warehouse.geojson</code> across all 294 East Coast LGAs/districts via Google Places API (New).</li>
+<li><code>local/generate_default_startup.py</code> – generates <code>app/public/default-intersection.json</code> for instant initial render.</li>
+</ul>
+<h2 id="frontend-appsrcapptsx-appsrcmaplegendtsx-appsrcaboutpagetsx">Frontend (<code>app/src/App.tsx</code>, <code>app/src/MapLegend.tsx</code> &amp; <code>app/src/AboutPage.tsx</code>)<a class="headerlink" href="#frontend-appsrcapptsx-appsrcmaplegendtsx-appsrcaboutpagetsx" title="Permanent link">&para;</a></h2>
+<p>React 19 + TypeScript + Vite 7 + Tailwind v4 + MapLibre GL frontend with two routes (<code>/</code> interactive map in <code>App.tsx</code>, and <code>/about</code> public reference page in <code>AboutPage.tsx</code> rewritten via <code>staticwebapp.config.json</code>):
+- Multi-select state pills (<code>NSW</code>, <code>ACT</code>, <code>VIC</code>, <code>QLD</code>, all active by default) fit the camera to selected states, dim excluded states on the map, and clip results without losing cross-border facility catchments.
+- <strong>Administrative boundary hierarchy:</strong> State boundaries (<code>states.geojson</code>) remain visible at all zoom levels (<code>minzoom: 0</code>); Local Government Area / ACT District boundaries (<code>lgas.geojson</code>) progressively fade in at <code>zoom &gt;= 6.5</code> with labels at <code>zoom &gt;= 8.5</code>.
+- <strong>Coherent Heatmap &amp; Legend (<code>MapLegend.tsx</code>):</strong> Disjoint opportunity bands render on a sequential gold-to-flame thermal ramp (<code>1 of N</code> → <code>All N over budget</code>) beneath the royal-indigo Sweet Spot (<code>All N + budget</code>), paired with a live floating legend synchronized with active criteria, zoom level, and Heatmap Mode.
+- Loads <code>/default-intersection.json</code> immediately on startup (while warming <code>/api/health?warmup=1</code> in the background) and loads <code>/suburbs.geojson</code> once from the CDN, updating green/slate/red suburb outlines via MapLibre <code>in</code> expressions on <code>SAL_CODE</code> IDs.
+- <code>/about</code> documents target users, spatial methodology, high-level Azure architecture, data sources/licences, privacy posture, and scope disclaimers—kept strictly in sync with <code>README.md</code>, <code>docs/architecture.md</code>, and <code>docs/prd.md</code> (without local dev instructions).
+- Basemap uses OpenFreeMap Positron (<code>https://tiles.openfreemap.org/styles/positron</code>). Never point directly at <code>tile.openstreetmap.org</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../prd/" class="md-footer__link md-footer__link--next" aria-label="Next: Product Requirements">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Product Requirements
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

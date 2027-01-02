@@ -16,25 +16,27 @@ import os
 import shutil
 import subprocess
 import tempfile
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
 SOURCE_OWNER = "ls0775"
 SITE_ROOT = Path(__file__).resolve().parent.parent
 DOCS_ROOT = SITE_ROOT / "docs"
-REQUIRED_PAGES = ("index.html", "architecture/index.html", "data-schema/index.html")
 
 
 @dataclass(frozen=True)
 class DocsSite:
     repo: str
     branch: str
+    section: str
     title: str
     tier_label: str
     description: str
     live_url: str
     blog_url: str
     token_env: str
+    required_pages: tuple[str, ...]
 
     @property
     def output_dir(self) -> Path:
@@ -49,32 +51,98 @@ DOCS_SITES: tuple[DocsSite, ...] = (
     DocsSite(
         repo="budgetgovau.ls0775.com",
         branch="main",
+        section="Australian Budget Simulator Trilogy",
         title="Budget Gov AU",
         tier_label="Federal Government",
         description="Australian Federal Budget Simulator (2026–27 MYEFO) specifications, reconciliation, schema, and Azure deployment.",
         live_url="https://budgetgovau.ls0775.com/",
         blog_url="/budgetgovau/",
         token_env="BUDGETGOVAU_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
     ),
     DocsSite(
         repo="budgetnswgovau",
         branch="main",
+        section="Australian Budget Simulator Trilogy",
         title="Budget NSW Gov AU",
         tier_label="NSW State Government",
         description="NSW Government Budget Simulator (2026–27 NSW Budget) specifications, COFOG reconciliation, schema, and Azure deployment.",
         live_url="https://budgetnswgovau.ls0775.com/",
         blog_url="/budgetnswgovau/",
         token_env="BUDGETNSWGOVAU_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
     ),
     DocsSite(
         repo="budgetbaysidenswgovau",
         branch="main",
+        section="Australian Budget Simulator Trilogy",
         title="Bayside Council Budget",
         tier_label="Local Government",
         description="Bayside Council (NSW) 2026–27 Operational Plan & Budget specifications, PDF reconciliation, OLG ratios, and Azure deployment.",
         live_url="https://baysidebudgetnswgovau.ls0775.com/",
         blog_url="/budgetbaysidenswgovau/",
         token_env="BUDGETBAYSIDE_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
+    ),
+    DocsSite(
+        repo="wheretolive.ls0775.com",
+        branch="main",
+        section="Apps & Platforms",
+        title="Where to Live",
+        tier_label="Geospatial App",
+        description="Architecture, product requirements, and dev container docs for the East Coast Australia spatial filter.",
+        live_url="https://wheretolive.ls0775.com/",
+        blog_url="/wheretolive/",
+        token_env="WHERETOLIVE_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "prd/index.html"),
+    ),
+    DocsSite(
+        repo="linuxancestry.ls0775.com",
+        branch="master",
+        section="Apps & Platforms",
+        title="Linux Ancestry",
+        tier_label="Data Visualisation",
+        description="Design docs, domain glossary, ADR, and process guides for the interactive Linux distribution family tree.",
+        live_url="https://linuxancestry.ls0775.com/",
+        blog_url="/linuxancestry/",
+        token_env="LINUXANCESTRY_REPO_TOKEN",
+        required_pages=("index.html", "design/index.html", "glossary/index.html"),
+    ),
+    DocsSite(
+        repo="followthemoney.ls0775.com",
+        branch="main",
+        section="Apps & Platforms",
+        title="Follow the Money",
+        tier_label="Financial Visualisation",
+        description="Architecture, data mapping, roadmap, and ASX/US Sankey diagram specifications.",
+        live_url="https://followthemoney.ls0775.com/",
+        blog_url="/followthemoney/",
+        token_env="FOLLOWTHEMONEY_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "data-mapping/index.html"),
+    ),
+    DocsSite(
+        repo="companydirectors.ls0775.com",
+        branch="master",
+        section="Apps & Platforms",
+        title="Company Directors Australia",
+        tier_label="Public Data Register",
+        description="Architecture, ADRs, operational runbooks, and bug postmortems for the ASX directors register.",
+        live_url="https://companydirectors.ls0775.com/",
+        blog_url="/companydirectors/",
+        token_env="COMPANYDIRECTORS_REPO_TOKEN",
+        required_pages=("index.html", "architecture/index.html", "ADR/index.html"),
+    ),
+    DocsSite(
+        repo="victoriapass.ls0775.com",
+        branch="main",
+        section="Apps & Platforms",
+        title="Victoria Pass",
+        tier_label="Timelapse Platform",
+        description="Normative architecture, storage contracts, scraper, frontend/export, and CI/CD specifications.",
+        live_url="https://victoriapass.ls0775.com/",
+        blog_url="/victoriapass/",
+        token_env="VICTORIAPASS_REPO_TOKEN",
+        required_pages=("index.html", "01-architecture/index.html", "02-storage-and-data-contracts/index.html"),
     ),
 )
 
@@ -119,11 +187,11 @@ def clone_repo(site: DocsSite, dest: Path) -> None:
         raise RuntimeError(f"Failed to clone {SOURCE_OWNER}/{site.repo}: {safe_stderr.strip()}")
 
 
-def validate_built_site(built_dir: Path, repo: str) -> None:
-    for rel in REQUIRED_PAGES:
+def validate_built_site(built_dir: Path, site: DocsSite) -> None:
+    for rel in site.required_pages:
         target = built_dir / rel
         if not target.is_file() or target.stat().st_size == 0:
-            raise RuntimeError(f"Built docs for {repo} missing or empty required page: {rel}")
+            raise RuntimeError(f"Built docs for {site.repo} missing or empty required page: {rel}")
 
 
 def atomic_replace_dir(src_dir: Path, dst_dir: Path) -> None:
@@ -165,16 +233,22 @@ def build_site(site: DocsSite, repo_dir: Path, zensical_bin: str = "zensical") -
         )
 
     built_dir = repo_dir / "site"
-    validate_built_site(built_dir, site.repo)
+    validate_built_site(built_dir, site)
     atomic_replace_dir(built_dir, site.output_dir)
     print(f"Published {site.repo} -> {site.output_dir.relative_to(SITE_ROOT)}/")
 
 
 def render_docs_index_html(sites: tuple[DocsSite, ...] = DOCS_SITES) -> str:
-    items = []
+    grouped: OrderedDict[str, list[DocsSite]] = OrderedDict()
     for site in sites:
-        items.append(
-            f"""                    <li>
+        grouped.setdefault(site.section, []).append(site)
+
+    sections_html = []
+    for idx, (heading, group_sites) in enumerate(grouped.items(), start=1):
+        items = []
+        for site in group_sites:
+            items.append(
+                f"""                    <li>
                         <div class="project-title">
                             <a href="{html.escape(site.docs_url)}">{html.escape(site.title)}</a>
                             <span class="project-url">({html.escape(site.tier_label)})</span>
@@ -185,8 +259,16 @@ def render_docs_index_html(sites: tuple[DocsSite, ...] = DOCS_SITES) -> str:
                             <a href="https://github.com/{SOURCE_OWNER}/{html.escape(site.repo)}">Source</a>
                         </span>
                     </li>"""
+            )
+        sections_html.append(
+            f"""            <section class="home-section" aria-labelledby="docs-heading-{idx}">
+                <h2 id="docs-heading-{idx}">{html.escape(heading)}</h2>
+                <ul class="projects">
+{chr(10).join(items)}
+                </ul>
+            </section>"""
         )
-    items_html = "\n".join(items)
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 
@@ -205,7 +287,7 @@ def render_docs_index_html(sites: tuple[DocsSite, ...] = DOCS_SITES) -> str:
     <main class="home-grid">
         <header class="home-intro">
             <h1>Docs</h1>
-            <p class="lead">Technical specifications and data reconciliation docs built with <a href="https://github.com/zensical/zensical">Zensical</a>.</p>
+            <p class="lead">Technical specifications and architecture docs built with <a href="https://github.com/zensical/zensical">Zensical</a>.</p>
             <nav class="elsewhere" aria-label="Navigation">
                 <a href="/">Home</a>
                 <a href="https://github.com/ls0775/" rel="me">GitHub</a>
@@ -213,12 +295,7 @@ def render_docs_index_html(sites: tuple[DocsSite, ...] = DOCS_SITES) -> str:
         </header>
 
         <div class="home-sections">
-            <section class="home-section" aria-labelledby="docs-heading">
-                <h2 id="docs-heading">Australian Budget Simulator Trilogy</h2>
-                <ul class="projects">
-{items_html}
-                </ul>
-            </section>
+{chr(10).join(sections_html)}
         </div>
     </main>
 </body>

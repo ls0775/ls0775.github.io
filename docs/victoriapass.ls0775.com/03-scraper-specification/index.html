@@ -1,0 +1,939 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Normative system specifications for the Victoria Pass traffic camera timelapse app (victoriapass.ls0775.com).">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/victoriapass.ls0775.com/03-scraper-specification/">
+      
+      
+      
+      
+        <link rel="prev" href="../02-storage-and-data-contracts/">
+      
+      
+        <link rel="next" href="../04-frontend-and-export-specification/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>03 — Scraper Specification - Victoria Pass Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Victoria Pass Documentation" class="md-header__button md-logo" aria-label="Victoria Pass Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Victoria Pass Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              03 — Scraper Specification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Victoria Pass Documentation" class="md-nav__button md-logo" aria-label="Victoria Pass Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Victoria Pass Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  01 — System Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-storage-and-data-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  02 — Storage & Data Contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  03 — Scraper Specification
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  03 — Scraper Specification
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runtime Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logging
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#camera-url-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Camera URL Resolution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deduplication-validatorurl-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deduplication &amp; Validator–URL Binding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#placeholder-banner-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Placeholder Banner Filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image Normalization
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#index-read-write-archiving-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Index Read, Write &amp; Archiving Guarantees
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Index Read, Write &amp; Archiving Guarantees">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strict-index-reads-get_existing_index_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Strict Index Reads (<code>get_existing_index_snapshot</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optimistic-concurrency-save_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optimistic Concurrency (<code>save_index</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#archive-before-prune-and-delete-ordering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Archive-Before-Prune-and-Delete Ordering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-frontend-and-export-specification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  04 — Frontend & MP4 Export
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-toolchain-testing-and-cicd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  05 — Toolchain, Testing & CI/CD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runtime Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logging
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#camera-url-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Camera URL Resolution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deduplication-validatorurl-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deduplication &amp; Validator–URL Binding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#placeholder-banner-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Placeholder Banner Filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image Normalization
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#index-read-write-archiving-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Index Read, Write &amp; Archiving Guarantees
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Index Read, Write &amp; Archiving Guarantees">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strict-index-reads-get_existing_index_snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Strict Index Reads (<code>get_existing_index_snapshot</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optimistic-concurrency-save_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optimistic Concurrency (<code>save_index</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#archive-before-prune-and-delete-ordering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Archive-Before-Prune-and-Delete Ordering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="03-scraper-specification">03 — Scraper Specification<a class="headerlink" href="#03-scraper-specification" title="Permanent link">&para;</a></h1>
+<p>Implementation: <code>scraper/scraper.py</code> · Tests: <code>scraper/test_scraper.py</code></p>
+<h2 id="runtime-configuration">Runtime Configuration<a class="headerlink" href="#runtime-configuration" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Env Var</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AZURE_STORAGE_CONNECTION_STRING</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>Azure Storage account connection string</td>
+</tr>
+<tr>
+<td><code>CONTAINER_NAME</code></td>
+<td>No</td>
+<td><code>timelapse</code></td>
+<td>Target blob container name</td>
+</tr>
+<tr>
+<td><code>CAMERA_URL</code></td>
+<td>No</td>
+<td><code>None</code></td>
+<td>Overrides Live Traffic NSW GeoJSON auto-resolution</td>
+</tr>
+<tr>
+<td><code>MAX_IMAGE_WIDTH</code></td>
+<td>No</td>
+<td><code>1280</code></td>
+<td>Max uploaded frame width in pixels (must be <code>&gt;= 2</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
+<p>The root logger runs at <code>INFO</code>, while the <code>azure</code> and <code>azure.core.pipeline.policies.http_logging_policy</code> loggers are set to <code>WARNING</code> so Azure SDK HTTP request/response headers are not dumped into console or workflow logs on every Blob Storage call.</p>
+<h2 id="camera-url-resolution">Camera URL Resolution<a class="headerlink" href="#camera-url-resolution" title="Permanent link">&para;</a></h2>
+<p>Resolution priority per run (after reading <code>index.json</code>):</p>
+<ol>
+<li><code>CAMERA_URL</code> environment variable override, if set.</li>
+<li>Live Traffic NSW GeoJSON feed (<code>https://www.livetraffic.com/datajson/all-features.geojson</code>), selecting <code>properties.href</code> where <code>properties.path == "great-western-highway-victoria-pass"</code>.</li>
+<li>Persisted <code>last_camera_url</code> from <code>index.json</code> (on HTTP error, invalid JSON, or missing feature).</li>
+<li><strong>No hardcoded fallback URL.</strong> If no <code>last_camera_url</code> exists and resolution fails, log an error, still run <code>update_index(..., None)</code> to process pending archives, and skip image fetch for that run.</li>
+</ol>
+<h2 id="deduplication-validatorurl-binding">Deduplication &amp; Validator–URL Binding<a class="headerlink" href="#deduplication-validatorurl-binding" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Conditional GET (<code>If-None-Match</code>):</strong> Sent <strong>only</strong> when <code>camera_url == last_camera_url</code> and <code>last_source_etag</code> is present.</li>
+<li><strong>HTTP 304:</strong> Skip upload; preserve existing <code>(last_camera_url, last_source_etag, last_image_sha256)</code> tuple.</li>
+<li><strong>Content-Type check:</strong> If the response supplies a <code>Content-Type</code>, it must start with <code>image/</code>.</li>
+<li><strong>SHA-256 check:</strong> If <code>sha256(raw_bytes) == last_image_sha256</code>, skip upload and update <code>last_source_etag</code> to <code>fetched.etag</code> (clearing it if the response omitted <code>ETag</code>).</li>
+<li><strong>Sentinel clearing (<code>_UNSET</code>):</strong></li>
+<li><code>update_index()</code> distinguishes omitted <code>source_etag</code> (<code>_UNSET</code>) from explicit <code>source_etag=None</code>.</li>
+<li>Passing <code>source_etag=None</code> explicitly clears <code>last_source_etag</code>.</li>
+<li>Whenever <code>camera_url != prev_camera_url</code> and no fresh ETag is supplied, <code>last_source_etag</code> is automatically cleared so validators from one URL are never sent to another.</li>
+</ol>
+<h2 id="placeholder-banner-filtering">Placeholder Banner Filtering<a class="headerlink" href="#placeholder-banner-filtering" title="Permanent link">&para;</a></h2>
+<p><code>is_unavailable_banner(image_data)</code> rejects Live Traffic NSW static orange/red outage banners even when a live clock timestamp in the top-right corner defeats <code>ETag</code> and <code>SHA-256</code> checks:</p>
+<ul>
+<li>Normalizes EXIF orientation and converts to RGB; ignores invalid bytes or images smaller than <code>200×150</code>.</li>
+<li>Uses fractional <code>ImageStat</code> crops (independent of resolution):</li>
+<li>Left &amp; right header margins (<code>y: 0.10–0.31</code>, avoiding the centered NSW logo) must have max channel stddev <code>&lt; 8.0</code> and match the <strong>same</strong> known banner color within tolerance <code>25.0</code>:<ul>
+<li>Orange unavailable: <code>(243, 99, 28)</code></li>
+<li>Red offline: <code>(216, 20, 60)</code></li>
+</ul>
+</li>
+<li>Left &amp; right message margins (<code>x: 0.01–0.05</code> and <code>0.95–0.99</code>, <code>y: 0.37–0.88</code>) must be flat (<code>stddev &lt; 8.0</code>), pale (<code>R &gt;= 225, G &gt;= 205, B &gt;= 200</code>), and match each other within <code>12.0</code>.</li>
+<li>Bottom footer margin (<code>x: 0.025–0.225, y: 0.93–0.985</code>) must be flat (<code>stddev &lt; 8.0</code>).</li>
+<li>On banner detection: skip upload, persist <code>last_camera_url</code>, and omit <code>source_etag</code> (preserving the last real frame's <code>ETag</code>/<code>SHA-256</code> on the same URL, or clearing <code>ETag</code> if the URL changed).</li>
+</ul>
+<h2 id="image-normalization">Image Normalization<a class="headerlink" href="#image-normalization" title="Permanent link">&para;</a></h2>
+<p><code>normalize_image(image_data, max_width=1280, quality=85)</code>:</p>
+<ul>
+<li>Applies <code>ImageOps.exif_transpose</code>.</li>
+<li>Returns original bytes untouched <strong>only</strong> when <code>width &lt;= max_width</code> <strong>and</strong> both <code>width</code> and <code>height</code> are even.</li>
+<li>Otherwise computes even target dimensions (<code>&gt;= 2</code>), preserving aspect ratio when downscaling (<code>LANCZOS</code>), converts non-RGB modes to <code>RGB</code>, and saves optimized JPEG at quality <code>85</code>. This guarantees H.264 <code>yuv420p</code> compatibility for client-side MP4 export.</li>
+</ul>
+<h2 id="index-read-write-archiving-guarantees">Index Read, Write &amp; Archiving Guarantees<a class="headerlink" href="#index-read-write-archiving-guarantees" title="Permanent link">&para;</a></h2>
+<h3 id="strict-index-reads-get_existing_index_snapshot">Strict Index Reads (<code>get_existing_index_snapshot</code>)<a class="headerlink" href="#strict-index-reads-get_existing_index_snapshot" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Calls <code>blob_client.download_blob()</code> directly and returns <code>IndexSnapshot(data, etag)</code>.</li>
+<li>Returns an empty snapshot <strong>only</strong> on <code>azure.core.exceptions.ResourceNotFoundError</code>.</li>
+<li>Transient storage errors, invalid JSON, non-object JSON, or non-list <code>images</code> fields <strong>propagate</strong> so valid history is never overwritten with an empty index.</li>
+</ul>
+<h3 id="optimistic-concurrency-save_index">Optimistic Concurrency (<code>save_index</code>)<a class="headerlink" href="#optimistic-concurrency-save_index" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Existing blob (<code>expected_etag is not None</code>): <code>upload_blob(..., overwrite=True, etag=expected_etag, match_condition=MatchConditions.IfNotModified)</code>.</li>
+<li>New blob (<code>expected_etag is None</code>): <code>upload_blob(..., overwrite=False, match_condition=MatchConditions.IfMissing)</code>.</li>
+<li>Both <code>update_daily_archive()</code> and <code>update_index()</code> retry read–merge–write up to <code>MAX_INDEX_WRITE_RETRIES = 3</code> on <code>(ResourceModifiedError, ResourceExistsError)</code>.</li>
+</ul>
+<h3 id="archive-before-prune-and-delete-ordering">Archive-Before-Prune-and-Delete Ordering<a class="headerlink" href="#archive-before-prune-and-delete-ordering" title="Permanent link">&para;</a></h3>
+<p>For every entry older than 7 days (<code>ts &lt; now_utc - 7 days</code>):</p>
+<ol>
+<li><strong>Copy:</strong> <code>images/{filename}</code> → <code>archive/YYYY/MM/DD/{filename}</code> via <code>start_copy_from_url</code> (polling pending async copy up to 10 × 0.5s). If the source returns <code>ResourceNotFoundError</code> and the target blob already exists, treat the copy as already completed (crash recovery).</li>
+<li><strong>Write daily index:</strong> Merge copied entries into <code>archive/YYYY-MM-DD.json</code> (oldest-first, deduplicated, ETag retry). Empty inputs return early without creating a file. If this write fails, entries are not marked archived.</li>
+<li><strong>Prune &amp; save hot index:</strong> Remove only successfully archived filenames from <code>index.json</code> (keeping failed entries for retry on the next run) and save <code>index.json</code> conditionally with ETag retry.</li>
+<li><strong>Delete source blobs:</strong> Only <strong>after</strong> <code>index.json</code> saves successfully, delete <code>images/{filename}</code> (<code>ResourceNotFoundError</code> ignored; other errors logged).</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../02-storage-and-data-contracts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 02 — Storage &amp; Data Contracts">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                02 — Storage & Data Contracts
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../04-frontend-and-export-specification/" class="md-footer__link md-footer__link--next" aria-label="Next: 04 — Frontend &amp; MP4 Export">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                04 — Frontend & MP4 Export
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

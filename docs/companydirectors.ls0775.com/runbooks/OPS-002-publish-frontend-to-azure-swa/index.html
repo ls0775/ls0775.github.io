@@ -1,0 +1,2251 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Architecture, ADRs, operational runbooks, and bug postmortems for Company Directors Australia (companydirectors.ls0775.com).">
+      
+      
+      
+        <link rel="canonical" href="https://ls0775.github.io/docs/companydirectors.ls0775.com/runbooks/OPS-002-publish-frontend-to-azure-swa/">
+      
+      
+      
+      
+        <link rel="prev" href="../OPS-001-restart-local-dev-stack/">
+      
+      
+        <link rel="next" href="../OPS-003-run-next-200-market-cap-batch/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>OPS-002 Publish Frontend to SWA - Company Directors Australia Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Company Directors Australia Documentation" class="md-header__button md-logo" aria-label="Company Directors Australia Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Company Directors Australia Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              OPS-002 Publish Frontend to SWA
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="amber"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Company Directors Australia Documentation" class="md-nav__button md-logo" aria-label="Company Directors Australia Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Company Directors Australia Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../ADR/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADRs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  ADRs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-001-no-paid-data-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-001 No Paid Data Sources
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-002-refresh-cadence-weekly/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-002 Weekly Refresh Cadence
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-003-historical-depth-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-003 Historical Depth Policy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-004-hosting-model-functions-and-container-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-004 Hosting Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-005-data-residency-australia-east/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-005 Data Residency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-006-azure-sql-as-system-of-record/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-006 Azure SQL
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ADR/ADR-007-multimodal-extraction-azure-foundry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ADR-007 Multimodal Extraction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runbooks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Runbooks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPS-001-restart-local-dev-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-001 Restart Local Dev Stack
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-002 Publish Frontend to SWA
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-002 Publish Frontend to SWA
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purpose
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-deployment-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Current deployment model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prerequisites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#repository-and-workflow-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repository and workflow prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Azure prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cloudflare-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloudflare prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pre-release-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pre-release validation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publish-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publish procedure
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Publish procedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-confirm-the-release-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1 — Confirm the release commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-trigger-the-publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 — Trigger the publish
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-monitor-the-github-actions-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 — Monitor the GitHub Actions run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-the-azure-hostname" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4 — Verify the Azure hostname
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#custom-domain-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom domain procedure
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Custom domain procedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-the-custom-domain-in-azure-static-web-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1 — Add the custom domain in Azure Static Web Apps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-create-the-cloudflare-dns-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 — Create the Cloudflare DNS record
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-wait-for-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 — Wait for validation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-https-on-the-custom-domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4 — Verify HTTPS on the custom domain
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#post-cutover-smoke-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Post-cutover smoke test
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rollback
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshooting
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#github-actions-deploys-successfully-but-the-site-is-blank-or-missing-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GitHub Actions deploys successfully but the site is blank or missing assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend-loads-but-api-returns-404" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Frontend loads but <code>/api/*</code> returns 404
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-custom-domain-stays-in-validation-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Azure custom domain stays in validation pending
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#https-certificate-is-not-ready-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTPS certificate is not ready yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deep-links-return-404-on-refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deep links return 404 on refresh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        References
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPS-003-run-next-200-market-cap-batch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-003 Run Next 200 Batch
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPS-004-setup-sql-and-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-004 Setup SQL and Schema
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPS-005-enable-github-oidc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-005 Enable GitHub OIDC
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPS-006-migrate-y1-to-fc1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OPS-006 Migrate Y1 to FC1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks & Postmortems
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tasks & Postmortems
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tasks/BUG-001-non-idempotent-ingestion-writes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BUG-001 Non-Idempotent Writes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tasks/BUG-002-function-app-auth-blocking-swa-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BUG-002 Function App Auth
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tasks/BUG-003-local-and-azure-runtime-parity-gaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BUG-003 Runtime Parity Gaps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tasks/BUG-004-runtime-ddl-and-ad-hoc-test-script-risk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BUG-004 Runtime DDL Risk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purpose
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-deployment-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Current deployment model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prerequisites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#repository-and-workflow-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repository and workflow prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Azure prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cloudflare-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloudflare prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pre-release-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pre-release validation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publish-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publish procedure
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Publish procedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-confirm-the-release-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1 — Confirm the release commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-trigger-the-publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 — Trigger the publish
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-monitor-the-github-actions-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 — Monitor the GitHub Actions run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-the-azure-hostname" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4 — Verify the Azure hostname
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#custom-domain-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom domain procedure
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Custom domain procedure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-the-custom-domain-in-azure-static-web-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1 — Add the custom domain in Azure Static Web Apps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-create-the-cloudflare-dns-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 — Create the Cloudflare DNS record
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-wait-for-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 — Wait for validation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-https-on-the-custom-domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4 — Verify HTTPS on the custom domain
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#post-cutover-smoke-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Post-cutover smoke test
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rollback
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshooting
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#github-actions-deploys-successfully-but-the-site-is-blank-or-missing-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GitHub Actions deploys successfully but the site is blank or missing assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend-loads-but-api-returns-404" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Frontend loads but <code>/api/*</code> returns 404
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#azure-custom-domain-stays-in-validation-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Azure custom domain stays in validation pending
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#https-certificate-is-not-ready-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTPS certificate is not ready yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deep-links-return-404-on-refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deep links return 404 on refresh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        References
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../OPS-001-restart-local-dev-stack/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Runbooks
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="ops-002-publish-frontend-to-azure-static-web-apps">OPS-002 — Publish Frontend to Azure Static Web Apps<a class="headerlink" href="#ops-002-publish-frontend-to-azure-static-web-apps" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>Operational Runbook</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Frontend release and production hostname binding</td>
+</tr>
+<tr>
+<td>Services</td>
+<td>GitHub Actions, Azure Static Web Apps, Azure Functions, Cloudflare DNS</td>
+</tr>
+<tr>
+<td>Last updated</td>
+<td>2026-05-15</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
+<p>Provides the controlled procedure to publish the frontend to the existing Azure Static Web App, verify the deployed site at the Azure hostname, and bind the production custom domain <code>companydirectors.ls0775.com</code> through Cloudflare-managed DNS.</p>
+<p>This runbook assumes:</p>
+<ul>
+<li>the Azure Static Web App already exists at <code>https://thankful-beach-0bea99e00.7.azurestaticapps.net/</code></li>
+<li>the Static Web App is already linked to the Azure Function App backend</li>
+<li>GitHub Actions is the canonical deployment path for the frontend</li>
+<li><code>https://companydirectors.ls0775.com</code> is the canonical production URL</li>
+</ul>
+<p>Use HTTPS as the production URL. Treat plain HTTP only as a redirect entry point if required.</p>
+<hr />
+<h2 id="current-deployment-model">Current deployment model<a class="headerlink" href="#current-deployment-model" title="Permanent link">&para;</a></h2>
+<p>The repository contains:</p>
+<ul>
+<li>a Vite frontend under <code>frontend/</code></li>
+<li>a Python Azure Functions backend rooted at the repository root</li>
+<li>an Azure Static Web App deployment workflow in <code>.github/workflows/azure-static-web-apps-thankful-beach-0bea99e00.yml</code></li>
+<li>a linked backend configuration in <code>infra/main.bicep</code></li>
+</ul>
+<p>Important: the generated GitHub Actions workflow must match the repository's actual frontend layout. Before releasing, verify that:</p>
+<ul>
+<li>the app source points to the repository root so the workflow can use the root <code>package.json</code></li>
+<li>the built output points to <code>frontend/dist</code></li>
+<li>the API location is left empty because production uses the linked Azure Function App backend</li>
+<li>the chosen API model is explicit</li>
+</ul>
+<p>Recommended production model:</p>
+<ul>
+<li>GitHub Actions publishes the static frontend</li>
+<li>Azure Static Web Apps uses the already-linked Azure Function App as the backend for <code>/api/*</code></li>
+</ul>
+<p>Do not mix two backend ownership models without deliberately changing the architecture.</p>
+<hr />
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<p>Run these checks before publishing.</p>
+<h3 id="repository-and-workflow-prerequisites">Repository and workflow prerequisites<a class="headerlink" href="#repository-and-workflow-prerequisites" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The branch used by the Azure Static Web Apps workflow is the intended release branch.</li>
+<li>The GitHub repository secret for the SWA deployment token is present:</li>
+<li><code>AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_BEACH_0BEA99E00</code></li>
+<li>The workflow file matches the repo layout.</li>
+<li>The local working tree is in a known state and the release commit is ready to push.</li>
+<li>Node matches the repo engine constraints in <code>package.json</code>.</li>
+</ul>
+<h3 id="azure-prerequisites">Azure prerequisites<a class="headerlink" href="#azure-prerequisites" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The Azure Static Web App exists and is reachable in the target subscription and resource group.</li>
+<li>The Function App backend is healthy and already linked to the Static Web App.</li>
+<li>The Static Web App is using the intended production environment, not a temporary preview environment.</li>
+</ul>
+<h3 id="cloudflare-prerequisites">Cloudflare prerequisites<a class="headerlink" href="#cloudflare-prerequisites" title="Permanent link">&para;</a></h3>
+<ul>
+<li>You can create and edit DNS records for <code>companydirectors.ls0775.com</code>.</li>
+<li>Cloudflare proxying is disabled during validation if Azure requires direct DNS validation.</li>
+<li>You can wait for DNS propagation and Azure certificate issuance before declaring the release complete.</li>
+</ul>
+<hr />
+<h2 id="pre-release-validation">Pre-release validation<a class="headerlink" href="#pre-release-validation" title="Permanent link">&para;</a></h2>
+<p>Run the frontend validation locally before publishing.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>npm<span class="w"> </span>install
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>npm<span class="w"> </span>run<span class="w"> </span>typecheck
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>npm<span class="w"> </span>run<span class="w"> </span>build
+</span></code></pre></div>
+<p>Expected:</p>
+<ul>
+<li>typecheck exits successfully</li>
+<li>build exits successfully</li>
+<li>the frontend build output is produced under <code>frontend/dist</code></li>
+</ul>
+<p>Next, verify the workflow configuration matches that build shape.</p>
+<p>Recommended workflow shape for this repo:</p>
+<ul>
+<li><code>app_location: "."</code></li>
+<li><code>api_location: ""</code></li>
+<li><code>output_location: "frontend/dist"</code></li>
+</ul>
+<p>If the workflow is intended to deploy only the frontend and rely on the already-linked Azure Function App in Azure, keep the API packaging decision explicit in the workflow comments and runbook so future changes do not accidentally reintroduce backend packaging through the SWA action.</p>
+<hr />
+<h2 id="publish-procedure">Publish procedure<a class="headerlink" href="#publish-procedure" title="Permanent link">&para;</a></h2>
+<h3 id="1-confirm-the-release-commit">1 — Confirm the release commit<a class="headerlink" href="#1-confirm-the-release-commit" title="Permanent link">&para;</a></h3>
+<p>From the repository root, confirm the commit you intend to publish is pushed to the release branch used by the SWA workflow.</p>
+<p>Recommended checks:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>status
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span>
+</span></code></pre></div>
+<p>Expected:</p>
+<ul>
+<li>no unexpected uncommitted release-critical changes</li>
+<li>the intended release commit is on the branch watched by the SWA workflow</li>
+</ul>
+<h3 id="2-trigger-the-publish">2 — Trigger the publish<a class="headerlink" href="#2-trigger-the-publish" title="Permanent link">&para;</a></h3>
+<p>Push the release commit to the branch watched by the Azure Static Web Apps workflow.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>master
+</span></code></pre></div>
+<p>If your release branch or push remote differs, use the configured remote and branch for that environment instead.</p>
+<h3 id="3-monitor-the-github-actions-run">3 — Monitor the GitHub Actions run<a class="headerlink" href="#3-monitor-the-github-actions-run" title="Permanent link">&para;</a></h3>
+<p>Open the workflow run for <code>.github/workflows/azure-static-web-apps-thankful-beach-0bea99e00.yml</code> and wait for the deployment job to complete.</p>
+<p>Success criteria:</p>
+<ul>
+<li>checkout completes</li>
+<li>build completes</li>
+<li>upload completes</li>
+<li>the workflow reports a successful deployment to the target Static Web App</li>
+</ul>
+<p>If the workflow fails, stop here and fix the workflow or build issue before proceeding.</p>
+<h3 id="4-verify-the-azure-hostname">4 — Verify the Azure hostname<a class="headerlink" href="#4-verify-the-azure-hostname" title="Permanent link">&para;</a></h3>
+<p>Open:</p>
+<ul>
+<li><code>https://thankful-beach-0bea99e00.7.azurestaticapps.net/</code></li>
+</ul>
+<p>Confirm:</p>
+<ul>
+<li>the frontend loads</li>
+<li>static assets return 200</li>
+<li>client-side navigation works</li>
+<li>the frontend can reach the backend through <code>/api/*</code></li>
+</ul>
+<p>Run these smoke tests in the browser or via HTTP requests:</p>
+<ul>
+<li>company search</li>
+<li>company detail</li>
+<li>person search</li>
+<li>person detail</li>
+</ul>
+<p>Example endpoint checks:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"https://thankful-beach-0bea99e00.7.azurestaticapps.net/api/companies?limit=2"</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"https://thankful-beach-0bea99e00.7.azurestaticapps.net/api/persons?limit=2"</span>
+</span></code></pre></div>
+<p>Expected:</p>
+<ul>
+<li>HTTP 200 responses</li>
+<li>JSON payloads</li>
+<li>no unexpected 404, 500, CORS, or mixed-content failures</li>
+</ul>
+<p>Do not proceed to custom domain binding until the Azure hostname is healthy.</p>
+<hr />
+<h2 id="custom-domain-procedure">Custom domain procedure<a class="headerlink" href="#custom-domain-procedure" title="Permanent link">&para;</a></h2>
+<h3 id="1-add-the-custom-domain-in-azure-static-web-apps">1 — Add the custom domain in Azure Static Web Apps<a class="headerlink" href="#1-add-the-custom-domain-in-azure-static-web-apps" title="Permanent link">&para;</a></h3>
+<p>In the Azure portal:</p>
+<ol>
+<li>Open the existing Static Web App.</li>
+<li>Open the custom domains section.</li>
+<li>Add the hostname:</li>
+<li><code>companydirectors.ls0775.com</code></li>
+<li>Record the exact DNS validation record Azure requests.</li>
+</ol>
+<p>Azure may ask for one of the following:</p>
+<ul>
+<li>a <code>CNAME</code> record</li>
+<li>a <code>TXT</code> validation record</li>
+<li>both, depending on the current Static Web Apps domain flow</li>
+</ul>
+<p>Use the Azure-provided values exactly as shown in the portal.</p>
+<h3 id="2-create-the-cloudflare-dns-record">2 — Create the Cloudflare DNS record<a class="headerlink" href="#2-create-the-cloudflare-dns-record" title="Permanent link">&para;</a></h3>
+<p>In Cloudflare DNS for <code>ls0775.com</code>, create the validation record requested by Azure.</p>
+<p>Use the exact record type, host, and target shown by Azure.</p>
+<p>Typical examples include:</p>
+<ul>
+<li>host: <code>companydirectors</code></li>
+<li>type: <code>CNAME</code></li>
+<li>target: Azure Static Web Apps validation target</li>
+</ul>
+<p>or</p>
+<ul>
+<li>host: <code>_dnsauth.companydirectors</code></li>
+<li>type: <code>TXT</code></li>
+<li>value: Azure-issued verification token</li>
+</ul>
+<p>Important:</p>
+<ul>
+<li>use DNS only during validation if proxying interferes with Azure verification</li>
+<li>keep TTL low during the cutover if you want faster retry cycles</li>
+</ul>
+<h3 id="3-wait-for-validation">3 — Wait for validation<a class="headerlink" href="#3-wait-for-validation" title="Permanent link">&para;</a></h3>
+<p>Return to the Azure portal and wait for the custom domain state to become ready.</p>
+<p>Expected:</p>
+<ul>
+<li>Azure validates the DNS record</li>
+<li>Azure provisions the managed TLS certificate</li>
+<li>the domain status changes to ready or equivalent healthy state</li>
+</ul>
+<p>Do not announce the production hostname until the certificate is issued and active.</p>
+<h3 id="4-verify-https-on-the-custom-domain">4 — Verify HTTPS on the custom domain<a class="headerlink" href="#4-verify-https-on-the-custom-domain" title="Permanent link">&para;</a></h3>
+<p>Open:</p>
+<ul>
+<li><code>https://companydirectors.ls0775.com</code></li>
+</ul>
+<p>Confirm:</p>
+<ul>
+<li>the certificate is valid</li>
+<li>the browser reports a secure connection</li>
+<li>the site content matches the current Azure SWA deployment</li>
+</ul>
+<p>If HTTP is required for compatibility, test it separately and ensure it redirects to HTTPS.</p>
+<hr />
+<h2 id="post-cutover-smoke-test">Post-cutover smoke test<a class="headerlink" href="#post-cutover-smoke-test" title="Permanent link">&para;</a></h2>
+<p>Repeat the same functional checks against the custom domain.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"https://companydirectors.ls0775.com/api/companies?limit=2"</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"https://companydirectors.ls0775.com/api/persons?limit=2"</span>
+</span></code></pre></div>
+<p>Verify in the browser:</p>
+<ul>
+<li>homepage loads</li>
+<li>company search works</li>
+<li>company detail works</li>
+<li>person search works</li>
+<li>person detail works</li>
+<li>SPA deep links load correctly after refresh</li>
+<li>no console errors related to CORS, TLS, or mixed content</li>
+</ul>
+<p>Recommended manual checks:</p>
+<ol>
+<li>Search for a company from the homepage.</li>
+<li>Open a company detail page.</li>
+<li>Refresh the detail page directly to confirm SPA fallback works.</li>
+<li>Search for a person.</li>
+<li>Open browser dev tools and confirm <code>/api/*</code> requests return successful responses.</li>
+</ol>
+<hr />
+<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
+<p>If the GitHub Actions publish succeeds but the deployed frontend is broken:</p>
+<ol>
+<li>Identify the last known-good commit.</li>
+<li>Re-run the workflow from that commit or push a revert commit.</li>
+<li>Confirm the Azure SWA hostname is healthy again before retrying the custom domain flow.</li>
+</ol>
+<p>If the custom domain binding is broken but the Azure hostname is healthy:</p>
+<ol>
+<li>Keep the Azure hostname as the temporary service URL.</li>
+<li>Remove or correct the custom domain DNS record in Cloudflare.</li>
+<li>Re-run Azure custom domain validation after DNS is corrected.</li>
+<li>Do not delete the Static Web App unless a full rebuild is intended.</li>
+</ol>
+<p>If only certificate issuance is delayed:</p>
+<ol>
+<li>Leave the DNS validation record in place.</li>
+<li>Wait for propagation and Azure certificate provisioning.</li>
+<li>Re-check the custom domain state in Azure before making further changes.</li>
+</ol>
+<hr />
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h3 id="github-actions-deploys-successfully-but-the-site-is-blank-or-missing-assets">GitHub Actions deploys successfully but the site is blank or missing assets<a class="headerlink" href="#github-actions-deploys-successfully-but-the-site-is-blank-or-missing-assets" title="Permanent link">&para;</a></h3>
+<p>Cause:</p>
+<ul>
+<li>the workflow <code>app_location</code> and <code>output_location</code> do not match the Vite build layout</li>
+</ul>
+<p>Check:</p>
+<ul>
+<li><code>frontend/vite.config.ts</code></li>
+<li><code>package.json</code></li>
+<li><code>.github/workflows/azure-static-web-apps-thankful-beach-0bea99e00.yml</code></li>
+</ul>
+<p>Fix the workflow so the deployed artifact matches the actual <code>frontend/dist</code> output.</p>
+<h3 id="frontend-loads-but-api-returns-404">Frontend loads but <code>/api/*</code> returns 404<a class="headerlink" href="#frontend-loads-but-api-returns-404" title="Permanent link">&para;</a></h3>
+<p>Cause:</p>
+<ul>
+<li>the linked backend is unhealthy</li>
+<li>the production backend ownership model is inconsistent</li>
+<li>the Functions app routes are not available in the deployed backend</li>
+</ul>
+<p>Check:</p>
+<ul>
+<li>the linked backend status in Azure Static Web Apps</li>
+<li>the Function App health and logs</li>
+<li>that the anonymous routes expected by the frontend are present</li>
+</ul>
+<p>Known public routes required by the frontend:</p>
+<ul>
+<li><code>GET /api/companies</code></li>
+<li><code>GET /api/companies/{asx_code}</code></li>
+<li><code>GET /api/persons</code></li>
+<li><code>GET /api/persons/{person_id}</code></li>
+</ul>
+<h3 id="azure-custom-domain-stays-in-validation-pending">Azure custom domain stays in validation pending<a class="headerlink" href="#azure-custom-domain-stays-in-validation-pending" title="Permanent link">&para;</a></h3>
+<p>Cause:</p>
+<ul>
+<li>DNS record type, host, or value does not exactly match Azure's requirement</li>
+<li>Cloudflare proxying is interfering with verification</li>
+<li>DNS propagation is incomplete</li>
+</ul>
+<p>Fix:</p>
+<ul>
+<li>re-check the Azure-provided record</li>
+<li>set the record to DNS only if needed</li>
+<li>wait for propagation and retry validation</li>
+</ul>
+<h3 id="https-certificate-is-not-ready-yet">HTTPS certificate is not ready yet<a class="headerlink" href="#https-certificate-is-not-ready-yet" title="Permanent link">&para;</a></h3>
+<p>Cause:</p>
+<ul>
+<li>Azure has validated DNS but is still provisioning the managed certificate</li>
+</ul>
+<p>Fix:</p>
+<ul>
+<li>wait and retry</li>
+<li>do not remove the validated record during certificate issuance</li>
+</ul>
+<h3 id="deep-links-return-404-on-refresh">Deep links return 404 on refresh<a class="headerlink" href="#deep-links-return-404-on-refresh" title="Permanent link">&para;</a></h3>
+<p>Cause:</p>
+<ul>
+<li>SPA fallback is missing or incorrect</li>
+</ul>
+<p>Check:</p>
+<ul>
+<li><code>frontend/public/staticwebapp.config.json</code></li>
+</ul>
+<p>Expected behavior:</p>
+<ul>
+<li>non-asset frontend routes rewrite to <code>/index.html</code></li>
+<li><code>/api/*</code> is excluded from SPA fallback</li>
+</ul>
+<hr />
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>.github/workflows/azure-static-web-apps-thankful-beach-0bea99e00.yml</code></li>
+<li><code>frontend/vite.config.ts</code></li>
+<li><code>frontend/public/staticwebapp.config.json</code></li>
+<li><code>package.json</code></li>
+<li><code>swa-cli.config.json</code></li>
+<li><code>infra/main.bicep</code></li>
+<li><code>function_app.py</code></li>
+<li><code>HANDOFF.md</code></li>
+<li><code>doc/tasks/BUG-001-non-idempotent-ingestion-writes.md</code></li>
+</ul>
+<hr />
+<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>This runbook covers frontend publishing and production hostname binding only.</li>
+<li>It does not change the ingestion pipeline, schema, or broader production hardening scope.</li>
+<li>The open ingestion defect in <code>doc/tasks/BUG-001-non-idempotent-ingestion-writes.md</code> remains a production-readiness risk, but it is not part of this release procedure.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../OPS-001-restart-local-dev-stack/" class="md-footer__link md-footer__link--prev" aria-label="Previous: OPS-001 Restart Local Dev Stack">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                OPS-001 Restart Local Dev Stack
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../OPS-003-run-next-200-market-cap-batch/" class="md-footer__link md-footer__link--next" aria-label="Next: OPS-003 Run Next 200 Batch">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                OPS-003 Run Next 200 Batch
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>
