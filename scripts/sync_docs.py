@@ -34,7 +34,6 @@ class DocsSite:
     tier_label: str
     description: str
     live_url: str
-    blog_url: str
     token_env: str
     required_pages: tuple[str, ...]
 
@@ -56,7 +55,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Federal Government",
         description="Australian Federal Budget Simulator (2026–27 MYEFO) specifications, reconciliation, schema, and Azure deployment.",
         live_url="https://budgetgovau.ls0775.com/",
-        blog_url="/budgetgovau/",
         token_env="BUDGETGOVAU_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
     ),
@@ -68,7 +66,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="NSW State Government",
         description="NSW Government Budget Simulator (2026–27 NSW Budget) specifications, COFOG reconciliation, schema, and Azure deployment.",
         live_url="https://budgetnswgovau.ls0775.com/",
-        blog_url="/budgetnswgovau/",
         token_env="BUDGETNSWGOVAU_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
     ),
@@ -80,7 +77,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Local Government",
         description="Bayside Council (NSW) 2026–27 Operational Plan & Budget specifications, PDF reconciliation, OLG ratios, and Azure deployment.",
         live_url="https://baysidebudgetnswgovau.ls0775.com/",
-        blog_url="/budgetbaysidenswgovau/",
         token_env="BUDGETBAYSIDE_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "data-schema/index.html"),
     ),
@@ -92,7 +88,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Geospatial App",
         description="Architecture, product requirements, and dev container docs for the East Coast Australia spatial filter.",
         live_url="https://wheretolive.ls0775.com/",
-        blog_url="/wheretolive/",
         token_env="WHERETOLIVE_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "prd/index.html"),
     ),
@@ -104,7 +99,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Data Visualisation",
         description="Design docs, domain glossary, ADR, and process guides for the interactive Linux distribution family tree.",
         live_url="https://linuxancestry.ls0775.com/",
-        blog_url="/linuxancestry/",
         token_env="LINUXANCESTRY_REPO_TOKEN",
         required_pages=("index.html", "design/index.html", "glossary/index.html"),
     ),
@@ -116,7 +110,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Financial Visualisation",
         description="Architecture, data mapping, roadmap, and ASX/US Sankey diagram specifications.",
         live_url="https://followthemoney.ls0775.com/",
-        blog_url="/followthemoney/",
         token_env="FOLLOWTHEMONEY_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "data-mapping/index.html"),
     ),
@@ -128,7 +121,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Public Data Register",
         description="Architecture, ADRs, operational runbooks, and bug postmortems for the ASX directors register.",
         live_url="https://companydirectors.ls0775.com/",
-        blog_url="/companydirectors/",
         token_env="COMPANYDIRECTORS_REPO_TOKEN",
         required_pages=("index.html", "architecture/index.html", "ADR/index.html"),
     ),
@@ -140,7 +132,6 @@ DOCS_SITES: tuple[DocsSite, ...] = (
         tier_label="Timelapse Platform",
         description="Normative architecture, storage contracts, scraper, frontend/export, and CI/CD specifications.",
         live_url="https://victoriapass.ls0775.com/",
-        blog_url="/victoriapass/",
         token_env="VICTORIAPASS_REPO_TOKEN",
         required_pages=("index.html", "01-architecture/index.html", "02-storage-and-data-contracts/index.html"),
     ),
@@ -255,7 +246,6 @@ def render_docs_index_html(sites: tuple[DocsSite, ...] = DOCS_SITES) -> str:
                         </div>
                         <span class="project-desc">{html.escape(site.description)}
                             <a href="{html.escape(site.live_url)}">Live app</a> ·
-                            <a href="{html.escape(site.blog_url)}">Build journal</a> ·
                             <a href="https://github.com/{SOURCE_OWNER}/{html.escape(site.repo)}">Source</a>
                         </span>
                     </li>"""

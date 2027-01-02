@@ -33,7 +33,7 @@ class SyncDocsTest(unittest.TestCase):
         for site in sync_docs.DOCS_SITES:
             self.assertIn(f'href="/docs/{site.repo}/"', rendered)
             self.assertIn(site.live_url, rendered)
-            self.assertIn(site.blog_url, rendered)
+        self.assertNotIn("Build journal", rendered)
 
     def test_atomic_replace_dir_replaces_only_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
