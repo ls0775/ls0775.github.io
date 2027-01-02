@@ -117,5 +117,49 @@ class BlogReadingOrderTest(unittest.TestCase):
             self.assertFalse((series.output_dir / "post-03-old-future").exists())
 
 
+class BlogPrepareMarkdownTest(unittest.TestCase):
+    def setUp(self):
+        self.private_series = replace(sync.SERIES_CONFIGS[0], is_private_repo=True)
+
+    def test_strips_leading_html_comments_before_heading(self):
+        raw = (
+            "<!-- Recent commits:\n"
+            "abc1234 fix typo\n"
+            "-->\n\n"
+            "# My Post Title\n\n"
+            "**Tags:** proxmox, kubernetes\n\n"
+            "Body paragraph.\n"
+        )
+        prepared = sync._prepare_markdown(raw, self.private_series)
+        self.assertNotIn("<!--", prepared)
+        self.assertNotIn("abc1234", prepared)
+        self.assertNotIn("# My Post Title", prepared)
+        self.assertNotIn("**Tags:**", prepared)
+        self.assertEqual(prepared, "Body paragraph.")
+
+    def test_private_repo_rejects_relative_doc_and_private_github_links(self):
+        with self.assertRaises(RuntimeError):
+            sync._prepare_markdown("# T\n\nSee [ADR](../adr/025.md).", self.private_series)
+        with self.assertRaises(RuntimeError):
+            sync._prepare_markdown(
+                "# T\n\nSee [repo](https://github.com/ls0775/homelab/blob/main/foo.md).",
+                self.private_series,
+            )
+        with self.assertRaises(RuntimeError):
+            sync._prepare_markdown(
+                "# T\n\nSee [side](https://github.com/ls0775/OpenShiftLocal).",
+                self.private_series,
+            )
+
+    def test_private_repo_allows_images_and_in_series_links(self):
+        raw = (
+            "# T\n\n**Tags:** proxmox\n\n"
+            "![diagram](../screenshots/a.png) and [next](./post-02-foo.md).\n"
+        )
+        prepared = sync._prepare_markdown(raw, self.private_series)
+        self.assertIn("![diagram](../screenshots/a.png)", prepared)
+        self.assertIn("[next](/homelab/post-02-foo/)", prepared)
+
+
 if __name__ == "__main__":
     unittest.main()

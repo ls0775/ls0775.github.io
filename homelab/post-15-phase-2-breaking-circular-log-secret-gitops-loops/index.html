@@ -4,172 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f6f4ef">
-    <title>Phase 2: Breaking Circular Log, Secret, and GitOps Loops | Homelab | ls0775</title>
+    <meta http-equiv="refresh" content="0; url=/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">
+    <link rel="canonical" href="https://ls0775.github.io/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">
+    <title>Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <div class="site-topbar">
-            <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 15</span>
-        </div>
-        <div class="post-shell">
-            <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 15</span>
-                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
-                <span class="post-readtime">4 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
-            </aside>
-            <div class="post-content">
-                <header class="post-header">
-                    <h1>Phase 2: Breaking Circular Log, Secret, and GitOps Loops</h1>
-                </header>
-                <article class="prose">
-<p dir="auto">After Phase 1 removed AWX, Rancher, Headlamp, Descheduler, and idle Ceph daemons, what remained inside k3s looked much cleaner — until you traced startup dependencies. Every surviving layer still pulled on another controller just to exist:</p>
-<ul dir="auto">
-<li><strong>Loki + Promtail</strong> needed a 3-node <strong>Garage</strong> S3 cluster pinned with hard zone anti-affinity across <code class="notranslate">pve01</code>–<code class="notranslate">pve03</code>. When <code class="notranslate">pve03</code> overheated, Garage couldn't even satisfy normal scheduling cleanly, and during Phase 1 deletions its <code class="notranslate">ResyncQueue</code> spiked from <code class="notranslate">3</code> to <code class="notranslate">18</code> across all three nodes.</li>
-<li><strong>External Secrets Operator (ESO)</strong> ran webhooks and 25 CRDs to sync just 5 secrets — all for cluster management tools, and still needing a manually bootstrapped Azure Service Principal secret.</li>
-<li><strong>Argo CD</strong> ran a full GitOps control plane (controller, server, repo-server, ApplicationSet, Dex, Redis) to manage <strong>two</strong> apps: Homepage and <code class="notranslate">hello-world</code>.</li>
-</ul>
-<p dir="auto">Phase 2 broke all three loops without losing a single surviving secret, dashboard, or HTTPS endpoint.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-phase2-cumulative-progress.svg"><img src="/homelab/assets/docs/blogs/images/post-15-phase2-cumulative-progress.svg" alt="Phase 0 to Phase 2 Cumulative Progress" style="max-width: 100%;"></a></p>
-<h2 dir="auto">What I was trying to do</h2>
-<p dir="auto">Replace three controller-heavy subsystems with simpler, zero-daemon alternatives while keeping everything currently serving traffic alive:</p>
-<ol dir="auto">
-<li><strong>Retire Promtail, Loki, and Garage (<code class="notranslate">storage</code> namespace)</strong> — freeing a 6-node DaemonSet, 3 Garage pods, and 6 <code class="notranslate">local-path</code> PVCs (66 GiB allocated) in favor of standard <code class="notranslate">journalctl</code> and <code class="notranslate">kubectl logs</code>.</li>
-<li><strong>Retire in-cluster ESO</strong> — keeping Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>) as the durable off-cluster secret source of truth, synced from the workstation via the trimmed 40-line <code class="notranslate">scripts/r012-sync-keyvault-to-k8s.sh</code> (only 2 active secrets left: <code class="notranslate">cert-manager/cloudflare-api-token</code> and <code class="notranslate">monitoring/grafana-admin-credentials</code>).</li>
-<li><strong>Retire Argo CD</strong> — applying plain manifests directly with <code class="notranslate">kubectl apply -f</code> (verified immediately by updating <code class="notranslate">homepage</code> ConfigMap directly after Argo CD exited).</li>
-</ol>
-<h2 dir="auto">Where it got messy</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg"><img src="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg" alt="Two Safe-Removal Traps Avoided in Phase 2" style="max-width: 100%;"></a></p>
-<h3 dir="auto">Trap 1: <code class="notranslate">ExternalSecret</code> garbage collection (<code class="notranslate">creationPolicy: Owner</code>)</h3>
-<p dir="auto">Both surviving Secrets carried <code class="notranslate">metadata.ownerReferences</code> pointing to their <code class="notranslate">ExternalSecret</code> CR. Simply deleting the <code class="notranslate">ExternalSecret</code> resources (or ESO's CRD) would have triggered Kubernetes garbage collection and wiped <code class="notranslate">cloudflare-api-token</code> and <code class="notranslate">grafana-admin-credentials</code> from the cluster.</p>
-<p dir="auto">Stripping <code class="notranslate">/metadata/ownerReferences</code> via JSON patch <em>before</em> removing ESO turned both Secrets into standalone objects. Afterward, <code class="notranslate">.data</code> keys were verified intact (<code class="notranslate">["api-token"]</code> and <code class="notranslate">["admin-password","admin-user"]</code>).</p>
-<h3 dir="auto">Trap 2: A leftover finalizer in a <code class="notranslate">Terminating</code> namespace</h3>
-<p dir="auto">Even after deleting the <code class="notranslate">ExternalSecret</code> objects in <code class="notranslate">cert-manager</code>, <code class="notranslate">monitoring</code>, and <code class="notranslate">argocd</code>, <code class="notranslate">kubectl delete crd externalsecrets.external-secrets.io</code> hung for two minutes. The culprit was <code class="notranslate">storage/garage-secrets</code>: because the <code class="notranslate">storage</code> namespace was already deleting, that final <code class="notranslate">ExternalSecret</code> still carried an ESO finalizer with no ESO controller left to clear it. Patching <code class="notranslate">metadata.finalizers</code> to <code class="notranslate">[]</code> immediately unblocked CRD deletion, and all 3 namespaces (<code class="notranslate">storage</code>, <code class="notranslate">external-secrets</code>, <code class="notranslate">argocd</code>) terminated cleanly without even needing <code class="notranslate">/finalize</code>.</p>
-<h3 dir="auto">Trap 3: Argo CD cascade deletion (<code class="notranslate">resources-finalizer</code>)</h3>
-<p dir="auto">Both surviving Argo CD <code class="notranslate">Application</code> resources (<code class="notranslate">homepage</code> and <code class="notranslate">hello-world</code>) carried <code class="notranslate">resources-finalizer.argocd.argoproj.io</code>. Removing that finalizer before deleting the <code class="notranslate">Application</code> CRs orphaned the live Deployments, Services, and Ingresses so they kept serving throughout the teardown:</p>
-<ul dir="auto">
-<li><code class="notranslate">https://homepage.lab.ls0775.com</code> → <strong>HTTP 200</strong></li>
-<li><code class="notranslate">https://grafana.lab.ls0775.com</code> → <strong>HTTP 302</strong></li>
-<li><code class="notranslate">https://hello.lab.ls0775.com</code> → <strong>HTTP 200</strong></li>
-</ul>
-<h2 dir="auto">Where it landed</h2>
-<markdown-accessiblity-table><table role="table">
-<thead>
-<tr>
-<th>Metric</th>
-<th align="right">Phase 0 Baseline</th>
-<th align="right">After Phase 1</th>
-<th align="right">After Phase 2</th>
-<th align="right">Cumulative Change</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Admission webhooks (individual)</strong></td>
-<td align="right">83</td>
-<td align="right">15</td>
-<td align="right">12</td>
-<td align="right"><strong>-71 (-85.5%)</strong></td>
-</tr>
-<tr>
-<td><strong>Namespaces</strong></td>
-<td align="right">30</td>
-<td align="right">11</td>
-<td align="right">8</td>
-<td align="right"><strong>-22 (-73.3%)</strong></td>
-</tr>
-<tr>
-<td><strong>Helm releases</strong></td>
-<td align="right">18</td>
-<td align="right">10</td>
-<td align="right">6</td>
-<td align="right"><strong>-12 (-66.7%)</strong></td>
-</tr>
-<tr>
-<td><strong>CRDs installed</strong></td>
-<td align="right">198</td>
-<td align="right">96</td>
-<td align="right">68</td>
-<td align="right"><strong>-130 (-65.7%)</strong></td>
-</tr>
-<tr>
-<td><strong>PVCs bound</strong></td>
-<td align="right">12</td>
-<td align="right">11</td>
-<td align="right">5</td>
-<td align="right"><strong>-7 (-58.3%)</strong></td>
-</tr>
-<tr>
-<td><strong>Cluster pods</strong></td>
-<td align="right">86</td>
-<td align="right">64</td>
-<td align="right">42</td>
-<td align="right"><strong>-44 (-51.2%)</strong></td>
-</tr>
-<tr>
-<td><strong>Peak node memory (<code class="notranslate">CP-08</code>)</strong></td>
-<td align="right">60%</td>
-<td align="right">55%</td>
-<td align="right">46%</td>
-<td align="right"><strong>-14 pp</strong></td>
-</tr>
-<tr>
-<td><strong>Root disk <code class="notranslate">k3s-server-01</code> (<code class="notranslate">ND-01</code>)</strong></td>
-<td align="right">82% (WARN)</td>
-<td align="right">73% (PASS)</td>
-<td align="right">72% (PASS)</td>
-<td align="right"><strong>-10 pp</strong></td>
-</tr>
-<tr>
-<td><strong>Live k3s RAM (<code class="notranslate">kubectl top nodes</code>)</strong></td>
-<td align="right">22.52 GiB</td>
-<td align="right">20.16 GiB</td>
-<td align="right">19.99 GiB</td>
-<td align="right"><strong>-2.53 GiB (-11.2%)</strong></td>
-</tr>
-<tr>
-<td><strong><code class="notranslate">pve01</code> CPU temp</strong></td>
-<td align="right">72.0°C</td>
-<td align="right">68.0°C</td>
-<td align="right">63.0°C</td>
-<td align="right"><strong>-9.0°C</strong></td>
-</tr>
-<tr>
-<td><strong><code class="notranslate">pve02</code> CPU temp</strong></td>
-<td align="right">71.0°C</td>
-<td align="right">73.0°C</td>
-<td align="right">68.0°C</td>
-<td align="right"><strong>-3.0°C</strong></td>
-</tr>
-</tbody>
-</table></markdown-accessiblity-table>
-<p dir="auto">Health reports:</p>
-<ul dir="auto">
-<li>Phase 0 baseline: <code class="notranslate">cluster-health-20261220_105119.md</code> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 1 result: <code class="notranslate">cluster-health-20261220_110641.md</code> (<code class="notranslate">1 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 2 result: <code class="notranslate">cluster-health-20261220_111834.md</code> (<code class="notranslate">1 fail, 2 warn, 28 pass</code>)</li>
-</ul>
-<p dir="auto">In the repo, ADR-007 is now <code class="notranslate">Superseded</code>, ADRs 019 and 023 are <code class="notranslate">Partially Superseded</code> (keeping Azure Key Vault and Azure OpenTofu state while retiring in-cluster ESO, Garage, and Loki), and the cluster is down to just 6 Helm releases (<code class="notranslate">cert-manager</code>, <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">metallb</code>, <code class="notranslate">traefik</code>, <code class="notranslate">traefik-crd</code>, <code class="notranslate">gateway-api-crd</code>).</p>
-<p dir="auto">Notice <code class="notranslate">pve01</code> CPU dropped to <strong>63°C</strong> and <code class="notranslate">pve02</code> to <strong>68°C</strong>, while <code class="notranslate">pve03</code> still sits at <strong>86°C</strong> at <code class="notranslate">0.49</code> load — confirming again that <code class="notranslate">pve03</code> needs a physical cooling check alongside Phase 5's VM consolidation.</p>
-<p dir="auto"><strong>What's next (Phase 3):</strong> Building the standalone <strong>RHEL 10.3 <code class="notranslate">infra-01</code></strong> VM from the staged ISO on <code class="notranslate">pve01</code> and moving <strong>Caddy</strong> (Cloudflare DNS-01 wildcard TLS), <strong>Prometheus</strong>, <strong>Alertmanager</strong>, <strong>Grafana</strong>, and <strong>Homepage</strong> into a clean single-file container Compose stack outside Kubernetes.</p>
-<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
-                </article>
-                <nav class="post-nav" aria-label="Post navigation">
-                <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-14-phase-1-pruning-cluster-for-cluster-bloat/">14 &middot; Phase 1: Pruning Cluster-to-Run-the-Cluster Bloat</a>
-                </div>
-                <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-16-phase-3-rhel10-infra-vm-and-podman-quadlets/">16 &middot; Phase 3: Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</a>
-                </div>
-                </nav>
-            </div>
-        </div>
-
+        <header class="index-header">
+            <a class="back-link" href="/">&larr; Home</a>
+            <h1>Homelab</h1>
+            <p>Moved to <a href="/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">/homelab/post-13-pruning-bloat-and-breaking-circular-loops/</a>.</p>
+        </header>
     </main>
 </body>
 </html>

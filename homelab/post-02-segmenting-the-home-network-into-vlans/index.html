@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 02</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 02</span>
                 <time class="post-date" datetime="2026-04-15">15 April 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=vlans" data-tag="vlans">vlans</a> <a href="/homelab/?tag=unifi" data-tag="unifi">unifi</a> <a href="/homelab/?tag=dns" data-tag="dns">dns</a> <a href="/homelab/?tag=firewall" data-tag="firewall">firewall</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -28,6 +26,7 @@
                 <article class="prose">
 <p dir="auto">When I first racked the two NUCs, I plugged them straight into the Trusted subnet (<code class="notranslate">VLAN 20</code>) alongside my laptop and phone because it was the fastest way to get SSH working. Then I sat down to write firewall rules and realized a misbehaving pod or broken test in the lab sat on the exact same subnet as personal backups and home PCs.</p>
 <p dir="auto">So on April 9, 2026, I moved all lab gear onto its own subnet (<code class="notranslate">VLAN 99</code>) behind a UniFi Cloud Gateway Fiber and set up six VLANs across the house:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-02-vlan-firewall-topology.svg"><img src="/homelab/assets/docs/blogs/images/post-02-vlan-firewall-topology.svg" alt="Home Network Segmentation — VLANs and Default-Deny Policy" style="max-width: 100%;"></a></p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -95,17 +94,16 @@
 <li><strong>Broken guest Wi-Fi DNS.</strong> After moving Pi-hole (<code class="notranslate">192.168.10.10</code>) onto Management VLAN 1 and updating DHCP DNS across all subnets, guests could not load any websites. I spent way too long checking Pi-hole logs before realizing I had missed the DNS allow rule from VLAN 30 to VLAN 1.</li>
 </ul>
 <p dir="auto">At the same time, setting up a single <code class="notranslate">dnsmasq</code> wildcard record in Pi-hole (<code class="notranslate">*.lab.ls0775.com -&gt; 192.168.99.100</code>) meant any future app with a Kubernetes Ingress would resolve automatically without touching DNS per service. Default-deny felt clumsy for the first week, yet building every rule one by one left me actually knowing every port crossing between my subnets.</p>
-<p dir="auto">Next: <a href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-15</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-01-starting-the-homelab-and-two-node-quorum/">01 &middot; Starting the Homelab and Fighting Two-Node Quorum</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-01-starting-the-homelab-and-two-node-quorum/">Starting the Homelab and Fighting Two-Node Quorum</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">03 &middot; Provisioning k3s With OpenTofu and Ansible</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a>
                 </div>
                 </nav>
             </div>

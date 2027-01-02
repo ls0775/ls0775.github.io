@@ -4,180 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f6f4ef">
-    <title>Phase 1: Pruning Cluster-to-Run-the-Cluster Bloat | Homelab | ls0775</title>
+    <meta http-equiv="refresh" content="0; url=/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">
+    <link rel="canonical" href="https://ls0775.github.io/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">
+    <title>Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <div class="site-topbar">
-            <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 14</span>
-        </div>
-        <div class="post-shell">
-            <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 14</span>
-                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
-                <span class="post-readtime">5 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
-            </aside>
-            <div class="post-content">
-                <header class="post-header">
-                    <h1>Phase 1: Pruning Cluster-to-Run-the-Cluster Bloat</h1>
-                </header>
-                <article class="prose">
-<p dir="auto">When I audited this repository against a simple rule — <em>use the right tool for the right job, and avoid needing a cluster just to run the cluster</em> — the result was blunt. Across six k3s VMs and three Proxmox hosts, I had zero real end-user production workloads in Kubernetes. Outside of Homepage (a bookmark page) and <code class="notranslate">hello-world</code>, everything inside <code class="notranslate">k8s/apps/</code> existed to manage, route, secure, observe, schedule, or automate the cluster itself.</p>
-<p dir="auto">This post covers <strong>Phase 0</strong> (safety net and baseline) and <strong>Phase 1</strong> (removing the heaviest self-management layers) of the move toward a split architecture: a standalone RHEL 10.3 <code class="notranslate">infra-01</code> VM running Docker Compose for Caddy, Prometheus, Grafana, and Homepage, alongside a lean 3-node k3s cluster (one VM per NUC instead of two).</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg"><img src="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg" alt="Phase 1 Architecture Cut" style="max-width: 100%;"></a></p>
-<h2 dir="auto">What I was trying to do</h2>
-<p dir="auto">Before touching a single resource, I wanted a clean <strong>Phase 0 baseline</strong> and a fast rollback path:</p>
-<ul dir="auto">
-<li>Ran <code class="notranslate">./scripts/cluster-health-report.sh</code> and saved the pre-simplification report: <code class="notranslate">cluster-health-20261220_105119.md</code>.</li>
-<li>Captured a fresh <code class="notranslate">etcd</code> snapshot (<code class="notranslate">pre-simplification-20261220-k3s-server-01-1797724309</code>, 132 MB) on <code class="notranslate">k3s-server-01</code> and copied it to Synology NFS (<code class="notranslate">/mnt/server/etcd-snapshots/</code>).</li>
-<li>Backed up <code class="notranslate">grafana.db</code> (11 MB) to <code class="notranslate">/mnt/server/k8s-pv/monitoring/grafana.db.pre-simplification-20261220.bak</code> and confirmed all required secret names exist in Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>).</li>
-<li>Verified the RHEL 10.3 boot ISO is already staged on <code class="notranslate">pve01</code> (<code class="notranslate">/var/lib/vz/template/iso/rhel-10.3-x86_64-boot.iso</code>).</li>
-</ul>
-<p dir="auto">With that safety net in place, Phase 1 targeted pure overhead that provided zero unique value:</p>
-<ol dir="auto">
-<li><strong>Ansible AWX</strong> (operator, web, task, PostgreSQL 15, 4 CRDs, broken GitHub Actions workflows trying to reach private <code class="notranslate">awx.lab.ls0775.com</code> from <code class="notranslate">ubuntu-latest</code>, an unwired Python exporter, and duplicate <code class="notranslate">config/inventory/homelab.yaml</code>).</li>
-<li><strong>Rancher</strong> plus its hidden companion footprint (<code class="notranslate">fleet</code>, <code class="notranslate">fleet-crd</code>, <code class="notranslate">fleet-agent-local</code> at revision 273, <code class="notranslate">rancher-turtles</code>, <code class="notranslate">rancher-webhook</code>, and <code class="notranslate">system-upgrade-controller</code>).</li>
-<li><strong>Headlamp</strong> (redundant web UI alongside <code class="notranslate">k9s</code> and <code class="notranslate">kubectl</code>).</li>
-<li><strong>Descheduler</strong> (a functional no-op with <code class="notranslate">minReplicas: 2</code> after scaling workloads down to single replicas).</li>
-<li><strong>Idle Proxmox Ceph</strong> (3 MON + 3 MGR + 3 crash daemons running across <code class="notranslate">pve01</code>–<code class="notranslate">pve03</code> with <code class="notranslate">0 osds</code>, <code class="notranslate">0 pools</code>, and <code class="notranslate">0 objects</code>).</li>
-</ol>
-<h2 dir="auto">Where it got messy</h2>
-<h3 dir="auto"><code class="notranslate">pve03</code> thermals stopped the Phase 0 backup</h3>
-<p dir="auto">During Phase 0 checks, <code class="notranslate">pve03</code> was sitting at <strong>81.0°C CPU</strong> (<code class="notranslate">73.5°C</code> PCH) at a load average of only <code class="notranslate">0.52</code>. VMs <code class="notranslate">306</code> and <code class="notranslate">307</code> had missed the previous night's <code class="notranslate">21:00</code> <code class="notranslate">vzdump</code> run (last backed up 38 hours earlier). Rather than push <code class="notranslate">zstd</code> compression across two 32 GB disks on an already overheating host, I intentionally skipped the fresh <code class="notranslate">pve03</code> <code class="notranslate">vzdump</code>. During the Phase 1 CRD deletion burst, <code class="notranslate">pve03</code> briefly hit <strong>93°C</strong> and settled around <strong>89°C</strong> (<code class="notranslate">ProxmoxPackageTemperatureWarning</code> fired automatically) — a clear signal that <code class="notranslate">pve03</code> needs a physical fan/heatsink dust and thermal paste inspection, not just fewer pods.</p>
-<h3 dir="auto">Rancher's real blast radius</h3>
-<p dir="auto">Uninstalling Rancher from a single-cluster homelab reminded me why ADR-018 originally warned against it. It wasn't one Helm chart — it was <strong>7 Helm releases</strong>, <strong>17 namespaces</strong>, <strong>87 CRDs</strong>, and <strong>68 individual admission webhooks</strong> (<code class="notranslate">rancher.cattle.io</code> alone registered 38 validating and 9 mutating webhooks).</p>
-<p dir="auto">The cleanup had to follow a strict order:</p>
-<ol dir="auto">
-<li>Uninstall companion releases (<code class="notranslate">rancher-turtles</code>, <code class="notranslate">fleet-agent-local</code>, <code class="notranslate">fleet</code>, <code class="notranslate">fleet-crd</code>, <code class="notranslate">system-upgrade-controller</code>, <code class="notranslate">rancher-webhook</code>, <code class="notranslate">rancher</code>).</li>
-<li>Delete Rancher and CAPI validating/mutating webhook configurations immediately so the API server didn't deadlock against dead webhook services.</li>
-<li>Strip finalizers from stubborn custom resources (<code class="notranslate">bundledeployments</code>, <code class="notranslate">bundles</code>, <code class="notranslate">clusterregistrationtokens</code>, <code class="notranslate">clusterroletemplatebindings</code>) and finalize <code class="notranslate">fleet-local</code>.</li>
-<li>Filter CRD deletion carefully by API group so k3s's <strong>4 native CRDs</strong> (<code class="notranslate">addons.k3s.cattle.io</code>, <code class="notranslate">etcdsnapshotfiles.k3s.cattle.io</code>, <code class="notranslate">helmchartconfigs.helm.cattle.io</code>, <code class="notranslate">helmcharts.helm.cattle.io</code>) stayed untouched.</li>
-</ol>
-<h3 dir="auto">Proxmox Ceph cleanup quirk</h3>
-<p dir="auto">Destroying all 3 MGRs and 2 MONs via <code class="notranslate">pveceph</code>, stopping/disabling the remaining systemd units, and running <code class="notranslate">pveceph purge --crash --logs</code> left <strong>0 active Ceph units</strong> on every host with <strong>3/3 Corosync quorum intact</strong>. <code class="notranslate">pveceph purge</code> printed a harmless <code class="notranslate">Foreign MON address in ceph.conf. Keeping config &amp; keyrings</code> warning after the local MON was stopped; leaving Proxmox's client packages untouched avoids breaking <code class="notranslate">pve</code> dependencies.</p>
-<h3 dir="auto">Two classic systems surprises after deleting 22 pods</h3>
-<ul dir="auto">
-<li><strong>Why <code class="notranslate">etcd</code> is still 132 MB:</strong> Even after removing 102 CRDs and 19 namespaces, <code class="notranslate">post-phase1-20261220-k3s-server-01-1797725220</code> is still <code class="notranslate">132M</code>. BoltDB (used by <code class="notranslate">etcd</code>) marks deleted pages as reusable free space instead of shrinking the file on disk. It only compacts down after explicit <code class="notranslate">compact</code> + <code class="notranslate">defrag</code>.</li>
-<li><strong>Why Proxmox host RAM still shows <code class="notranslate">20Gi / 23Gi</code>:</strong> Guest memory inside k3s dropped by <strong>2.36 GiB</strong>, yet <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> still report <code class="notranslate">20Gi</code> used. KVM holds each VM's 10 GiB allocation at the hypervisor layer — the hosts won't reclaim that RAM until <strong>Phase 5</strong> collapses 6 VMs down to 3.</li>
-</ul>
-<h2 dir="auto">Where it landed</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-14-phase1-before-after.svg"><img src="/homelab/assets/docs/blogs/images/post-14-phase1-before-after.svg" alt="Phase 1 Before and After Metrics" style="max-width: 100%;"></a></p>
-<markdown-accessiblity-table><table role="table">
-<thead>
-<tr>
-<th>Metric</th>
-<th align="right">Phase 0 Baseline</th>
-<th align="right">After Phase 1</th>
-<th align="right">Change</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Admission webhooks (individual)</strong></td>
-<td align="right">83</td>
-<td align="right">15</td>
-<td align="right"><strong>-68 (-81.9%)</strong></td>
-</tr>
-<tr>
-<td><strong>Namespaces</strong></td>
-<td align="right">30</td>
-<td align="right">11</td>
-<td align="right"><strong>-19 (-63.3%)</strong></td>
-</tr>
-<tr>
-<td><strong>Custom Resource Definitions (CRDs)</strong></td>
-<td align="right">198</td>
-<td align="right">96</td>
-<td align="right"><strong>-102 (-51.5%)</strong></td>
-</tr>
-<tr>
-<td><strong>Helm releases</strong></td>
-<td align="right">18</td>
-<td align="right">10</td>
-<td align="right"><strong>-8 (-44.4%)</strong></td>
-</tr>
-<tr>
-<td><strong>Cluster pods</strong></td>
-<td align="right">86</td>
-<td align="right">64</td>
-<td align="right"><strong>-22 (-25.6%)</strong></td>
-</tr>
-<tr>
-<td><strong>Argo CD applications</strong></td>
-<td align="right">4</td>
-<td align="right">2</td>
-<td align="right"><strong>-2 (-50.0%)</strong></td>
-</tr>
-<tr>
-<td><strong>ExternalSecrets</strong></td>
-<td align="right">8</td>
-<td align="right">5</td>
-<td align="right"><strong>-3 (-37.5%)</strong></td>
-</tr>
-<tr>
-<td><strong>PVCs</strong></td>
-<td align="right">12</td>
-<td align="right">11</td>
-<td align="right"><strong>-1 (20 GiB AWX PG)</strong></td>
-</tr>
-<tr>
-<td><strong>Live k3s RAM (<code class="notranslate">kubectl top nodes</code>)</strong></td>
-<td align="right">22.52 GiB</td>
-<td align="right">20.16 GiB</td>
-<td align="right"><strong>-2.36 GiB (-10.5%)</strong></td>
-</tr>
-<tr>
-<td><strong>Peak node memory (<code class="notranslate">CP-08</code>)</strong></td>
-<td align="right">60%</td>
-<td align="right">55%</td>
-<td align="right"><strong>-5 pp</strong></td>
-</tr>
-<tr>
-<td><strong>Root disk on <code class="notranslate">k3s-server-01</code> (<code class="notranslate">ND-01</code>)</strong></td>
-<td align="right">82% (WARN)</td>
-<td align="right">73% (PASS)</td>
-<td align="right"><strong>-9 pp</strong></td>
-</tr>
-<tr>
-<td><strong>Firing alerts (<code class="notranslate">OB-01</code>)</strong></td>
-<td align="right">1 critical, 3 other</td>
-<td align="right">0 critical, 2 other</td>
-<td align="right"><strong>Critical cleared</strong></td>
-</tr>
-<tr>
-<td><strong>Active Proxmox Ceph daemons</strong></td>
-<td align="right">9 (3 MON, 3 MGR, 3 crash)</td>
-<td align="right">0</td>
-<td align="right"><strong>-9 (-100%)</strong></td>
-</tr>
-</tbody>
-</table></markdown-accessiblity-table>
-<p dir="auto">Health reports:</p>
-<ul dir="auto">
-<li>Phase 0 baseline: <code class="notranslate">cluster-health-20261220_105119.md</code> (<code class="notranslate">2 fail, 3 warn, 30 pass</code>)</li>
-<li>Phase 1 result: <code class="notranslate">cluster-health-20261220_110641.md</code> (<code class="notranslate">1 fail, 3 warn, 30 pass</code> — sole fail is the intentionally deferred <code class="notranslate">pve03</code> <code class="notranslate">vzdump</code> check)</li>
-</ul>
-<p dir="auto">In the repository, ADRs 018, 020, and 024 are now marked <code class="notranslate">Superseded</code>, Ansible is back to a single canonical inventory (<code class="notranslate">config/inventory/hosts.yaml</code>), R-006 is accurately reverted to <code class="notranslate">Active</code> pending OpenTofu CI, and the retired manifests, runbooks, broken workflows, and orphan exporter are deleted.</p>
-<p dir="auto"><strong>What's next (Phase 2):</strong> Retiring Garage (whose <code class="notranslate">ResyncQueue</code> climbed from 3 to 17–18 during the deletion burst), Loki/Promtail, External Secrets Operator, and Argo CD — cutting the remaining circular dependencies before standing up RHEL 10.3 <code class="notranslate">infra-01</code> in Phase 3.</p>
-<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
-                </article>
-                <nav class="post-nav" aria-label="Post navigation">
-                <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-13-homelab-management-resource-optimization/">13 &middot; Running the Homelab on Less Management Overhead</a>
-                </div>
-                <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-15-phase-2-breaking-circular-log-secret-gitops-loops/">15 &middot; Phase 2: Breaking Circular Log, Secret, and GitOps Loops</a>
-                </div>
-                </nav>
-            </div>
-        </div>
-
+        <header class="index-header">
+            <a class="back-link" href="/">&larr; Home</a>
+            <h1>Homelab</h1>
+            <p>Moved to <a href="/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">/homelab/post-13-pruning-bloat-and-breaking-circular-loops/</a>.</p>
+        </header>
     </main>
 </body>
 </html>

@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 07</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 07</span>
                 <time class="post-date" datetime="2026-05-30">30 May 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=secrets" data-tag="secrets">secrets</a> <a href="/homelab/?tag=azure" data-tag="azure">azure</a> <a href="/homelab/?tag=external-secrets" data-tag="external-secrets">external-secrets</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -36,24 +34,23 @@
 <ul dir="auto">
 <li><strong>SOPS + Age:</strong> Encrypt manifests in Git, though the Age private key becomes a bootstrap single point of failure and rotation requires a Git commit.</li>
 <li><strong>Sealed Secrets:</strong> Cluster-local controller encryption, still tied to backing up the cluster's sealing key separately.</li>
-<li><strong>Azure Key Vault + External Secrets Operator (ESO):</strong> Secrets live completely off-cluster in Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>) and sync into Kubernetes automatically on an hourly schedule (<a href="https://github.com/ls0775/homelab/blob/main/docs/adr/019-azure-key-vault-external-secrets.md">ADR-019</a>).</li>
+<li><strong>Azure Key Vault + External Secrets Operator (ESO):</strong> Secrets live completely off-cluster in Azure Key Vault (<code class="notranslate">kv-homelab-&lt;id&gt;</code>) and sync into Kubernetes automatically on an hourly schedule (<code class="notranslate">ADR-019</code>).</li>
 </ul>
 <p dir="auto">I picked Azure Key Vault + ESO because rebuilding the cluster only needs one bootstrap credential before ESO pulls everything else back down, and rotating a credential in Key Vault flows into the cluster without touching Git.</p>
-<p dir="auto">Provisioning <code class="notranslate">kv-homelab-ls0775</code> in <code class="notranslate">australiaeast</code> with RBAC enabled went smoothly. Creating the ESO Service Principal and writing secrets from the CLI immediately stalled with:</p>
+<p dir="auto">Provisioning <code class="notranslate">kv-homelab-&lt;id&gt;</code> in <code class="notranslate">australiaeast</code> with RBAC enabled went smoothly. Creating the ESO Service Principal and writing secrets from the CLI immediately stalled with:</p>
 <pre lang="text" class="notranslate"><code class="notranslate">ERROR: Insufficient privileges to complete the operation.
 </code></pre>
-<p dir="auto">Because my personal Microsoft Account subscription lacked Entra ID app-registration and Graph permissions from the CLI, Key Vault stayed empty for a session while the ESO manifests waited in Git until I sorted out portal permissions and synced all secrets into <code class="notranslate">kv-homelab-ls0775</code> cleanly.</p>
-<p dir="auto">Next: <a href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a></p>
+<p dir="auto">Because my personal Microsoft Account subscription lacked Entra ID app-registration and Graph permissions from the CLI, Key Vault stayed empty for a session while the ESO manifests waited in Git until I sorted out portal permissions and synced all secrets into <code class="notranslate">kv-homelab-&lt;id&gt;</code> cleanly.</p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-30</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">06 &middot; Making Monitoring and Logs Survive Restarts</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">08 &middot; Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
                 </div>
                 </nav>
             </div>

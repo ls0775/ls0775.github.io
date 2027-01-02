@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 01</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 01</span>
                 <time class="post-date" datetime="2026-04-11">11 April 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=quorum" data-tag="quorum">quorum</a> <a href="/homelab/?tag=corosync" data-tag="corosync">corosync</a> <a href="/homelab/?tag=nfs" data-tag="nfs">nfs</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -39,17 +37,23 @@
 <p dir="auto">Setting up the QDevice broke in two small, annoying ways before it worked:</p>
 <ol dir="auto">
 <li><strong>Corosync needed more than port 5403.</strong> The cluster formed, yet the QDevice refused to vote. <code class="notranslate">journalctl -u corosync-qdevice -n 50</code> showed packets dropping because my cross-VLAN firewall rule only allowed <code class="notranslate">5403</code> and missed Corosync ports <code class="notranslate">5404</code> and <code class="notranslate">5405</code>. Opening those in the UniFi policy brought it to 3/3 votes right away.</li>
-<li><strong>NFS mounts raced the network stack on boot.</strong> Every reboot left the Synology NFS export unmounted on Proxmox because systemd tried mounting it before the interface finished coming up. Adding <code class="notranslate">After=network-online.target</code> to the mount unit fixed it.</li>
+<li><strong>NFS mounts raced the network stack on boot.</strong> Every reboot left the Synology NFS export unmounted on Proxmox because systemd tried mounting it before the interface finished coming up. Adding a systemd drop-in waiting for <code class="notranslate">network-online.target</code> fixed it:</li>
 </ol>
+<div class="highlight highlight-source-ini" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> /etc/systemd/system/mnt-pve-Synology\\x2dNFS.mount.d/override.conf</span>
+<span class="pl-en">[Unit]</span>
+<span class="pl-k">After</span>=network-online.target
+<span class="pl-k">Wants</span>=network-online.target</pre></div>
 <p dir="auto">Running the QDevice on the Synology carried an obvious catch: if the NAS itself goes offline, the cluster loses both shared storage and its tiebreaker. Still, for a two-NUC start, getting real quorum behavior working forced me to understand witness nodes and failure modes right away instead of assuming "two servers" meant HA.</p>
-<p dir="auto">Next: <a href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-11</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
-                <div></div>
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-00-architecture-overview/">Homelab Architecture Overview (Start Here)</a>
+                </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">02 &middot; Segmenting the Home Network Into VLANs</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a>
                 </div>
                 </nav>
             </div>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Homelab Architecture Overview (Start Here) | Homelab | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
+                <span class="post-readtime">3 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=rhel" data-tag="rhel">rhel</a> <a href="/homelab/?tag=podman" data-tag="podman">podman</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Homelab Architecture Overview (Start Here)</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">This journal documents building, breaking, over-engineering, and simplifying a 3-node Proxmox HA homelab over eight months. If you only have three minutes, this page summarizes where the platform runs today, why it is shaped this way, and the tradeoffs I accepted.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-final-architecture.svg"><img src="/homelab/assets/docs/blogs/images/post-15-final-architecture.svg" alt="Current Homelab Architecture — 5-VM RHEL 10.3 Hybrid Split" style="max-width: 100%;"></a></p>
+<h2 dir="auto">Current 5-VM Hybrid Topology</h2>
+<p dir="auto">All five managed VMs run <strong>RHEL 10.3</strong> (<code class="notranslate">SELinux Enforcing</code>, <code class="notranslate">x86-64-v3</code>, RHSM registered) on three Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>) Proxmox hosts (<code class="notranslate">pve01</code>–<code class="notranslate">pve03</code>) forming a native 3-vote Corosync cluster on VLAN 99 (<code class="notranslate">192.168.99.0/24</code>):</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Host / Group</th>
+<th>Placement</th>
+<th>Role</th>
+<th>Key Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">infra-01</code> (VM <code class="notranslate">310</code>, <code class="notranslate">.40</code>)</td>
+<td>Proxmox HA on <code class="notranslate">Synology-NFS</code></td>
+<td>Core infrastructure appliance</td>
+<td>2 vCPU, 4 GiB RAM. Runs 6 Podman Quadlets (<code class="notranslate">caddy</code>, <code class="notranslate">prometheus</code>, <code class="notranslate">alertmanager</code>, <code class="notranslate">grafana</code>, <code class="notranslate">homepage</code>, <code class="notranslate">node-exporter</code>) in <code class="notranslate">332.6 MB</code> container RAM. Terminates Let's Encrypt Cloudflare DNS-01 wildcard TLS (<code class="notranslate">*.lab.ls0775.com</code>).</td>
+</tr>
+<tr>
+<td><code class="notranslate">k3s-server-01</code>–<code class="notranslate">03</code> (VMs <code class="notranslate">301</code>/<code class="notranslate">304</code>/<code class="notranslate">306</code>, <code class="notranslate">.21</code>–<code class="notranslate">.23</code>)</td>
+<td>1 VM per NUC, <code class="notranslate">local-lvm</code> NVMe</td>
+<td>Lean 3-node HA k3s <code class="notranslate">v1.37.3+k3s1</code></td>
+<td>4 vCPU, 8 GiB RAM each. Zero user operators, zero admission webhooks, zero user CRDs, zero PVCs, <code class="notranslate">15 MB</code> <code class="notranslate">etcd</code> snapshot, <code class="notranslate">9</code> total pods (<code class="notranslate">6</code> Running).</td>
+</tr>
+<tr>
+<td><code class="notranslate">admin-01</code> (VM <code class="notranslate">311</code>, <code class="notranslate">.41</code>)</td>
+<td><code class="notranslate">pve01</code> <code class="notranslate">local-lvm</code> NVMe</td>
+<td>Dedicated operator workstation (<code class="notranslate">ADR-026</code>)</td>
+<td>4 vCPU, 6 GiB RAM. GNOME desktop + SSH agent forwarding + RDP (<code class="notranslate">:3389</code>). Holds <code class="notranslate">tofu</code>, <code class="notranslate">ansible-core</code>, <code class="notranslate">kubectl</code>, <code class="notranslate">k9s</code>, <code class="notranslate">helm</code>, <code class="notranslate">az</code>, and <code class="notranslate">gh</code>. Zero Synology NFS dependency.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Off-cluster state lives outside the lab hardware: <strong>OpenTofu state</strong> is stored in Azure Blob Storage (<code class="notranslate">sthomelabtofu&lt;id&gt;</code> / <code class="notranslate">tofu-state</code> in <code class="notranslate">rg-homelab-&lt;id&gt;</code> with Entra ID auth and lease locking), and <strong>active secrets</strong> live in Azure Key Vault (<code class="notranslate">kv-homelab-&lt;id&gt;</code>).</p>
+<h2 dir="auto">Why Keep k3s at All?</h2>
+<p dir="auto">After stripping out Rancher, AWX, Argo CD, ESO, Garage, Loki, Prometheus, cert-manager, and MetalLB, the only remaining workload inside k3s is <code class="notranslate">hello-world</code> (2 replicas). A fair question from any platform lead is: <em>why run a 3-node HA Kubernetes cluster at all?</em></p>
+<p dir="auto">The answer is intentional: k3s stays as an <strong>always-ready, disposable HA Kubernetes testbed</strong> for practicing cluster upgrades, <code class="notranslate">etcd</code> snapshot restores, ingress routing, and workload experiments—without paying a ~20 GiB management-plane tax or risking circular dependencies. Because Caddy, Prometheus, Grafana, Alertmanager, and Homepage all run outside Kubernetes on <code class="notranslate">infra-01</code>, the cluster can be powered off, drained, or wiped from scratch while monitoring and HTTPS stay online.</p>
+<h2 dir="auto">Engineering Tradeoffs and Known Limits</h2>
+<p dir="auto">Every homelab draws a line between production rigor and practical maintenance cost. Here are the tradeoffs accepted in the current design:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Area</th>
+<th>Current Choice</th>
+<th>Accepted Risk / Open Follow-Up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage &amp; backups</td>
+<td>Synology DS920+ (<code class="notranslate">Synology-NFS</code> + nightly <code class="notranslate">vzdump</code> + 6h <code class="notranslate">etcd</code> snapshots)</td>
+<td>Single-home NAS SPOF for <code class="notranslate">infra-01</code>'s disk and local backups. Off-site copies currently cover OpenTofu state and Key Vault secrets only.</td>
+</tr>
+<tr>
+<td>Centralized logs</td>
+<td>Host <code class="notranslate">journalctl</code> and <code class="notranslate">kubectl logs</code></td>
+<td>Retired Loki/Promtail + 3-zone Garage to cut controller and storage overhead; acceptable for a 5-VM lab.</td>
+</tr>
+<tr>
+<td>Alerting</td>
+<td>Prometheus rules evaluated on <code class="notranslate">infra-01</code> → Alertmanager UI</td>
+<td>Alertmanager currently uses a <code class="notranslate">default-null</code> receiver; wiring external push/email delivery is an open follow-up.</td>
+</tr>
+<tr>
+<td>Edge → k3s TLS</td>
+<td>Caddy terminates HTTPS at <code class="notranslate">infra-01</code>, forwards plain HTTP to Traefik NodePort <code class="notranslate">:30854</code></td>
+<td>Accepted risk inside isolated VLAN 99 (<code class="notranslate">firewalld</code>-restricted); removes MetalLB and in-cluster cert-manager.</td>
+</tr>
+<tr>
+<td>Hardware &amp; CI</td>
+<td><code class="notranslate">pve03</code> CPU idles warmer (<code class="notranslate">~79°C</code> vs <code class="notranslate">58°C</code> on <code class="notranslate">pve01</code>/<code class="notranslate">02</code>); manual <code class="notranslate">tofu plan</code></td>
+<td>Physical cooling check on <code class="notranslate">pve03</code>, confirming scheduled backups/snapshots on rebuilt RHEL VMs, refreshing <code class="notranslate">k3s-cluster-token</code> in Key Vault, and adding PR-based OpenTofu CI remain open.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Quick Reading Guide</h2>
+<ul dir="auto">
+<li><strong>Foundations &amp; networking:</strong> <a href="/homelab/post-02-segmenting-the-home-network-into-vlans/">VLAN segmentation and default-deny firewalling</a> and <a href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">OpenTofu + Ansible provisioning</a>.</li>
+<li><strong>HA &amp; real failure recovery:</strong> <a href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a third NUC for native quorum</a> and <a href="/homelab/post-11-surviving-a-dead-ssd-and-replacing-minio/">surviving a dead NVMe + MinIO 401 cutover</a>.</li>
+<li><strong>The simplification arc:</strong> <a href="/homelab/post-13-pruning-bloat-and-breaking-circular-loops/">Pruning bloat &amp; breaking circular loops</a>, <a href="/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">moving core infra to RHEL 10.3 Podman Quadlets</a>, and <a href="/homelab/post-15-rhel10-k3s-admin-workstation-and-final-scorecard/">rebuilding k3s, adding <code class="notranslate">admin-01</code>, and the final scorecard</a>.</li>
+</ul>
+<p dir="auto">Side-lab notes on bare-metal RHEL and Red Hat OpenShift Local live separately at <a href="https://ls0775.github.io/openshiftlocal/" rel="nofollow">OpenShift Local</a>.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div></div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-01-starting-the-homelab-and-two-node-quorum/">Starting the Homelab and Fighting Two-Node Quorum</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

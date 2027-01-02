@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg02" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arr02g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#10b981"/>
+    </marker>
+    <marker id="arr02b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr02r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="520" rx="14" fill="url(#bg02)"/>
+  <rect x="1" y="1" width="918" height="518" rx="13" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="40" y="44" fill="#f8fafc" font-size="21" font-weight="700">Home Network Segmentation — VLANs &amp; Default-Deny Policy</text>
+  <text x="40" y="66" fill="#94a3b8" font-size="13">UniFi Cloud Gateway Fiber enforces explicit inter-VLAN allows; default policy drops cross-VLAN traffic</text>
+
+  <!-- Gateway -->
+  <rect x="280" y="88" width="360" height="62" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="460" y="114" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="700">UniFi Cloud Gateway Fiber (192.168.x.1)</text>
+  <text x="460" y="134" text-anchor="middle" fill="#cbd5e1" font-size="11">DHCP DNS · Local split-horizon overrides · Default-deny LAN IN</text>
+
+  <!-- Trunk line -->
+  <line x1="460" y1="150" x2="460" y2="176" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="176" x2="808" y2="176" stroke="#475569" stroke-width="2"/>
+
+  <!-- Connectors to 6 VLANs -->
+  <line x1="112" y1="176" x2="112" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="251" y1="176" x2="251" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="390" y1="176" x2="390" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="529" y1="176" x2="529" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="668" y1="176" x2="668" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="808" y1="176" x2="808" y2="198" stroke="#38bdf8" stroke-width="1.8"/>
+
+  <!-- VLAN 1 -->
+  <rect x="40" y="198" width="144" height="106" rx="9" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="112" y="220" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">VLAN 1 · Mgmt</text>
+  <text x="112" y="236" text-anchor="middle" fill="#94a3b8" font-size="10.5">192.168.10.0/24</text>
+  <text x="112" y="256" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Synology DS920+ (.11)</text>
+  <text x="112" y="272" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Home Assistant (.12)</text>
+  <text x="112" y="288" text-anchor="middle" fill="#94a3b8" font-size="9.5">Network gear</text>
+
+  <!-- VLAN 20 -->
+  <rect x="192" y="198" width="118" height="106" rx="9" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="251" y="220" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">VLAN 20</text>
+  <text x="251" y="236" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="600">Trusted</text>
+  <text x="251" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">192.168.20.0/24</text>
+  <text x="251" y="274" text-anchor="middle" fill="#e2e8f0" font-size="10">Personal PCs</text>
+  <text x="251" y="289" text-anchor="middle" fill="#e2e8f0" font-size="10">&amp; phones</text>
+
+  <!-- VLAN 30 -->
+  <rect x="331" y="198" width="118" height="106" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+  <text x="390" y="220" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">VLAN 30</text>
+  <text x="390" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Guest</text>
+  <text x="390" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">192.168.30.0/24</text>
+  <text x="390" y="274" text-anchor="middle" fill="#e2e8f0" font-size="10">Guests &amp; media</text>
+  <text x="390" y="289" text-anchor="middle" fill="#94a3b8" font-size="9.5">Isolated</text>
+
+  <!-- VLAN 40 -->
+  <rect x="470" y="198" width="118" height="106" rx="9" fill="#1e293b" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="529" y="220" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">VLAN 40</text>
+  <text x="529" y="236" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="600">IoT</text>
+  <text x="529" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">192.168.40.0/24</text>
+  <text x="529" y="274" text-anchor="middle" fill="#e2e8f0" font-size="10">Smart devices</text>
+  <text x="529" y="289" text-anchor="middle" fill="#fca5a5" font-size="9.5">Gateway blocked</text>
+
+  <!-- VLAN 50 -->
+  <rect x="609" y="198" width="118" height="106" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+  <text x="668" y="220" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">VLAN 50</text>
+  <text x="668" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">CCTV</text>
+  <text x="668" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">192.168.50.0/24</text>
+  <text x="668" y="274" text-anchor="middle" fill="#e2e8f0" font-size="10">Cameras</text>
+  <text x="668" y="289" text-anchor="middle" fill="#94a3b8" font-size="9.5">Isolated</text>
+
+  <!-- VLAN 99 -->
+  <rect x="736" y="198" width="144" height="106" rx="9" fill="#0c1f33" stroke="#38bdf8" stroke-width="2"/>
+  <text x="808" y="220" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">VLAN 99 · Lab</text>
+  <text x="808" y="236" text-anchor="middle" fill="#bae6fd" font-size="10.5">192.168.99.0/24</text>
+  <text x="808" y="256" text-anchor="middle" fill="#e2e8f0" font-size="10">Proxmox pve01–03</text>
+  <text x="808" y="272" text-anchor="middle" fill="#e2e8f0" font-size="10">k3s · infra-01</text>
+  <text x="808" y="288" text-anchor="middle" fill="#7dd3fc" font-size="9.5">admin-01</text>
+
+  <!-- Explicit Firewall Flow Rules -->
+  <rect x="40" y="328" width="420" height="162" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="60" y="352" fill="#f8fafc" font-size="13" font-weight="700">Explicit Firewall Rules (LAN IN)</text>
+
+  <line x1="60" y1="376" x2="96" y2="376" stroke="#10b981" stroke-width="2" marker-end="url(#arr02g)"/>
+  <text x="108" y="380" fill="#e2e8f0" font-size="11.5"><tspan fill="#6ee7b7" font-weight="700">ALLOW</tspan> Homelab (99) → Synology (.11) TCP 2049, 111, 4000–4002</text>
+
+  <line x1="60" y1="404" x2="96" y2="404" stroke="#10b981" stroke-width="2" marker-end="url(#arr02g)"/>
+  <text x="108" y="408" fill="#e2e8f0" font-size="11.5"><tspan fill="#6ee7b7" font-weight="700">ALLOW</tspan> Established / Related (Any → Any)</text>
+
+  <line x1="60" y1="432" x2="96" y2="432" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr02b)"/>
+  <text x="108" y="436" fill="#e2e8f0" font-size="11.5"><tspan fill="#7dd3fc" font-weight="700">ALLOW</tspan> Trusted (20) → Management (1)</text>
+
+  <line x1="60" y1="460" x2="96" y2="460" stroke="#ef4444" stroke-width="2" marker-end="url(#arr02r)"/>
+  <text x="108" y="464" fill="#e2e8f0" font-size="11.5"><tspan fill="#fca5a5" font-weight="700">DROP</tspan>  IoT (40) → Gateway IPs  ·  All other inter-VLAN traffic</text>
+
+  <!-- VLAN 99 Role-based IP map -->
+  <rect x="480" y="328" width="400" height="162" rx="10" fill="#0c1f33" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="500" y="352" fill="#7dd3fc" font-size="13" font-weight="700">VLAN 99 Role-Based IP Map (192.168.99.0/24)</text>
+
+  <rect x="500" y="366" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="510" y="384" fill="#e2e8f0" font-size="11"><tspan fill="#7dd3fc" font-weight="700">.1</tspan>      UniFi gateway</text>
+
+  <rect x="686" y="366" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="696" y="384" fill="#e2e8f0" font-size="11"><tspan fill="#6ee7b7" font-weight="700">.11–.19</tspan> Proxmox hosts</text>
+
+  <rect x="500" y="402" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="510" y="420" fill="#e2e8f0" font-size="11"><tspan fill="#7dd3fc" font-weight="700">.20–.29</tspan> k3s servers</text>
+
+  <rect x="686" y="402" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="696" y="420" fill="#e2e8f0" font-size="11"><tspan fill="#6ee7b7" font-weight="700">.40</tspan>     infra-01 (HA)</text>
+
+  <rect x="500" y="438" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="510" y="456" fill="#e2e8f0" font-size="11"><tspan fill="#fcd34d" font-weight="700">.41</tspan>     admin-01</text>
+
+  <rect x="686" y="438" width="174" height="28" rx="5" fill="#1e293b"/>
+  <text x="696" y="456" fill="#94a3b8" font-size="11">.200–.249 DHCP pool</text>
+
+  <text x="500" y="481" fill="#94a3b8" font-size="9.5">Historical note: .30–.39 held k3s workers and .100–.149 MetalLB VIPs prior to simplification.</text>
+</svg>

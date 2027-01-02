@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 03</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 03</span>
                 <time class="post-date" datetime="2026-04-29">29 April 2026</time>
-                <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a></div>
+                <span class="post-readtime">3 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -29,7 +27,41 @@
 <p dir="auto">Clicking through Proxmox's web UI takes five minutes per VM, so it is tempting when you only need four machines. I forced myself to write the VM layer in OpenTofu anyway, and then handed OS setup and cluster joins to Ansible so neither tool tried to do the other's job.</p>
 <h2 dir="auto">Separating VM creation from cluster setup</h2>
 <p dir="auto">I picked OpenTofu over Terraform after HashiCorp's BSL license shift, paired with the <code class="notranslate">bpg/proxmox</code> provider and a scoped <code class="notranslate">tofu@pve</code> API token whose secret stays in a gitignored <code class="notranslate">terraform.tfvars</code> file on my workstation.</p>
-<p dir="auto">To avoid mixing manual setup with code, I imported my first hand-built control-plane VM (<code class="notranslate">tofu import proxmox_virtual_environment_vm.k3s_server_01 pve01/301</code>), ran <code class="notranslate">tofu plan</code> to see what differed, and reconciled the HCL until OpenTofu matched reality. Running <code class="notranslate">tofu</code> strictly from my workstation (documented in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/013-iac-workstation-only.md">ADR-013</a>) kept the Proxmox token off the cluster itself. The glaring gap I accepted at this stage was leaving <code class="notranslate">terraform.tfstate</code> as a local workstation file backed up to the Synology NAS, knowing I would need a proper remote backend later.</p>
+<p dir="auto">To avoid mixing manual setup with code, I imported my first hand-built control-plane VM (<code class="notranslate">tofu import proxmox_virtual_environment_vm.k3s_server_01 pve01/301</code>), ran <code class="notranslate">tofu plan</code> to see what differed, and reconciled the HCL until OpenTofu matched reality. Running <code class="notranslate">tofu</code> strictly from my workstation (documented in <code class="notranslate">ADR-013</code>) kept the Proxmox token off the cluster itself. The glaring gap I accepted at this stage was leaving <code class="notranslate">terraform.tfstate</code> as a local workstation file backed up to the Synology NAS, knowing I would need a proper remote backend later.</p>
+<div class="highlight highlight-source-hcl" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> infra/main.tf (excerpt — later updated for RHEL 10.3 template)<span class="pl-c"></span></span>
+<span class="pl-en">resource</span> <span class="pl-smi">"proxmox_virtual_environment_vm"</span> <span class="pl-smi">"k3s_server_01"</span> {
+  <span class="pl-v"><span class="pl-smi">name</span>      <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>k3s-server-01<span class="pl-pds">"</span></span>
+  <span class="pl-v"><span class="pl-smi">node_name</span> <span class="pl-k">=</span> </span>var<span class="pl-k">.</span><span class="pl-smi">proxmox_node_name</span>
+  <span class="pl-v"><span class="pl-smi">vm_id</span>     <span class="pl-k">=</span> </span><span class="pl-c1">301</span>
+  <span class="pl-v"><span class="pl-smi">machine</span>   <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>q35<span class="pl-pds">"</span></span>
+  <span class="pl-v"><span class="pl-smi">on_boot</span>   <span class="pl-k">=</span> </span><span class="pl-c1">true</span>
+
+  <span class="pl-en">cpu</span> {
+    <span class="pl-v"><span class="pl-smi">cores</span> <span class="pl-k">=</span> </span><span class="pl-c1">4</span>
+    <span class="pl-v"><span class="pl-smi">type</span>  <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>x86-64-v3<span class="pl-pds">"</span></span>
+  }
+
+  <span class="pl-en">disk</span> {
+    <span class="pl-v"><span class="pl-smi">datastore_id</span> <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>local-lvm<span class="pl-pds">"</span></span>
+    <span class="pl-v"><span class="pl-smi">interface</span>    <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>scsi0<span class="pl-pds">"</span></span>
+    <span class="pl-v"><span class="pl-smi">size</span>         <span class="pl-k">=</span> </span><span class="pl-c1">32</span>
+    <span class="pl-v"><span class="pl-smi">iothread</span>     <span class="pl-k">=</span> </span><span class="pl-c1">true</span>
+    <span class="pl-v"><span class="pl-smi">file_format</span>  <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>raw<span class="pl-pds">"</span></span>
+    <span class="pl-v"><span class="pl-smi">discard</span>      <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>on<span class="pl-pds">"</span></span>
+    <span class="pl-v"><span class="pl-smi">ssd</span>          <span class="pl-k">=</span> </span><span class="pl-c1">true</span>
+  }
+
+  <span class="pl-en">agent</span> { <span class="pl-v"><span class="pl-smi">enabled</span> <span class="pl-k">=</span> </span><span class="pl-c1">true</span> }
+
+  <span class="pl-en">initialization</span> {
+    <span class="pl-en">ip_config</span> {
+      <span class="pl-en">ipv4</span> {
+        <span class="pl-v"><span class="pl-smi">address</span> <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>192.168.99.21/24<span class="pl-pds">"</span></span>
+        <span class="pl-v"><span class="pl-smi">gateway</span> <span class="pl-k">=</span> </span><span class="pl-s"><span class="pl-pds">"</span>192.168.99.1<span class="pl-pds">"</span></span>
+      }
+    }
+  }
+}</pre></div>
 <p dir="auto">On top of those VMs, I picked k3s in full KVM guests over <code class="notranslate">kubeadm</code> and over Proxmox LXC containers. Full VMs avoided running container runtimes inside unprivileged LXC containers, and k3s bundled Traefik, Flannel, and certificate rotation in one binary without <code class="notranslate">kubeadm</code> bootstrap ceremony.</p>
 <h2 dir="auto">Moving k3s onto embedded etcd</h2>
 <p dir="auto">A single k3s server uses SQLite by default. That works until <code class="notranslate">pve01</code> needs a reboot, so I initialized <code class="notranslate">k3s-server-01</code> with <code class="notranslate">--cluster-init</code> for embedded <code class="notranslate">etcd</code> and joined <code class="notranslate">k3s-server-02</code> plus two workers (<code class="notranslate">k3s-agent-01</code> and <code class="notranslate">k3s-agent-02</code>) via Ansible playbooks that read the join token dynamically from <code class="notranslate">k3s-server-01</code> and check existing roles before running.</p>
@@ -41,17 +73,16 @@
 <li><strong>Cloud-init chicken-and-egg with Ansible.</strong> Fresh Ubuntu VMs failed Ansible runs right after provisioning because neither my SSH authorized key nor <code class="notranslate">python3</code> was baked into the Proxmox cloud-init template yet. Adding both at the template layer made new VMs reachable immediately after <code class="notranslate">tofu apply</code>.</li>
 </ol>
 <p dir="auto">Keeping OpenTofu strictly responsible for Proxmox VM definitions (<code class="notranslate">infra/</code>) and Ansible responsible for what runs inside Ubuntu (<code class="notranslate">config/</code>) paid off the very first time I rebuilt a VM and only had to re-run one playbook with <code class="notranslate">--limit</code>.</p>
-<p dir="auto">Next: <a href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-04-29</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">02 &middot; Segmenting the Home Network Into VLANs</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-02-segmenting-the-home-network-into-vlans/">Segmenting the Home Network Into VLANs</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">04 &middot; GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
                 </div>
                 </nav>
             </div>

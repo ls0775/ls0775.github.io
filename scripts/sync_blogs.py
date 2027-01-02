@@ -63,6 +63,7 @@ class BlogSeries:
     supplemental_posts: tuple[dict[str, Any], ...] = ()
     required: bool = True
     reading_order: bool = False
+    is_private_repo: bool = False
     post_redirects: tuple[tuple[str, str], ...] = ()
 
 
@@ -102,7 +103,10 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         post_title_suffix="Homelab | ls0775",
         heading="Homelab",
         intro_html=(
-            "Notes from building and operating my homelab. "
+            "Build journal and operational post-mortems from running a 3-node Proxmox HA "
+            "homelab—from two-node quorum and overbuilt Kubernetes operators down to a lean "
+            "5-VM RHEL 10.3 hybrid platform (Podman Quadlets + 3-node k3s). "
+            "Start with the architecture overview, then follow the milestones in order. "
             'Side-lab notes live at <a href="/openshiftlocal/">OpenShift Local</a>.'
         ),
         index_back_href="/",
@@ -113,6 +117,16 @@ SERIES_CONFIGS: tuple[BlogSeries, ...] = (
         fallback_token_envs=("GH_TOKEN", "GITHUB_TOKEN"),
         supplemental_posts=HOMELAB_SUPPLEMENTAL_POSTS,
         required=True,
+        reading_order=True,
+        is_private_repo=True,
+        post_redirects=(
+            ("post-13-homelab-management-resource-optimization", "post-13-pruning-bloat-and-breaking-circular-loops"),
+            ("post-14-phase-1-pruning-cluster-for-cluster-bloat", "post-13-pruning-bloat-and-breaking-circular-loops"),
+            ("post-15-phase-2-breaking-circular-log-secret-gitops-loops", "post-13-pruning-bloat-and-breaking-circular-loops"),
+            ("post-16-phase-3-rhel10-infra-vm-and-podman-quadlets", "post-14-moving-core-infra-to-rhel10-podman-quadlets"),
+            ("post-17-phase-4-decommissioning-in-cluster-infra", "post-14-moving-core-infra-to-rhel10-podman-quadlets"),
+            ("post-18-phase-5-three-node-rhel10-k3s-and-final-scorecard", "post-15-rhel10-k3s-admin-workstation-and-final-scorecard"),
+        ),
     ),
     BlogSeries(
         slug_id="openshiftlocal",
@@ -453,9 +467,18 @@ def _extract_tags(markdown: str) -> tuple[str, ...]:
     return tuple(tags)
 
 
+PRIVATE_REPO_LINK_RE = re.compile(
+    r"https?://github\.com/ls0775/(?:homelab|OpenShiftLocal)\b", re.IGNORECASE
+)
+LEADING_HTML_COMMENT_RE = re.compile(r"^(?:\s*<!--.*?-->\s*)+", re.DOTALL)
+
+
 def _prepare_markdown(markdown: str, series: BlogSeries) -> str:
+    # Strip any leading HTML comments (e.g., commit history scaffolds) before heading removal.
+    cleaned = LEADING_HTML_COMMENT_RE.sub("", markdown)
+
     # Drop the first top-level heading and metadata tags line to avoid duplicating the header.
-    lines = markdown.splitlines()
+    lines = cleaned.splitlines()
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
     prepared = "\n".join(lines).lstrip()
@@ -463,6 +486,20 @@ def _prepare_markdown(markdown: str, series: BlogSeries) -> str:
 
     # Rewrite in-series post links to published blog URLs.
     prepared = POST_LINK_RE.sub(rf"({series.url_prefix}/\1/)", prepared)
+
+    if series.is_private_repo:
+        for match in REL_DOC_LINK_RE.finditer(prepared):
+            rel_target = match.group(1)
+            if Path(rel_target).suffix.lower() not in IMAGE_SUFFIXES:
+                raise RuntimeError(
+                    f"Private repo series {series.slug_id!r} contains relative non-image link: {rel_target}"
+                )
+        priv_match = PRIVATE_REPO_LINK_RE.search(prepared)
+        if priv_match:
+            raise RuntimeError(
+                f"Private repo series {series.slug_id!r} contains link to private GitHub repo: {priv_match.group(0)}"
+            )
+        return prepared
 
     # Rewrite relative repository links (e.g. ../adr/001-foo.md) to GitHub blob URLs.
     def _replace_rel_doc(match: re.Match[str]) -> str:

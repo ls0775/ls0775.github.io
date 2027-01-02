@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Rebuilding 3-Node RHEL 10.3 k3s, Adding admin-01, and the Final Scorecard | Homelab | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
+                <span class="post-readtime">5 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=rhel" data-tag="rhel">rhel</a> <a href="/homelab/?tag=opentofu" data-tag="opentofu">opentofu</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Rebuilding 3-Node RHEL 10.3 k3s, Adding admin-01, and the Final Scorecard</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">With core infrastructure safely running on <code class="notranslate">infra-01</code>, the final step standardized the entire homelab on RHEL 10.3 (<code class="notranslate">SELinux Enforcing</code>, <code class="notranslate">x86-64-v3</code>, RHSM registered): destroying the three legacy Ubuntu worker agents, rebuilding the three control-plane nodes as a lean 3-node HA k3s cluster, and adding a dedicated RHEL 10.3 operator workstation (<code class="notranslate">admin-01</code>).</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-final-architecture.svg"><img src="/homelab/assets/docs/blogs/images/post-15-final-architecture.svg" alt="Current Homelab Architecture — 5-VM RHEL 10.3 Hybrid Split" style="max-width: 100%;"></a></p>
+<h2 dir="auto">The zero-k3s survival test</h2>
+<p dir="auto">Right after powering down and destroying the legacy Ubuntu VMs—and <em>before</em> bringing up the first RHEL 10.3 k3s server—I verified every core service on <code class="notranslate">infra-01</code> with the entire Kubernetes cluster completely offline:</p>
+<ul dir="auto">
+<li><code class="notranslate">https://homepage.lab.ls0775.com</code> → HTTP <code class="notranslate">200</code> (TLS verify <code class="notranslate">0</code>)</li>
+<li><code class="notranslate">https://grafana.lab.ls0775.com</code> → HTTP <code class="notranslate">302</code> (TLS verify <code class="notranslate">0</code>)</li>
+<li><code class="notranslate">https://prometheus.lab.ls0775.com</code> → HTTP <code class="notranslate">302</code> (<code class="notranslate">6/6</code> targets up)</li>
+<li><code class="notranslate">https://alertmanager.lab.ls0775.com</code> → HTTP <code class="notranslate">200</code> (TLS verify <code class="notranslate">0</code>)</li>
+</ul>
+<p dir="auto">That proved the whole point of the hybrid split: monitoring, dashboards, and valid wildcard TLS no longer go down when Kubernetes does.</p>
+<h2 dir="auto">Rebuilding k3s on RHEL 10.3 (and three real lessons)</h2>
+<p dir="auto">Each Proxmox NUC now runs one k3s server VM (<code class="notranslate">k3s-server-01</code>–<code class="notranslate">03</code>, 4 vCPU, <code class="notranslate">8 GiB</code> RAM, <code class="notranslate">32 GiB</code> <code class="notranslate">local-lvm</code> NVMe) with <code class="notranslate">SELinux Enforcing</code>, <code class="notranslate">k3s-selinux</code>, <code class="notranslate">firewalld</code>, and Traefik's HTTP NodePort pinned declaratively to <code class="notranslate">30854</code>. Here is the core registration and <code class="notranslate">firewalld</code> section from <code class="notranslate">config/playbooks/k3s-rhel10.yaml</code>:</p>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate">- <span class="pl-ent">name</span>: <span class="pl-s">Register RHEL host with Red Hat CDN using activation key</span>
+  <span class="pl-ent">ansible.builtin.command</span>:
+    <span class="pl-ent">argv</span>:
+      - <span class="pl-s">subscription-manager</span>
+      - <span class="pl-s">register</span>
+      - <span class="pl-s"><span class="pl-pds">"</span>--org={{ rhel_org_id }}<span class="pl-pds">"</span></span>
+      - <span class="pl-s"><span class="pl-pds">"</span>--activationkey={{ rhel_activation_key }}<span class="pl-pds">"</span></span>
+      - <span class="pl-s"><span class="pl-pds">"</span>--force<span class="pl-pds">"</span></span>
+  <span class="pl-ent">when</span>:
+    - <span class="pl-s">rhsm_status.rc != 0</span>
+    - <span class="pl-s">rhel_org_id | length &gt; 0</span>
+    - <span class="pl-s">rhel_activation_key | length &gt; 0</span>
+  <span class="pl-ent">no_log</span>: <span class="pl-c1">true</span>
+  <span class="pl-ent">changed_when</span>: <span class="pl-c1">true</span>
+
+- <span class="pl-ent">name</span>: <span class="pl-s">Open k3s ports in firewalld</span>
+  <span class="pl-ent">ansible.builtin.command</span>:
+    <span class="pl-ent">argv</span>: <span class="pl-s">[firewall-cmd, --permanent, "--add-port={{ item }}"]</span>
+  <span class="pl-ent">register</span>: <span class="pl-s">fw_ports</span>
+  <span class="pl-ent">changed_when</span>: <span class="pl-s"><span class="pl-pds">"</span>'ALREADY_ENABLED' not in fw_ports.stderr<span class="pl-pds">"</span></span>
+  <span class="pl-ent">loop</span>:
+    - <span class="pl-s">6443/tcp       </span><span class="pl-c"><span class="pl-c">#</span> Kubernetes API</span>
+    - <span class="pl-s">2379-2380/tcp  </span><span class="pl-c"><span class="pl-c">#</span> embedded etcd</span>
+    - <span class="pl-s">8472/udp       </span><span class="pl-c"><span class="pl-c">#</span> Flannel VXLAN</span>
+    - <span class="pl-s">10250/tcp      </span><span class="pl-c"><span class="pl-c">#</span> kubelet</span>
+    - <span class="pl-s">30854/tcp      </span><span class="pl-c"><span class="pl-c">#</span> Traefik HTTP NodePort (fronted by Caddy)</span></pre></div>
+<p dir="auto">Standing up the three RHEL 10.3 control-plane nodes surfaced three sharp operational lessons:</p>
+<ol dir="auto">
+<li><strong>Proxmox cross-node <code class="notranslate">local-lvm</code> clone restriction:</strong> OpenTofu cloned template <code class="notranslate">9010</code> onto <code class="notranslate">pve01</code> (<code class="notranslate">k3s-server-01</code>) cleanly, but Proxmox refuses to clone directly from shared <code class="notranslate">Synology-NFS</code> to non-shared <code class="notranslate">local-lvm</code> on <code class="notranslate">pve02</code> and <code class="notranslate">pve03</code>. Importing <code class="notranslate">base-9010-disk-0.qcow2</code> onto <code class="notranslate">pve02</code> (<code class="notranslate">304</code>) and <code class="notranslate">pve03</code> (<code class="notranslate">306</code>) via <code class="notranslate">qm</code>, removing the clone blocks from <code class="notranslate">infra/main.tf</code>, and running <code class="notranslate">tofu import</code> left OpenTofu reporting zero drift.</li>
+<li><strong>Stale CA-bound join token in Key Vault:</strong> <code class="notranslate">k3s-server-02</code> initially failed to join with <code class="notranslate">x509: certificate signed by unknown authority</code> because <code class="notranslate">k3s-cluster-token</code> in <code class="notranslate">kv-homelab-&lt;id&gt;</code> still carried the old Ubuntu cluster's CA hash (<code class="notranslate">K10&lt;old&gt;::server:...</code>). Updating the playbook to slurp the live <code class="notranslate">node-token</code> from <code class="notranslate">k3s-server-01</code> unblocked joins immediately.</li>
+<li><strong><code class="notranslate">kernel-modules-extra</code> version mismatch (<code class="notranslate">br_netfilter</code>):</strong> Installing <code class="notranslate">kernel-modules-extra</code> pulled modules for kernel <code class="notranslate">6.12.0-264.28.1.el10_3</code>, while the fresh cloud image had booted <code class="notranslate">6.12.0-264.14.1.el10_3</code>. Without <code class="notranslate">br_netfilter</code>, pods timed out reaching <code class="notranslate">10.43.0.1:443</code>. A rolling reboot (<code class="notranslate">03 → 02 → 01</code>) into the newer kernel loaded <code class="notranslate">br_netfilter</code> and brought Traefik up cleanly on <code class="notranslate">:30854</code>.</li>
+</ol>
+<h2 dir="auto">Adding <code class="notranslate">admin-01</code>: device-independent operations</h2>
+<p dir="auto">Originally, all OpenTofu, Ansible, <code class="notranslate">kubectl</code>, and Azure CLI commands ran from one Windows 11 laptop under WSL2 (<code class="notranslate">ADR-013</code>). Switching machines meant rebuilding toolchains and syncing kubeconfigs, while installing CLI tools on <code class="notranslate">infra-01</code> would pollute a clean container appliance and break self-management during reboots.</p>
+<p dir="auto">Following <code class="notranslate">ADR-026</code>, I deployed <strong><code class="notranslate">admin-01</code></strong> (VM <code class="notranslate">311</code>, <code class="notranslate">192.168.99.41</code>, RHEL 10.3 GNOME Workstation, 4 vCPU, <code class="notranslate">6 GiB</code> RAM, <code class="notranslate">48 GiB</code> <code class="notranslate">local-lvm</code> NVMe on <code class="notranslate">pve01</code>). Key properties:</p>
+<ul dir="auto">
+<li><strong>Zero Synology NFS dependency:</strong> Stored on local NVMe so <code class="notranslate">admin-01</code> stays usable during NAS or <code class="notranslate">infra-01</code> outages.</li>
+<li><strong>Accessible from any device:</strong> SSH agent forwarding (private keys stay on the client laptop) or Windows Remote Desktop (<code class="notranslate">:3389</code>), plus a declarative Ansible-managed toolchain (<code class="notranslate">tofu</code>, <code class="notranslate">ansible-core</code>, <code class="notranslate">kubectl</code>, <code class="notranslate">k9s</code>, <code class="notranslate">helm</code>, <code class="notranslate">az</code>, <code class="notranslate">gh</code>, <code class="notranslate">mise</code>).</li>
+<li><strong>Managed hosts stay clean:</strong> <code class="notranslate">pve01</code>–<code class="notranslate">pve03</code>, <code class="notranslate">infra-01</code>, and <code class="notranslate">k3s-server-01</code>–<code class="notranslate">03</code> still hold zero repo clones or IaC credentials.</li>
+</ul>
+<h2 dir="auto">Final scorecard (Before → After)</h2>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-final-scorecard.svg"><img src="/homelab/assets/docs/blogs/images/post-15-final-scorecard.svg" alt="Simplification Scorecard — Before (Ubuntu) to After (RHEL 10.3)" style="max-width: 100%;"></a></p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Metric</th>
+<th align="right">Before (Ubuntu)</th>
+<th align="right">After (RHEL 10.3)</th>
+<th align="right">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fleet</td>
+<td align="right">6 Ubuntu k3s VMs</td>
+<td align="right">3 k3s + <code class="notranslate">infra-01</code> + <code class="notranslate">admin-01</code> (5 VMs)</td>
+<td align="right"><code class="notranslate">-1 VM</code> total, <code class="notranslate">-3</code> k3s nodes</td>
+</tr>
+<tr>
+<td>Admission webhooks</td>
+<td align="right">83</td>
+<td align="right">0</td>
+<td align="right"><code class="notranslate">-100%</code></td>
+</tr>
+<tr>
+<td>PVCs bound</td>
+<td align="right">12</td>
+<td align="right">0</td>
+<td align="right"><code class="notranslate">-100%</code></td>
+</tr>
+<tr>
+<td>Cluster pods</td>
+<td align="right">86</td>
+<td align="right">9 total / 6 Running</td>
+<td align="right"><code class="notranslate">-89.5%</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">etcd</code> snapshot size</td>
+<td align="right">132 MB</td>
+<td align="right">15 MB</td>
+<td align="right"><code class="notranslate">-88.6%</code></td>
+</tr>
+<tr>
+<td>Namespaces</td>
+<td align="right">30</td>
+<td align="right">4</td>
+<td align="right"><code class="notranslate">-86.7%</code></td>
+</tr>
+<tr>
+<td>Live k3s RAM</td>
+<td align="right">22.52 GiB</td>
+<td align="right">3.64 GiB</td>
+<td align="right"><code class="notranslate">-83.8%</code></td>
+</tr>
+<tr>
+<td>Helm releases</td>
+<td align="right">18</td>
+<td align="right">3 (k3s core only)</td>
+<td align="right"><code class="notranslate">-83.3%</code></td>
+</tr>
+<tr>
+<td>CRDs installed</td>
+<td align="right">198</td>
+<td align="right">39 (0 user CRDs)</td>
+<td align="right"><code class="notranslate">-80.3%</code></td>
+</tr>
+<tr>
+<td>Peak k3s node memory</td>
+<td align="right">60%</td>
+<td align="right">17%</td>
+<td align="right"><code class="notranslate">-43 pp</code></td>
+</tr>
+<tr>
+<td>Host RAM / temp (<code class="notranslate">pve01</code>)</td>
+<td align="right">20 GiB / <code class="notranslate">72°C</code></td>
+<td align="right">9.6 GiB / <code class="notranslate">58°C</code> (pre-<code class="notranslate">admin-01</code>)</td>
+<td align="right"><code class="notranslate">-10.4 GiB / -14°C</code></td>
+</tr>
+<tr>
+<td>Host RAM / temp (<code class="notranslate">pve02</code>)</td>
+<td align="right">20 GiB / <code class="notranslate">71°C</code></td>
+<td align="right">4.8 GiB / <code class="notranslate">58°C</code></td>
+<td align="right"><code class="notranslate">-15.2 GiB / -13°C</code></td>
+</tr>
+<tr>
+<td>Host RAM / temp (<code class="notranslate">pve03</code>)</td>
+<td align="right">10 GiB / <code class="notranslate">81°C</code></td>
+<td align="right">4.3 GiB / <code class="notranslate">79°C</code></td>
+<td align="right"><code class="notranslate">-5.7 GiB / -2°C</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><code class="notranslate">infra-01</code> serves all six core services via Podman Quadlets in <code class="notranslate">332.6 MB</code> of container RAM, and <code class="notranslate">hello.lab.ls0775.com</code> routes through Caddy to Traefik NodePort <code class="notranslate">:30854</code> across all three k3s servers with valid Let's Encrypt wildcard TLS.</p>
+<h2 dir="auto">Honest risk posture and open follow-ups</h2>
+<p dir="auto">The rebuild finished cleanly, though several operational items remain intentionally open rather than swept under the rug:</p>
+<ul dir="auto">
+<li><strong>Remaining single point of failure:</strong> Synology DS920+ holds <code class="notranslate">infra-01</code>'s shared HA disk, 6-hourly <code class="notranslate">etcd</code> snapshots, and nightly <code class="notranslate">vzdump</code> backups in one home. Only OpenTofu state and Key Vault secrets live off-site in Azure.</li>
+<li><strong>Thermal inspection on <code class="notranslate">pve03</code>:</strong> CPU still idles around <code class="notranslate">79°C</code> (vs <code class="notranslate">58°C</code> on <code class="notranslate">pve01</code>/<code class="notranslate">pve02</code>); it needs a physical dust and thermal-paste check.</li>
+<li><strong>Post-rebuild backup verification:</strong> Immediately after the rebuild, <code class="notranslate">k3s-server-02</code>/<code class="notranslate">03</code> had not yet hit their first scheduled 6-hour <code class="notranslate">etcd</code> snapshot and the new RHEL VMs had not yet run their first nightly <code class="notranslate">vzdump</code>. Re-running the health report after those windows confirms full green status.</li>
+<li><strong>Key Vault &amp; alerting follow-ups:</strong> Refresh the stale <code class="notranslate">k3s-cluster-token</code> stored in <code class="notranslate">kv-homelab-&lt;id&gt;</code> from the new <code class="notranslate">k3s-server-01</code> node token, and wire an external Alertmanager receiver to replace <code class="notranslate">default-null</code>.</li>
+<li><strong>CI automation:</strong> Add pull-request <code class="notranslate">tofu plan</code> validation and required status checks so infrastructure drift is caught before merge.</li>
+</ul>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

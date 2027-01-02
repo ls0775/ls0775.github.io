@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 04</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 04</span>
                 <time class="post-date" datetime="2026-05-06">6 May 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=traefik" data-tag="traefik">traefik</a> <a href="/homelab/?tag=metallb" data-tag="metallb">metallb</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=networking" data-tag="networking">networking</a> <a href="/homelab/?tag=security" data-tag="security">security</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -41,18 +39,25 @@
 </ul>
 <p dir="auto">I tested the path with a tiny <code class="notranslate">hello-world</code> pod and a <a href="https://gethomepage.dev" rel="nofollow">Homepage</a> dashboard before touching anything critical. Once <code class="notranslate">*.lab.ls0775.com</code> resolved over HTTPS, deploying a new service meant adding one Ingress manifest in Git without touching DNS or issuing another cert.</p>
 <h2 dir="auto">The CLI gRPC hang that only affected the terminal</h2>
-<p dir="auto">Everything looked green in Chrome (<code class="notranslate">https://argocd.lab.ls0775.com</code>), yet running <code class="notranslate">argocd login</code> from my terminal hung endlessly. Because Argo CD's CLI speaks gRPC over HTTP/2 while the browser uses standard HTTPS, Traefik needed explicit <code class="notranslate">h2c</code> backend transport (<code class="notranslate">traefik.ingress.kubernetes.io/service.servertransport</code>) before HTTP/2 traffic passed cleanly to <code class="notranslate">argocd-server</code>. Testing only in a browser would have left that broken for weeks.</p>
-<p dir="auto">Next: <a href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a></p>
+<p dir="auto">Everything looked green in Chrome (<code class="notranslate">https://argocd.lab.ls0775.com</code>), yet running <code class="notranslate">argocd login</code> from my terminal hung endlessly. Because Argo CD's CLI speaks gRPC over HTTP/2 while the browser uses standard HTTPS, Traefik needed explicit <code class="notranslate">h2c</code> backend transport before HTTP/2 traffic passed cleanly to <code class="notranslate">argocd-server</code>. Testing only in a browser would have left that broken for weeks.</p>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> Argo CD Service + ServersTransport for Traefik HTTP/2 (h2c) gRPC traffic</span>
+<span class="pl-ent">apiVersion</span>: <span class="pl-c1">v1</span>
+<span class="pl-ent">kind</span>: <span class="pl-s">Service</span>
+<span class="pl-ent">metadata</span>:
+  <span class="pl-ent">name</span>: <span class="pl-s">argocd-server-grpc</span>
+  <span class="pl-ent">annotations</span>:
+    <span class="pl-ent">traefik.ingress.kubernetes.io/service.serverstransport</span>: <span class="pl-s">argocd-h2c@kubernetescrd</span>
+    <span class="pl-ent">traefik.ingress.kubernetes.io/service.serversscheme</span>: <span class="pl-s">h2c</span></pre></div>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-06</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">03 &middot; Provisioning k3s With OpenTofu and Ansible</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-03-provisioning-k3s-with-opentofu-and-ansible/">Provisioning k3s With OpenTofu and Ansible</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">05 &middot; Catching Configuration Drift and Codifying My Workstation</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a>
                 </div>
                 </nav>
             </div>

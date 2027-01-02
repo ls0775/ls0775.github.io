@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 05</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 05</span>
                 <time class="post-date" datetime="2026-05-23">23 May 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=drift" data-tag="drift">drift</a> <a href="/homelab/?tag=workstation" data-tag="workstation">workstation</a> <a href="/homelab/?tag=wsl" data-tag="wsl">wsl</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=security" data-tag="security">security</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -35,21 +33,35 @@
 <li><strong>Unnamed manual cron jobs:</strong> An <code class="notranslate">etcd</code> rsync cron job had been created by hand without an Ansible <code class="notranslate">#Ansible: &lt;name&gt;</code> marker, meaning re-running the playbook would have silently added a duplicate job.</li>
 </ul>
 <p dir="auto">I also split the flat Ansible inventory into nested groups (<code class="notranslate">k3s_control_plane</code> vs <code class="notranslate">k3s_qdevice</code>, and <code class="notranslate">proxmox_nodes</code> vs <code class="notranslate">proxmox_qdevice</code>) so metrics and server-only tasks never ran against the Synology quorum VM, added <code class="notranslate">validate: /usr/sbin/visudo -cf %s</code> on sudoers writes, and moved server-side <code class="notranslate">helm</code> installation into the playbook until <code class="notranslate">--check</code> returned <code class="notranslate">changed=0</code> across both servers.</p>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate">- <span class="pl-ent">name</span>: <span class="pl-s">Seed initial k3s config without clobbering later metrics edits</span>
+  <span class="pl-ent">ansible.builtin.copy</span>:
+    <span class="pl-ent">src</span>: <span class="pl-s">files/k3s-config.yaml</span>
+    <span class="pl-ent">dest</span>: <span class="pl-s">/etc/rancher/k3s/config.yaml</span>
+    <span class="pl-ent">owner</span>: <span class="pl-s">root</span>
+    <span class="pl-ent">group</span>: <span class="pl-s">root</span>
+    <span class="pl-ent">mode</span>: <span class="pl-s"><span class="pl-pds">"</span>0644<span class="pl-pds">"</span></span>
+    <span class="pl-ent">force</span>: <span class="pl-c1">false</span>
+
+- <span class="pl-ent">name</span>: <span class="pl-s">Configure passwordless sudo for Ansible maintenance</span>
+  <span class="pl-ent">ansible.builtin.copy</span>:
+    <span class="pl-ent">content</span>: <span class="pl-s"><span class="pl-pds">"</span>ls0775 ALL=(ALL) NOPASSWD:ALL<span class="pl-cce">\n</span><span class="pl-pds">"</span></span>
+    <span class="pl-ent">dest</span>: <span class="pl-s">/etc/sudoers.d/ansible</span>
+    <span class="pl-ent">mode</span>: <span class="pl-s"><span class="pl-pds">"</span>0440<span class="pl-pds">"</span></span>
+    <span class="pl-ent">validate</span>: <span class="pl-s">/usr/sbin/visudo -cf %s</span></pre></div>
 <h2 dir="auto">Codifying the operator workstation too</h2>
 <p dir="auto">Right after fixing the servers, I migrated my main workstation from Fedora to Ubuntu 24.04 on WSL2. Moving laptops forced me to realize that while every server lived in code, my workstation tools (<code class="notranslate">kubectl</code>, <code class="notranslate">helm</code>, <code class="notranslate">tofu</code>, <code class="notranslate">k9s</code>, <code class="notranslate">gh</code>, <code class="notranslate">gitleaks</code>, <code class="notranslate">ansible</code>) had all been installed ad hoc.</p>
 <p dir="auto">I added a <code class="notranslate">control_node</code> group (<code class="notranslate">ansible_connection: local</code>) and <code class="notranslate">playbooks/control-node.yaml</code>, pinning <code class="notranslate">kubectl</code> (<code class="notranslate">v1.34</code> from <code class="notranslate">pkgs.k8s.io</code> to match k3s) and checking <code class="notranslate">k9s</code> binary versions idempotently. The only manual state I copied over from Fedora was my <code class="notranslate">ls0775</code> x509 client certificate and kubeconfig under <code class="notranslate">~/.kube/certs/</code>.</p>
 <p dir="auto">Running that local playbook under WSL2 hit one unexpected quirk: <code class="notranslate">become: true</code> with <code class="notranslate">--ask-become-pass</code> timed out because Ansible's sudo PTY handshake clashes with WSL2's terminal layer on <code class="notranslate">localhost</code>. Running the local playbook directly under <code class="notranslate">sudo</code> skipped the PTY prompt altogether and brought the new WSL workstation cleanly to <code class="notranslate">changed=0</code>.</p>
-<p dir="auto">Next: <a href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-23</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">04 &middot; GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-04-gitops-ingress-and-wildcard-tls/">GitOps, Wildcard TLS, and Bare-Metal Ingress</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">06 &middot; Making Monitoring and Logs Survive Restarts</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-06-making-monitoring-and-logs-survive-restarts/">Making Monitoring and Logs Survive Restarts</a>
                 </div>
                 </nav>
             </div>

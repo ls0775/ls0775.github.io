@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg09" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="440" rx="14" fill="url(#bg09)"/>
+  <rect x="1" y="1" width="918" height="438" rx="13" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="40" y="44" fill="#f8fafc" font-size="21" font-weight="700">Quorum Evolution — QDevice Witness → Native 3-Node Physical HA</text>
+  <text x="40" y="66" fill="#94a3b8" font-size="13">Removing the cross-VLAN Synology tiebreaker eliminates the NAS as a consensus single point of failure</text>
+
+  <!-- LEFT: BEFORE -->
+  <rect x="40" y="92" width="400" height="314" rx="12" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="58" y="106" width="180" height="24" rx="6" fill="#78350f"/>
+  <text x="148" y="122" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">BEFORE · 2 NUCs + WITNESS</text>
+
+  <rect x="58" y="148" width="174" height="86" rx="8" fill="#1e293b" stroke="#64748b"/>
+  <text x="145" y="172" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">pve01 (.99.11)</text>
+  <text x="145" y="191" text-anchor="middle" fill="#94a3b8" font-size="10.5">1 Corosync vote</text>
+  <text x="145" y="209" text-anchor="middle" fill="#cbd5e1" font-size="10">k3s-server-01 + agent-01</text>
+
+  <rect x="248" y="148" width="174" height="86" rx="8" fill="#1e293b" stroke="#64748b"/>
+  <text x="335" y="172" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">pve02 (.99.12)</text>
+  <text x="335" y="191" text-anchor="middle" fill="#94a3b8" font-size="10.5">1 Corosync vote</text>
+  <text x="335" y="209" text-anchor="middle" fill="#cbd5e1" font-size="10">k3s-server-02 + agent-02</text>
+
+  <!-- Cross-VLAN divider -->
+  <line x1="58" y1="254" x2="422" y2="254" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="240" y="249" text-anchor="middle" fill="#fcd34d" font-size="9.5">Cross-VLAN Corosync (TCP 5403–5405)</text>
+
+  <rect x="58" y="270" width="364" height="72" rx="8" fill="#292524" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="240" y="294" text-anchor="middle" fill="#fca5a5" font-size="12.5" font-weight="700">Synology DS920+ (VLAN 1 · .10.11)</text>
+  <text x="240" y="313" text-anchor="middle" fill="#d6d3d1" font-size="10.5">QDevice VM (.10.13) + tainted k3s-server-03 (.10.23)</text>
+  <text x="240" y="329" text-anchor="middle" fill="#fca5a5" font-size="10">⚠ NAS outage = lost storage + lost quorum</text>
+
+  <text x="240" y="376" text-anchor="middle" fill="#d6d3d1" font-size="11">3rd vote lived inside Management VLAN 1</text>
+  <text x="240" y="393" text-anchor="middle" fill="#94a3b8" font-size="10">Extra firewall rules &amp; asymmetric etcd recovery</text>
+
+  <!-- Arrow between -->
+  <line x1="444" y1="248" x2="474" y2="248" stroke="#10b981" stroke-width="2.5"/>
+  <polygon points="470,241 482,248 470,255" fill="#10b981"/>
+
+  <!-- RIGHT: AFTER -->
+  <rect x="482" y="92" width="398" height="314" rx="12" fill="#0f2922" stroke="#10b981" stroke-width="2"/>
+  <rect x="500" y="106" width="218" height="24" rx="6" fill="#064e3b"/>
+  <text x="609" y="122" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">AFTER · 3 PHYSICAL NUCs (VLAN 99)</text>
+
+  <rect x="500" y="148" width="114" height="114" rx="8" fill="#1e293b" stroke="#10b981"/>
+  <text x="557" y="172" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">pve01</text>
+  <text x="557" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">.99.11 · 24G</text>
+  <text x="557" y="208" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="600">Vote 1 / 3</text>
+  <text x="557" y="226" text-anchor="middle" fill="#cbd5e1" font-size="9.5">k3s-server-01</text>
+  <text x="557" y="242" text-anchor="middle" fill="#7dd3fc" font-size="9.5">etcd member 1</text>
+
+  <rect x="624" y="148" width="114" height="114" rx="8" fill="#1e293b" stroke="#10b981"/>
+  <text x="681" y="172" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">pve02</text>
+  <text x="681" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">.99.12 · 24G</text>
+  <text x="681" y="208" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="600">Vote 2 / 3</text>
+  <text x="681" y="226" text-anchor="middle" fill="#cbd5e1" font-size="9.5">k3s-server-02</text>
+  <text x="681" y="242" text-anchor="middle" fill="#7dd3fc" font-size="9.5">etcd member 2</text>
+
+  <rect x="748" y="148" width="114" height="114" rx="8" fill="#1e293b" stroke="#10b981"/>
+  <text x="805" y="172" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">pve03</text>
+  <text x="805" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">.99.13 · 16G</text>
+  <text x="805" y="208" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="600">Vote 3 / 3</text>
+  <text x="805" y="226" text-anchor="middle" fill="#cbd5e1" font-size="9.5">k3s-server-03</text>
+  <text x="805" y="242" text-anchor="middle" fill="#7dd3fc" font-size="9.5">etcd member 3</text>
+
+  <!-- Fault tolerance box -->
+  <rect x="500" y="280" width="362" height="62" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="681" y="305" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="700">✓ Lose any 1 NUC → 2/3 Corosync &amp; 2/3 etcd stay up</text>
+  <text x="681" y="325" text-anchor="middle" fill="#a7f3d0" font-size="10.5">All consensus traffic stays strictly inside VLAN 99</text>
+
+  <text x="681" y="376" text-anchor="middle" fill="#cbd5e1" font-size="11">Synology DS920+ now serves storage &amp; backups only</text>
+  <text x="681" y="393" text-anchor="middle" fill="#94a3b8" font-size="10">Initial 3-node layout added 3 agents (later simplified back to 3 servers)</text>
+</svg>

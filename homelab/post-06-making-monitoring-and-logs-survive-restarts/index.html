@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 06</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 06</span>
                 <time class="post-date" datetime="2026-05-27">27 May 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=prometheus" data-tag="prometheus">prometheus</a> <a href="/homelab/?tag=grafana" data-tag="grafana">grafana</a> <a href="/homelab/?tag=loki" data-tag="loki">loki</a> <a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=argocd" data-tag="argocd">argocd</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=observability" data-tag="observability">observability</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -42,18 +40,28 @@
 <li><strong>Grafana crashed after the chart bump.</strong> Upgrading <code class="notranslate">kube-prometheus-stack</code> from <code class="notranslate">84.1.2</code> to <code class="notranslate">84.5.0</code> broke Grafana on startup because its <code class="notranslate">init-chown-data</code> init container failed with <code class="notranslate">Permission denied</code> on existing PVC directories (<code class="notranslate">png</code>, <code class="notranslate">pdf</code>, <code class="notranslate">csv</code>). Disabling <code class="notranslate">grafana.initChownData.enabled</code> fixed startup right away since the PVC already had valid ownership.</li>
 <li><strong>Argo CD <code class="notranslate">repo-server</code> had restarted 1,807 times in three days.</strong> Checking pod health closely revealed <code class="notranslate">argocd-repo-server</code> failing its <code class="notranslate">/healthz?full=true</code> liveness probe (which checks live Git connectivity) under a 1-second timeout. Bumping <code class="notranslate">timeoutSeconds</code> to <code class="notranslate">10</code> on both liveness and readiness probes stopped the crash loop completely.</li>
 </ul>
+<div class="highlight highlight-source-yaml" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> Loki Helm values (expand S3 credentials from env)</span>
+<span class="pl-ent">singleBinary</span>:
+  <span class="pl-ent">extraArgs</span>:
+    - <span class="pl-s">-config.expand-env=true</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Argo CD repo-server Helm values (prevent Git latency false-restarts)</span>
+<span class="pl-ent">repoServer</span>:
+  <span class="pl-ent">livenessProbe</span>:
+    <span class="pl-ent">timeoutSeconds</span>: <span class="pl-c1">10</span>
+  <span class="pl-ent">readinessProbe</span>:
+    <span class="pl-ent">timeoutSeconds</span>: <span class="pl-c1">10</span></pre></div>
 <p dir="auto">Backing Prometheus and Alertmanager with <code class="notranslate">local-path</code> still kept their PVCs pinned to single nodes, rather than giving full cross-host failover. Even so, making metrics, silences, and logs survive normal pod restarts turned observability from a live toy into something I could actually inspect after an incident.</p>
-<p dir="auto">Next: <a href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-05-27</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">05 &middot; Catching Configuration Drift and Codifying My Workstation</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-05-catching-configuration-drift-and-codifying-my-workstation/">Catching Configuration Drift and Codifying My Workstation</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">07 &middot; A Credential Audit and Moving Secrets to Azure Key Vault</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a>
                 </div>
                 </nav>
             </div>

@@ -4,139 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f6f4ef">
-    <title>Phase 3: Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets | Homelab | ls0775</title>
+    <meta http-equiv="refresh" content="0; url=/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">
+    <link rel="canonical" href="https://ls0775.github.io/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">
+    <title>Homelab | ls0775</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
     <main class="page">
-        <div class="site-topbar">
-            <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 16</span>
-        </div>
-        <div class="post-shell">
-            <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 16</span>
-                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
-                <span class="post-readtime">4 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=rhel" data-tag="rhel">rhel</a> <a href="/homelab/?tag=podman" data-tag="podman">podman</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a></div>
-            </aside>
-            <div class="post-content">
-                <header class="post-header">
-                    <h1>Phase 3: Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</h1>
-                </header>
-                <article class="prose">
-<p dir="auto">After Phases 1 and 2 stripped out AWX, Rancher, Headlamp, Descheduler, Ceph, Garage, Loki, Promtail, ESO, and Argo CD, the remaining problem was architectural: <strong>TLS, monitoring, alerting, and Homepage still lived inside the k3s cluster they observe and front.</strong> If k3s crashed or needed a rebuild, I lost Grafana, alerts, and valid HTTPS at the exact moment I needed them.</p>
-<p dir="auto">Phase 3 moved all of that core infrastructure onto a standalone <strong>RHEL 10.3</strong> VM (<code class="notranslate">infra-01</code>, VM <code class="notranslate">310</code>, <code class="notranslate">192.168.99.40</code>) managed by <strong>Proxmox HA</strong>, <strong>OpenTofu</strong>, <strong>Ansible</strong>, and native <strong>Podman Quadlets</strong> — with <strong>SELinux <code class="notranslate">Enforcing</code></strong> and zero Kubernetes operators or CRDs.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-16-infra01-architecture.svg"><img src="/homelab/assets/docs/blogs/images/post-16-infra01-architecture.svg" alt="Phase 3 Architecture — Standalone RHEL 10.3 infra-01" style="max-width: 100%;"></a></p>
-<h2 dir="auto">What I was trying to do</h2>
-<ol dir="auto">
-<li><strong>Free RAM on <code class="notranslate">pve01</code> before adding a VM:</strong> Drain and gracefully shut down <code class="notranslate">k3s-agent-01</code> (VM <code class="notranslate">302</code>), cutting <code class="notranslate">pve01</code> host memory from <code class="notranslate">20 GiB / 23 GiB</code> down to <code class="notranslate">10 GiB / 23 GiB</code> immediately.</li>
-<li><strong>Build a reusable RHEL 10.3 cloud-init template (<code class="notranslate">9010</code>) on shared <code class="notranslate">Synology-NFS</code>:</strong> Import the official RHEL 10.3 KVM guest image (<code class="notranslate">rhel-10.3-x86_64-kvm.qcow2</code>, <code class="notranslate">cpu: x86-64-v3</code>) so OpenTofu clones <code class="notranslate">infra-01</code> in under a minute — and we can reuse the same template for RHEL 10 k3s nodes in Phase 5.</li>
-<li><strong>Zero-secret automated registration &amp; provisioning:</strong> Store the RHEL Developer Subscription Org ID and Activation Key in Azure Key Vault (<code class="notranslate">kv-homelab-ls0775</code>), pass them into Ansible (<code class="notranslate">no_log: true</code>), and let <code class="notranslate">subscription-manager</code> register automatically.</li>
-<li><strong>Replace Helm/operators with Podman Quadlets:</strong> Declarative INI files under <code class="notranslate">/etc/containers/systemd/</code> translated straight into native <code class="notranslate">systemd</code> services managed via <code class="notranslate">systemctl</code>, <code class="notranslate">journalctl</code>, and Cockpit (<code class="notranslate">cockpit-podman</code>).</li>
-</ol>
-<h2 dir="auto">Where it got messy</h2>
-<h3 dir="auto">Template and provisioning speed</h3>
-<p dir="auto">Uploading the 1.1 GB <code class="notranslate">.qcow2</code> to <code class="notranslate">pve01</code> and importing it to <code class="notranslate">Synology-NFS</code> took <strong>38 seconds</strong>. Cloning <code class="notranslate">infra-01</code> via OpenTofu (<code class="notranslate">tofu apply -target=proxmox_virtual_environment_vm.infra_01</code>) took <strong>54 seconds</strong>. Cloud-init automatically expanded the root filesystem to <code class="notranslate">32 GiB</code> (<code class="notranslate">2.4G</code> used), configured <code class="notranslate">192.168.99.40/24</code>, injected SSH keys, and booted with SELinux <code class="notranslate">Enforcing</code>.</p>
-<p dir="auto">The longest step in the entire build was compiling <code class="notranslate">caddy-cloudflare:2</code> with <code class="notranslate">xcaddy</code> on 2 vCPUs (~4 minutes on first build) — and once built, it never compiles again.</p>
-<h3 dir="auto">Two small real-world quirks</h3>
-<ul dir="auto">
-<li><strong>Caddy admin endpoint binding:</strong> Caddy's <code class="notranslate">/metrics</code> endpoint listens on <code class="notranslate">localhost:2019</code> by default inside the container, so Prometheus on the <code class="notranslate">infra</code> network initially got <code class="notranslate">connection refused</code>. Adding <code class="notranslate">admin :2019</code> to the global <code class="notranslate">Caddyfile</code> block (still isolated strictly to the internal Podman network, never published to the host) turned all <strong>6/6 Prometheus targets <code class="notranslate">up</code></strong>.</li>
-<li><strong>Cockpit vs. Prometheus on port <code class="notranslate">9090</code>:</strong> RHEL's Cockpit Web Console listens on host port <code class="notranslate">9090</code>. Because Prometheus stays strictly inside <code class="notranslate">infra.network</code> behind Caddy (<code class="notranslate">https://prometheus.lab.ls0775.com</code>), Cockpit and Prometheus coexist cleanly with zero port conflict.</li>
-<li><strong><code class="notranslate">qm shutdown 302</code> timeout:</strong> The drained <code class="notranslate">k3s-agent-01</code> VM took slightly longer than the 60s ACPI shutdown timeout, though it was already shutting down userspace (<code class="notranslate">Connection refused</code> on port 22) and finished cleanly right after.</li>
-</ul>
-<h3 dir="auto">Automatic Let's Encrypt wildcard TLS in 3 seconds</h3>
-<p dir="auto">Compared to maintaining <code class="notranslate">cert-manager</code> + <code class="notranslate">ClusterIssuer</code> + <code class="notranslate">Certificate</code> + cross-namespace TLS secret copying, Caddy obtained a valid Let's Encrypt wildcard certificate (<code class="notranslate">CN=*.lab.ls0775.com</code>, <code class="notranslate">YE2</code>, valid until <code class="notranslate">2027-03-19</code>) via Cloudflare DNS-01 <strong>3 seconds after startup</strong>.</p>
-<p dir="auto">All 5 HTTPS endpoints pass strict CA verification (<code class="notranslate">TLS verify 0</code>) against <code class="notranslate">192.168.99.40</code>:</p>
-<ul dir="auto">
-<li><code class="notranslate">https://homepage.lab.ls0775.com</code> → <strong>HTTP 200</strong></li>
-<li><code class="notranslate">https://grafana.lab.ls0775.com</code> → <strong>HTTP 302</strong> (<code class="notranslate">proxmox-hardware</code> dashboard pre-provisioned in <code class="notranslate">Homelab</code> folder)</li>
-<li><code class="notranslate">https://prometheus.lab.ls0775.com</code> → <strong>HTTP 302</strong> (6/6 targets <code class="notranslate">up</code>: <code class="notranslate">pve01</code>, <code class="notranslate">pve02</code>, <code class="notranslate">pve03</code>, <code class="notranslate">infra-01</code>, <code class="notranslate">caddy</code>, <code class="notranslate">prometheus</code>)</li>
-<li><code class="notranslate">https://alertmanager.lab.ls0775.com</code> → <strong>HTTP 200</strong></li>
-<li><code class="notranslate">https://hello.lab.ls0775.com</code> → <strong>HTTP 200</strong> (proxied cleanly from Caddy → k3s Traefik)</li>
-</ul>
-<h2 dir="auto">Where it landed</h2>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-16-ram-comparison.svg"><img src="/homelab/assets/docs/blogs/images/post-16-ram-comparison.svg" alt="Measured Memory Win — k3s Stack vs RHEL 10.3 Podman Quadlets" style="max-width: 100%;"></a></p>
-<markdown-accessiblity-table><table role="table">
-<thead>
-<tr>
-<th>Service / Metric</th>
-<th align="right">Live RAM</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code class="notranslate">homepage</code></td>
-<td align="right">151.4 MB</td>
-<td><code class="notranslate">ghcr.io/gethomepage/homepage:v2.10.0</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">grafana</code></td>
-<td align="right">70.3 MB</td>
-<td>File-provisioned datasource &amp; dashboard</td>
-</tr>
-<tr>
-<td><code class="notranslate">prometheus</code></td>
-<td align="right">67.7 MB</td>
-<td>15d TSDB, 6/6 targets <code class="notranslate">up</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">alertmanager</code></td>
-<td align="right">17.8 MB</td>
-<td>Internal <code class="notranslate">infra</code> network</td>
-</tr>
-<tr>
-<td><code class="notranslate">caddy</code></td>
-<td align="right">16.7 MB</td>
-<td>Cloudflare DNS-01 wildcard TLS + proxy</td>
-</tr>
-<tr>
-<td><code class="notranslate">node-exporter</code></td>
-<td align="right">8.6 MB</td>
-<td><code class="notranslate">infra-01</code> host metrics</td>
-</tr>
-<tr>
-<td><strong>Total (all 6 Quadlets)</strong></td>
-<td align="right"><strong>332.6 MB</strong></td>
-<td>vs <strong>4,096 MB request</strong> for k3s Prometheus alone</td>
-</tr>
-<tr>
-<td><strong>Total RHEL 10.3 VM RAM</strong></td>
-<td align="right"><strong>1.0 GiB / 3.6 GiB</strong></td>
-<td><code class="notranslate">2.6 GiB</code> available, <code class="notranslate">SELinux Enforcing</code></td>
-</tr>
-<tr>
-<td><strong><code class="notranslate">pve01</code> host RAM used</strong></td>
-<td align="right"><strong>14 GiB / 23 GiB</strong></td>
-<td>Down from <code class="notranslate">20 GiB</code> (after stopping <code class="notranslate">k3s-agent-01</code>)</td>
-</tr>
-</tbody>
-</table></markdown-accessiblity-table>
-<p dir="auto">Key files added:</p>
-<ul dir="auto">
-<li><a href="https://github.com/ls0775/homelab/blob/main/services/infra-01/README.md"><code class="notranslate">services/infra-01/</code></a> — Caddyfile, Prometheus/Alertmanager configs, Grafana provisioning &amp; dashboard, Homepage configs, and 7 Podman Quadlet units.</li>
-<li><a href="https://github.com/ls0775/homelab/blob/main/config/playbooks/infra-01.yaml"><code class="notranslate">config/playbooks/infra-01.yaml</code></a> — Zero-collection Ansible playbook (RHSM registration, DNF packages, <code class="notranslate">firewalld</code>, SELinux-labeled bind mounts, Quadlet deployment).</li>
-<li><a href="https://github.com/ls0775/homelab/blob/main/scripts/sync-infra01-secrets.sh"><code class="notranslate">scripts/sync-infra01-secrets.sh</code></a> — Key Vault → <code class="notranslate">/etc/infra-secrets/*.env</code> (<code class="notranslate">0600</code>).</li>
-<li>Phase 3 k3s health report: <code class="notranslate">cluster-health-20261220_115240.md</code> (the expected <code class="notranslate">k3s-agent-01</code> <code class="notranslate">NotReady</code>/power-state checks reflect the drained VM parked on <code class="notranslate">pve01</code>).</li>
-</ul>
-<p dir="auto"><strong>What's next (Phase 4):</strong> Flip the UniFi DNS overrides for <code class="notranslate">homepage</code>, <code class="notranslate">grafana</code>, <code class="notranslate">prometheus</code>, <code class="notranslate">alertmanager</code>, and <code class="notranslate">hello</code> to <code class="notranslate">192.168.99.40</code>, verify real browser access, and then decommission the redundant in-cluster <code class="notranslate">kube-prometheus-stack</code>, <code class="notranslate">cert-manager</code>, <code class="notranslate">metallb</code>, and <code class="notranslate">homepage</code>.</p>
-<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
-                </article>
-                <nav class="post-nav" aria-label="Post navigation">
-                <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-15-phase-2-breaking-circular-log-secret-gitops-loops/">15 &middot; Phase 2: Breaking Circular Log, Secret, and GitOps Loops</a>
-                </div>
-                <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-17-phase-4-decommissioning-in-cluster-infra/">17 &middot; Phase 4: Decommissioning In-Cluster Infrastructure — Zero Operators, Zero Webhooks</a>
-                </div>
-                </nav>
-            </div>
-        </div>
-
+        <header class="index-header">
+            <a class="back-link" href="/">&larr; Home</a>
+            <h1>Homelab</h1>
+            <p>Moved to <a href="/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/</a>.</p>
+        </header>
     </main>
 </body>
 </html>

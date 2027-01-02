@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 09</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 09</span>
                 <time class="post-date" datetime="2026-08-16">16 August 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=k3s" data-tag="k3s">k3s</a> <a href="/homelab/?tag=etcd" data-tag="etcd">etcd</a> <a href="/homelab/?tag=ha" data-tag="ha">ha</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=disaster-recovery" data-tag="disaster-recovery">disaster-recovery</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -28,7 +26,8 @@
                 <article class="prose">
 <p dir="auto">The Synology QDevice (<code class="notranslate">192.168.10.13</code>) and a tainted NAS-hosted control-plane VM (<code class="notranslate">k3s-server-03</code> on <code class="notranslate">192.168.10.23</code>) kept two NUCs running for months, but they tied cluster quorum to the NAS over cross-VLAN firewall rules. When a third Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>, 16GB RAM, <code class="notranslate">238.5GB</code> NVMe) freed up, I retired the Synology quorum workarounds for good.</p>
 <h2 dir="auto">Moving to a symmetrical 3-node layout</h2>
-<p dir="auto">Joining <code class="notranslate">pve03</code> (<code class="notranslate">192.168.99.13</code>) directly into <code class="notranslate">pvecluster01</code> gave Corosync three native physical votes inside VLAN 99, so I removed the Synology QDevice (<code class="notranslate">pvecm qdevice remove</code>) and redesigned the VM layout in <a href="https://github.com/ls0775/homelab/blob/main/docs/adr/021-three-node-proxmox-k3s-topology.md">ADR-021</a> so every physical NUC runs the exact same pair of VMs:</p>
+<p dir="auto">Joining <code class="notranslate">pve03</code> (<code class="notranslate">192.168.99.13</code>) directly into <code class="notranslate">pvecluster01</code> gave Corosync three native physical votes inside VLAN 99, so I removed the Synology QDevice (<code class="notranslate">pvecm qdevice remove</code>) and redesigned the VM layout in <code class="notranslate">ADR-021</code> so every physical NUC runs the exact same pair of VMs:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-09-quorum-ha-evolution.svg"><img src="/homelab/assets/docs/blogs/images/post-09-quorum-ha-evolution.svg" alt="Quorum Evolution — QDevice Witness to Native 3-Node Physical HA" style="max-width: 100%;"></a></p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -61,21 +60,32 @@
 <p dir="auto">Around the same milestone, I also verified that the recovery machinery worked instead of just assuming it would:</p>
 <ul dir="auto">
 <li><strong>Single-host failure drill:</strong> Simulated a Proxmox node loss (<code class="notranslate">scripts/test-proxmox-hardware-failure.sh</code>) to verify <code class="notranslate">pvecluster01</code> quorum, API responsiveness, and multi-replica workload survival across the surviving hosts.</li>
-<li><strong>Disaster recovery <code class="notranslate">etcd</code> restore drill:</strong> Ran <code class="notranslate">scripts/test-disaster-recovery-restore.sh</code> against saved <code class="notranslate">etcd</code> snapshots on Synology NFS, measuring an actual recovery point objective (RPO) of roughly 4.2 hours.</li>
+<li><strong>Disaster recovery <code class="notranslate">etcd</code> restore drill:</strong> Ran a scripted <code class="notranslate">etcd</code> restore drill against saved snapshots on Synology NFS, measuring an actual recovery point objective (RPO) of roughly 4.2 hours. Here is the core reset-and-restore sequence used to recover <code class="notranslate">k3s-server-01</code> before rejoining peers one at a time:</li>
+</ul>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> Stop k3s on all 3 servers, then restore the latest snapshot on k3s-server-01</span>
+sudo systemctl stop k3s
+sudo mv /var/lib/rancher/k3s/server/db /var/lib/rancher/k3s/server/db.bak.<span class="pl-s"><span class="pl-pds">$(</span>date +%s<span class="pl-pds">)</span></span>
+sudo k3s server --cluster-reset \
+  --cluster-reset-restore-path=/mnt/server/etcd-snapshots/<span class="pl-k">&lt;</span>SNAPSHOT_FILE<span class="pl-k">&gt;</span>
+sudo systemctl start k3s
+
+<span class="pl-c"><span class="pl-c">#</span> Once k3s-server-01 is Ready, wipe stale db and start server-02, then server-03</span>
+sudo mv /var/lib/rancher/k3s/server/db /var/lib/rancher/k3s/server/db.bak.<span class="pl-s"><span class="pl-pds">$(</span>date +%s<span class="pl-pds">)</span></span>
+sudo systemctl start k3s</pre></div>
+<ul dir="auto">
 <li><strong>SLO burn-rate alerts &amp; secrets sync:</strong> Deployed Prometheus 30-day rolling SLO recording rules with multi-window burn-rate alerts and verified hourly Azure Key Vault secret reconciliation via ESO across 14 secrets.</li>
 </ul>
 <p dir="auto">With three equal NUCs holding real 2-of-3 quorum and tested recovery scripts behind them, the cluster finally felt finished structurally, shifting focus to repo hygiene, CI checks, and keeping docs from rotting.</p>
-<p dir="auto">Next: <a href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-08-16</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">08 &middot; Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-08-patching-expired-tls-and-zero-downtime-ram-upgrades/">Patching, Expired Wildcard TLS, and Zero-Downtime RAM Upgrades</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">10 &middot; Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-10-keeping-a-side-lab-separate-and-cleaning-up-the-repo/">Keeping a Side Lab Separate and Cleaning Up Repo Sprawl</a>
                 </div>
                 </nav>
             </div>

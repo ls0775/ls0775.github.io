@@ -46,7 +46,7 @@
 
   <!-- Workstation box -->
   <rect x="491" y="148" width="373" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-  <text x="507" y="172" fill="#7dd3fc" font-size="13" font-weight="700">Workstation (ADR-013 — Single Control Path)</text>
+  <text x="507" y="172" fill="#7dd3fc" font-size="13" font-weight="700">Workstation (Single Control Path)</text>
   <text x="507" y="191" fill="#cbd5e1" font-size="11">OpenTofu (Azure state) · Ansible (hosts.yaml) · k9s · kubectl</text>
 
   <!-- Arrow down -->
@@ -62,10 +62,10 @@
   <!-- Phase 3-4 target -->
   <rect x="491" y="314" width="373" height="54" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
   <text x="507" y="337" fill="#6ee7b7" font-size="13" font-weight="700">Moving Off-Cluster (Phases 3–4 → RHEL 10.3)</text>
-  <text x="507" y="355" fill="#cbd5e1" font-size="11">infra-01 Compose: Caddy · Prometheus · Grafana · Homepage</text>
+  <text x="507" y="355" fill="#cbd5e1" font-size="11">infra-01 Podman Quadlets: Caddy · Prometheus · Grafana · Homepage</text>
 
   <!-- Foundation -->
   <rect x="491" y="380" width="373" height="44" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
   <text x="507" y="400" fill="#e2e8f0" font-size="12" font-weight="700">Proxmox HA (3-vote Corosync) + Synology NFS</text>
-  <text x="507" y="415" fill="#94a3b8" font-size="11">pve01 · pve02 · pve03 (pve03 cooling check pending) · 6 → 3 VMs</text>
+  <text x="507" y="415" fill="#94a3b8" font-size="11">pve01 · pve02 · pve03 (pve03 cooling check pending) · 6 → 3 k3s VMs</text>
 </svg>

@@ -12,14 +12,12 @@
     <main class="page">
         <div class="site-topbar">
             <a class="back-link" href="/homelab/">&larr; Homelab</a>
-            <span class="topbar-meta">Entry 08</span>
         </div>
         <div class="post-shell">
             <aside class="post-meta-rail" aria-label="Post details">
-                <span class="meta-kicker">Entry 08</span>
                 <time class="post-date" datetime="2026-08-05">5 August 2026</time>
                 <span class="post-readtime">2 min read</span>
-                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=maintenance" data-tag="maintenance">maintenance</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=tls" data-tag="tls">tls</a> <a href="/homelab/?tag=cert-manager" data-tag="cert-manager">cert-manager</a> <a href="/homelab/?tag=rancher" data-tag="rancher">rancher</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a></div>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=ansible" data-tag="ansible">ansible</a> <a href="/homelab/?tag=security" data-tag="security">security</a> <a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a></div>
             </aside>
             <div class="post-content">
                 <header class="post-header">
@@ -38,19 +36,18 @@
 </ul>
 <p dir="auto">To bring HTTPS back immediately without waiting on secret rotation pipelines, I reused the cluster's Let's Encrypt account key (<code class="notranslate">letsencrypt-prod-account-key</code>) to run a direct out-of-band ACME DNS-01 order, published the <code class="notranslate">_acme-challenge</code> TXT records manually in Cloudflare, updated <code class="notranslate">lab-wildcard-tls</code> across namespaces, and restarted Traefik.</p>
 <h2 dir="auto">Serial Proxmox drains and asymmetric 24GB RAM upgrades</h2>
-<p dir="auto">I then moved Proxmox compute onto Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>) hosts and upgraded both <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> to 24GB RAM using asymmetric <code class="notranslate">16GB + 8GB</code> DDR4 SODIMMs. Thanks to Intel Flex Memory, the first 16GB runs dual-channel and the remaining 8GB runs single-channel, doubling usable headroom without buying matched 32GB kits.</p>
+<p dir="auto">I then freed up the original higher-spec <code class="notranslate">i7-1165G7</code> NUCs (64 GB RAM each) for other work by consolidating Proxmox compute onto dedicated, lower-power Intel NUC 7 i7 (<code class="notranslate">NUC7i7BNH</code>, 2-core <code class="notranslate">i7-7567U</code>) hosts. Each started with 16 GB RAM, so I upgraded both <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> to 24 GB using asymmetric <code class="notranslate">16GB + 8GB</code> DDR4 SODIMMs. Thanks to Intel Flex Memory, the first 16 GB runs dual-channel and the remaining 8 GB runs single-channel, giving a 50% memory bump over their stock kits without buying matched 32 GB pairs.</p>
 <p dir="auto">Using serial host drains, I evicted <code class="notranslate">pve02</code>'s VMs (<code class="notranslate">304</code> and <code class="notranslate">305</code>), powered <code class="notranslate">pve02</code> off while <code class="notranslate">pve01</code> plus the Synology QDevice held 2-of-3 quorum, swapped RAM, brought <code class="notranslate">pve02</code> back, and repeated the drain on <code class="notranslate">pve01</code>. Draining <code class="notranslate">k3s-agent-01</code> hit a 10-minute <code class="notranslate">kubectl drain</code> timeout waiting on background pods like <code class="notranslate">argocd-server</code> and <code class="notranslate">loki-gateway</code> to shut down cleanly, reminding me to check PodDisruptionBudgets and long graceful terminations before putting a node into maintenance.</p>
-<p dir="auto">Next: <a href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a></p>
 <p dir="auto"><strong>Last updated:</strong> 2026-08-05</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
-                    <span class="post-nav-label">&larr; Previous</span>
-                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">07 &middot; A Credential Audit and Moving Secrets to Azure Key Vault</a>
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-07-credential-audit-and-moving-secrets-to-azure-key-vault/">A Credential Audit and Moving Secrets to Azure Key Vault</a>
                 </div>
                 <div class="post-nav-item post-nav-next">
-                    <span class="post-nav-label">Next &rarr;</span>
-                    <a class="post-nav-title" href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">09 &middot; Adding a Third NUC for True Physical HA</a>
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-09-adding-a-third-nuc-for-true-physical-ha/">Adding a Third NUC for True Physical HA</a>
                 </div>
                 </nav>
             </div>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Pruning Cluster Bloat and Breaking Circular Loops | Homelab | ls0775</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+    <main class="page">
+        <div class="site-topbar">
+            <a class="back-link" href="/homelab/">&larr; Homelab</a>
+        </div>
+        <div class="post-shell">
+            <aside class="post-meta-rail" aria-label="Post details">
+                <time class="post-date" datetime="2026-12-20">20 December 2026</time>
+                <span class="post-readtime">5 min read</span>
+                <div class="post-tags" aria-label="Tags"><a href="/homelab/?tag=kubernetes" data-tag="kubernetes">kubernetes</a> <a href="/homelab/?tag=proxmox" data-tag="proxmox">proxmox</a> <a href="/homelab/?tag=simplification" data-tag="simplification">simplification</a> <a href="/homelab/?tag=gitops" data-tag="gitops">gitops</a></div>
+            </aside>
+            <div class="post-content">
+                <header class="post-header">
+                    <h1>Pruning Cluster Bloat and Breaking Circular Loops</h1>
+                </header>
+                <article class="prose">
+<p dir="auto">By mid-December, the homelab was technically healthy—and heavily overbuilt. Between earlier experiments with Ansible AWX, Rancher (plus Fleet and Turtles), Headlamp, Descheduler, idle Proxmox Ceph daemons, 3-zone Garage, Loki, Promtail, External Secrets Operator (ESO), and Argo CD, six Ubuntu VMs were spending over <code class="notranslate">22 GiB</code> of live cluster RAM just to manage two real apps: a bookmark page (<code class="notranslate">Homepage</code>) and <code class="notranslate">hello-world</code>.</p>
+<p dir="auto">My first instinct was right-sizing: disabling MetalLB's unused FRR-K8s BGP controllers (saving roughly <code class="notranslate">800–1000 MiB</code> across six nodes) and Loki's idle results cache (<code class="notranslate">1229 MiB</code> requested for <code class="notranslate">~6 MiB</code> used). Then I stepped back and applied a better rule: <em>use the right tool for the right job, and stop running a cluster just to run the cluster.</em></p>
+<p dir="auto">This post covers the first two phases of that simplification: capturing a safe rollback baseline, stripping out pure management overhead, and breaking the remaining circular dependencies before rebuilding core services outside Kubernetes.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg"><img src="/homelab/assets/docs/blogs/images/post-14-phase1-architecture-cut.svg" alt="Phase 1 Architecture Cut — Breaking Cluster-to-Run-the-Cluster Loops" style="max-width: 100%;"></a></p>
+<h2 dir="auto">Building a rollback baseline first</h2>
+<p dir="auto">Before deleting a single controller, I locked in a recovery path:</p>
+<ul dir="auto">
+<li>Captured a fresh <code class="notranslate">etcd</code> snapshot (<code class="notranslate">132 MB</code>) on <code class="notranslate">k3s-server-01</code> and copied it to Synology NFS (<code class="notranslate">/mnt/server/etcd-snapshots/</code>).</li>
+<li>Backed up <code class="notranslate">grafana.db</code> (<code class="notranslate">11 MB</code>) to <code class="notranslate">/mnt/server/k8s-pv/monitoring/</code> and verified all required secret names existed off-cluster in Azure Key Vault (<code class="notranslate">kv-homelab-&lt;id&gt;</code>).</li>
+<li>Verified the RHEL 10.3 installer image was staged on <code class="notranslate">pve01</code> for the upcoming rebuild.</li>
+</ul>
+<p dir="auto">One physical snag changed the backup plan immediately: <code class="notranslate">pve03</code> was sitting at <strong><code class="notranslate">81.0°C</code> CPU</strong> at a load average of only <code class="notranslate">0.52</code> and had missed the previous night's <code class="notranslate">vzdump</code>. Pushing zstd disk compression across two <code class="notranslate">32 GB</code> VMs on an overheating host risked worsening thermal throttling, so I intentionally skipped a fresh <code class="notranslate">pve03</code> <code class="notranslate">vzdump</code>. During the CRD deletion burst that followed, <code class="notranslate">pve03</code> briefly spiked to <code class="notranslate">93°C</code> and triggered the temperature warning alert—confirming it needed a physical fan/heatsink inspection, not just fewer pods.</p>
+<h2 dir="auto">Phase 1: Removing pure overhead</h2>
+<p dir="auto">With rollback snapshots safe, I removed five layers that added operational complexity with zero unique value:</p>
+<ul dir="auto">
+<li><strong>Ansible AWX:</strong> Operator, web, task, PostgreSQL 15 (<code class="notranslate">20 GiB</code> PVC), 4 CRDs, duplicate Ansible inventory, and broken GitHub Actions workflows attempting to reach a private lab URL from hosted runners.</li>
+<li><strong>Rancher and companions:</strong> Uninstalling Rancher reminded me why it was overkill for one cluster—it wasn't one Helm chart, it was <strong>7 Helm releases, 17 namespaces, 87 CRDs, and 68 individual admission webhooks</strong> (<code class="notranslate">rancher.cattle.io</code> alone registered 38 validating and 9 mutating webhooks). Deleting companion releases and webhook configurations first prevented API server deadlocks; filtering CRD removal by API group kept k3s's 4 native CRDs intact.</li>
+<li><strong>Headlamp &amp; Descheduler:</strong> Headlamp duplicated <code class="notranslate">k9s</code> and <code class="notranslate">kubectl</code>, and Descheduler became a no-op once UI workloads dropped to single replicas (<code class="notranslate">minReplicas: 2</code>).</li>
+<li><strong>Idle Proxmox Ceph:</strong> Destroyed 3 MON, 3 MGR, and 3 crash daemons left over from an earlier storage experiment (<code class="notranslate">0</code> OSDs, <code class="notranslate">0</code> pools) via <code class="notranslate">pveceph</code>, keeping <code class="notranslate">3/3</code> Corosync quorum intact. Proxmox client packages stayed untouched to avoid breaking <code class="notranslate">pve</code> dependencies.</li>
+</ul>
+<p dir="auto">Two classic systems surprises showed up right after deleting 22 pods:</p>
+<ol dir="auto">
+<li><strong>Why <code class="notranslate">etcd</code> stayed <code class="notranslate">132 MB</code>:</strong> After removing 102 CRDs and 19 namespaces, a fresh snapshot was still <code class="notranslate">132 MB</code>. BoltDB marks deleted pages as reusable free space rather than shrinking the file on disk until an explicit compact and defrag.</li>
+<li><strong>Why Proxmox host RAM barely moved:</strong> Guest memory inside k3s dropped by <code class="notranslate">2.36 GiB</code>, yet <code class="notranslate">pve01</code> and <code class="notranslate">pve02</code> still reported <code class="notranslate">20 GiB</code> used. KVM holds each VM's full allocation at the hypervisor layer until the cluster collapses from 6 VMs down to 3.</li>
+</ol>
+<h2 dir="auto">Phase 2: Breaking circular log, secret, and GitOps loops</h2>
+<p dir="auto">Even after Phase 1, the surviving stack still depended on itself to run:</p>
+<ul dir="auto">
+<li><strong>Loki + Promtail + 3-zone Garage</strong> pinned pods with hard anti-affinity across <code class="notranslate">pve01</code>–<code class="notranslate">pve03</code>. During the Phase 1 deletions, Garage's resync queue climbed from <code class="notranslate">3</code> to <code class="notranslate">18</code> across every node.</li>
+<li><strong>External Secrets Operator (ESO)</strong> ran webhooks and 25 CRDs just to sync 5 management secrets—still needing a manually bootstrapped Service Principal secret.</li>
+<li><strong>Argo CD</strong> ran six components (<code class="notranslate">controller</code>, <code class="notranslate">server</code>, <code class="notranslate">repo-server</code>, <code class="notranslate">ApplicationSet</code>, <code class="notranslate">Dex</code>, <code class="notranslate">Redis</code>) to manage two small apps.</li>
+</ul>
+<p dir="auto">I retired all three in favor of zero-daemon workflows: host <code class="notranslate">journalctl</code> and <code class="notranslate">kubectl logs</code> for logs, a 40-line workstation script pulling from <code class="notranslate">kv-homelab-&lt;id&gt;</code> for the two remaining secrets (<code class="notranslate">cloudflare-api-token</code> and <code class="notranslate">grafana-admin-credentials</code>), and direct <code class="notranslate">kubectl apply -f</code> for cluster manifests.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg"><img src="/homelab/assets/docs/blogs/images/post-15-gc-and-finalizer-traps.svg" alt="Two Safe-Removal Traps Avoided in Phase 2" style="max-width: 100%;"></a></p>
+<p dir="auto">Deleting controllers without disarming Kubernetes ownership rules deletes the objects you meant to keep. Here are the three safe-removal steps that prevented outages:</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> Trap 1: ExternalSecret creationPolicy: Owner sets ownerReferences on Secrets.</span>
+<span class="pl-c"><span class="pl-c">#</span> Strip ownerReferences BEFORE removing ESO so GC does not delete live credentials.</span>
+kubectl patch secret cloudflare-api-token -n cert-manager \
+  --type=json -p=<span class="pl-s"><span class="pl-pds">'</span>[{"op":"remove","path":"/metadata/ownerReferences"}]<span class="pl-pds">'</span></span>
+kubectl patch secret grafana-admin-credentials -n monitoring \
+  --type=json -p=<span class="pl-s"><span class="pl-pds">'</span>[{"op":"remove","path":"/metadata/ownerReferences"}]<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Trap 2: Unblock a stuck ExternalSecret in a Terminating namespace after ESO is gone.</span>
+kubectl patch externalsecret garage-secrets -n storage \
+  --type=merge -p=<span class="pl-s"><span class="pl-pds">'</span>{"metadata":{"finalizers":[]}}<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Trap 3: Remove Argo CD cascade finalizers so deleting Applications orphans live workloads.</span>
+<span class="pl-k">for</span> <span class="pl-smi">app</span> <span class="pl-k">in</span> homepage hello-world<span class="pl-k">;</span> <span class="pl-k">do</span>
+  kubectl patch application <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$app</span><span class="pl-pds">"</span></span> -n argocd \
+    --type=merge -p=<span class="pl-s"><span class="pl-pds">'</span>{"metadata":{"finalizers":[]}}<span class="pl-pds">'</span></span>
+<span class="pl-k">done</span></pre></div>
+<p dir="auto">After verifying <code class="notranslate">.data</code> keys were intact and <code class="notranslate">homepage</code>, <code class="notranslate">grafana</code>, and <code class="notranslate">hello-world</code> kept serving HTTP <code class="notranslate">200</code>/<code class="notranslate">302</code>, all three namespaces (<code class="notranslate">storage</code>, <code class="notranslate">external-secrets</code>, <code class="notranslate">argocd</code>) terminated cleanly.</p>
+<h2 dir="auto">Progress after Phases 1 and 2</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Metric</th>
+<th align="right">Baseline</th>
+<th align="right">After Phase 1</th>
+<th align="right">After Phase 2</th>
+<th align="right">Cumulative Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admission webhooks</td>
+<td align="right">83</td>
+<td align="right">15</td>
+<td align="right">12</td>
+<td align="right"><code class="notranslate">-71 (-85.5%)</code></td>
+</tr>
+<tr>
+<td>Namespaces</td>
+<td align="right">30</td>
+<td align="right">11</td>
+<td align="right">8</td>
+<td align="right"><code class="notranslate">-22 (-73.3%)</code></td>
+</tr>
+<tr>
+<td>Helm releases</td>
+<td align="right">18</td>
+<td align="right">10</td>
+<td align="right">6</td>
+<td align="right"><code class="notranslate">-12 (-66.7%)</code></td>
+</tr>
+<tr>
+<td>CRDs installed</td>
+<td align="right">198</td>
+<td align="right">96</td>
+<td align="right">68</td>
+<td align="right"><code class="notranslate">-130 (-65.7%)</code></td>
+</tr>
+<tr>
+<td>PVCs bound</td>
+<td align="right">12</td>
+<td align="right">11</td>
+<td align="right">5</td>
+<td align="right"><code class="notranslate">-7 (-58.3%)</code></td>
+</tr>
+<tr>
+<td>Cluster pods</td>
+<td align="right">86</td>
+<td align="right">64</td>
+<td align="right">42</td>
+<td align="right"><code class="notranslate">-44 (-51.2%)</code></td>
+</tr>
+<tr>
+<td>Live k3s RAM</td>
+<td align="right">22.52 GiB</td>
+<td align="right">20.16 GiB</td>
+<td align="right">19.99 GiB</td>
+<td align="right"><code class="notranslate">-2.53 GiB (-11.2%)</code></td>
+</tr>
+<tr>
+<td>Peak node memory</td>
+<td align="right">60%</td>
+<td align="right">55%</td>
+<td align="right">46%</td>
+<td align="right"><code class="notranslate">-14 pp</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">k3s-server-01</code> root disk</td>
+<td align="right">82%</td>
+<td align="right">73%</td>
+<td align="right">72%</td>
+<td align="right"><code class="notranslate">-10 pp</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Next up: moving TLS, monitoring, alerting, and Homepage completely outside Kubernetes onto a standalone RHEL 10.3 VM.</p>
+<p dir="auto"><strong>Last updated:</strong> 2026-12-20</p>
+                </article>
+                <nav class="post-nav" aria-label="Post navigation">
+                <div class="post-nav-item post-nav-prev">
+                    <span class="post-nav-label">&larr; Previous step</span>
+                    <a class="post-nav-title" href="/homelab/post-12-zero-downtime-pve01-ssd-swap-and-cluster-app-upgrades/">Swapping the pve01 SSD Without Downtime and Running Cluster Upgrades</a>
+                </div>
+                <div class="post-nav-item post-nav-next">
+                    <span class="post-nav-label">Next step &rarr;</span>
+                    <a class="post-nav-title" href="/homelab/post-14-moving-core-infra-to-rhel10-podman-quadlets/">Moving Core Infrastructure to RHEL 10.3 and Podman Quadlets</a>
+                </div>
+                </nav>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
