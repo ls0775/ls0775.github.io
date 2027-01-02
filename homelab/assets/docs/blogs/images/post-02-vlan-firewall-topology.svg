@@ -124,5 +124,5 @@
   <rect x="686" y="438" width="174" height="28" rx="5" fill="#1e293b"/>
   <text x="696" y="456" fill="#94a3b8" font-size="11">.200–.249 DHCP pool</text>
 
-  <text x="500" y="481" fill="#94a3b8" font-size="9.5">Historical note: .30–.39 held k3s workers and .100–.149 MetalLB VIPs prior to simplification.</text>
+  <text x="500" y="481" fill="#94a3b8" font-size="9.5">.50–.59 reserved for side-labs (ocp-local .50). Legacy .30–.39 / .100–.149 retired.</text>
 </svg>
