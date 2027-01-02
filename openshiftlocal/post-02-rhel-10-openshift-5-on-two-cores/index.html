@@ -39,7 +39,8 @@
 <li><strong>Prose rules drift faster than automated checks:</strong> Keeping OpenShift <code class="notranslate">restricted-v2</code> security context standards and subnet IP rules only in markdown docs meant relying on memory. Moving both into <code class="notranslate">scripts/check-restricted-v2.py</code> and <code class="notranslate">scripts/check-ssot-ips.py</code> wired into GitHub Actions and <code class="notranslate">scripts/verify-local.sh</code> catches mistakes on every pull request.</li>
 </ol>
 <p dir="auto">With RHEL 10.3 and OpenShift <code class="notranslate">5.0.0</code> stable on the box, the next step is setting up HTPasswd auth, non-<code class="notranslate">kubeadmin</code> RBAC, <code class="notranslate">restricted-v2</code> workload tests, and comparing OpenShift <code class="notranslate">Routes</code> directly against k3s Traefik <code class="notranslate">Ingress</code>.</p>
-<p dir="auto"><strong>Last updated:</strong> 2026-12-05</p>
+<p dir="auto"><strong>Update (2027-01-02):</strong> <code class="notranslate">ocp-local</code> has since been upgraded to <code class="notranslate">32 GB</code> RAM and moved to <code class="notranslate">192.168.99.50</code> (<code class="notranslate">.50–.59</code> side-lab range), removing the host memory constraint while leaving the 2-core CPU and <code class="notranslate">32.68 GB</code> CRC VM disk size as the remaining limits.</p>
+<p dir="auto"><strong>Last updated:</strong> 2027-01-02</p>
                 </article>
                 <nav class="post-nav" aria-label="Post navigation">
                 <div class="post-nav-item post-nav-prev">
